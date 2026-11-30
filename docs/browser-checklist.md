@@ -2,6 +2,8 @@
 
 Mark each item PASS / FAIL with date, browser and deployment ID in your launch record. Local source preservation and syntax checks do not complete these checks.
 
+The [November 30 baseline](baseline.md) records the latest maintenance review. This checklist is reusable; unchecked items are verification steps, not automatically unfinished features.
+
 ## Club and printed links
 
 - [ ] Both apex and www work over HTTPS and HTTP canonicalizes correctly.
@@ -13,21 +15,21 @@ Mark each item PASS / FAIL with date, browser and deployment ID in your launch r
 - [ ] Unrelated club routes behave as in the saved baseline.
 - [ ] Historical ACL hostname checked separately if active.
 
-## Personal and signup
+## Personal and paused signup
 
-- [ ] Exactly four labeled project links reach their destinations.
+- [ ] The seven portfolio cards and enabled hosted-project links reach their intended destinations; Photo Notes, Club, ACL and Coachella remain available.
+- [ ] HTTP redirects to HTTPS with the path and query preserved.
 - [ ] Mobile and desktop layouts are readable without horizontal scrolling; 200% zoom remains usable.
-- [ ] Tab through links, email, submit and consent; visible focus is present. Space toggles consent; keyboard submission works when valid.
-- [ ] Blank and malformed email are blocked. Valid email with unchecked consent is blocked.
-- [ ] Consent begins unchecked. A valid consented submission reaches `/thanks/`.
-- [ ] `project-updates` exists in Netlify Forms and records email, affirmative consent, consent version and receipt timestamp.
-- [ ] Repeat signup behavior is understood; records are deduplicated before mailing, not assumed deduplicated by this form.
-- [ ] Test a honeypot-filled submission only in staging (using browser dev tools or an HTTP client); it must not become an eligible verified subscriber. A success-looking response alone is not proof of acceptance.
-- [ ] Inspect spam and export CSV privately; confirm expected fields and remove synthetic records.
+- [ ] Tab through navigation, filters and carousel controls; visible focus is present and manual carousel interaction stops automatic rotation.
+- [ ] Email, consent and submit controls remain disabled, consent starts unchecked, and the paused-signup explanation is visible.
+- [ ] Local or separately approved staging checks confirm signup POST paths return 503. Do not submit a production form for this check.
 - [ ] An unrelated path returns a real 404.
+
+Signup activation is separate future work. Before enabling it, approve a replacement backend and verify consent, validation, duplicate handling, spam controls and retention with synthetic staging data. The historical Netlify form checklist does not describe the current Workers deployment.
 
 ## ACL standalone
 
+- [ ] HTTP redirects to HTTPS with the path and query preserved.
 - [ ] Open a fresh/private browser at its standalone origin; both weekends and all day posters render.
 - [ ] Built-in sample Exportify loads; compare counts/matches with the original app using the same sample.
 - [ ] User-provided Exportify file imports with expected matches and schedule interaction.
@@ -37,6 +39,7 @@ Mark each item PASS / FAIL with date, browser and deployment ID in your launch r
 
 ## Coachella standalone
 
+- [ ] HTTP redirects to HTTPS with the path and query preserved.
 - [ ] All-days and day views render with poster/overlay alignment intact.
 - [ ] Both stylesheets and guide images load from Coachella's own origin, without ACL requests.
 - [ ] Sample and user-provided Exportify imports match the baseline; recommendations and artist interactions work.
@@ -50,4 +53,4 @@ Mark each item PASS / FAIL with date, browser and deployment ID in your launch r
 - [ ] Explain reimport/reconnect after origin change; do not promise browser storage migration.
 - [ ] Updating only Photo Notes appears through the personal proxy; revert the test marker afterward.
 - [ ] Publish and restore one staging deploy; other projects remain available.
-- [ ] Repeat the critical signup, QR, join and route checks after production cutover.
+- [ ] Repeat the paused-signup, QR, join and route checks after an approved production release.

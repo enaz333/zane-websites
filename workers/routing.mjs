@@ -14,6 +14,19 @@ export function redirect(url, path, status = 302, origin = url.origin) {
   return Response.redirect(destination, status);
 }
 
+const publicHttpHosts = new Set([
+  'zanegiordano.com', 'coolstrangersclub.com',
+  'acl.zanegiordano.com', 'coachella.zanegiordano.com',
+]);
+
+// Keep HTTP loopback previews available; only upgrade known public hosts.
+export function redirectPublicHttp(url) {
+  if (url.protocol === 'http:' && publicHttpHosts.has(url.hostname)) {
+    return redirect(url, url.pathname, 301, `https://${url.hostname}`);
+  }
+  return null;
+}
+
 // Cloudflare HTML canonicalization is disabled to keep explicit .html URLs.
 export function serveAssets(request, assets, url) {
   if (!url.pathname.endsWith('/') || !['GET', 'HEAD'].includes(request.method)) {

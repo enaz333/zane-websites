@@ -1,5 +1,7 @@
 # Project baseline — November 30, 2026
 
+> Historical starting snapshot. The redirect fix is now deployed, all three Studio PRs are merged, and read-only checks verified the old recovery completed. See the [release and Studio closeout](release-2026-11-30.md) for the current state and remaining hosted-test work. The findings below describe the beginning of this review.
+
 The five public sites work over HTTPS in the checks below. The main unfinished work is private Studio, preserved in three draft PRs. Keeping that development paused does not require finishing the app builder or enabling newsletter signup. Two operational loose ends remain: release the prepared HTTP redirect fix, and establish the final state of the original staging recovery.
 
 ## Source and review state

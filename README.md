@@ -2,7 +2,7 @@
 
 [enaz333/zane-websites](https://github.com/enaz333/zane-websites) is the source of truth for five Cloudflare Workers. The older Netlify kit records the migration history.
 
-Returning after a break? Start with the [November 30 baseline](docs/baseline.md) for verified behavior, the three unmerged Studio drafts, and the remaining maintenance work.
+Returning after a break? Start with the [current release and Studio status](docs/release-2026-11-30.md). The [original November 30 baseline](docs/baseline.md) preserves the findings before cleanup.
 
 For an everyday edit, describe the page and desired change. Edit its files in `sites/<project>/public/`, preview locally, run the checks below and open a PR. Shared request handling lives in `workers/`. The [project map](docs/projects.md) identifies each site and its public URL.
 

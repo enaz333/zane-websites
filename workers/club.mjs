@@ -1,4 +1,4 @@
-import { photoNotesPath, redirect, serveAssets } from './routing.mjs';
+import { photoNotesPath, redirect, redirectPublicHttp, serveAssets } from './routing.mjs';
 
 export default {
   fetch(request, env) {
@@ -7,6 +7,8 @@ export default {
     if (url.hostname === 'www.coolstrangersclub.com') {
       return redirect(url, path, 301, 'https://coolstrangersclub.com');
     }
+    const httpsRedirect = redirectPublicHttp(url);
+    if (httpsRedirect) return httpsRedirect;
     if (path === '/BuildFest') {
       return redirect(url, '/buildfest/', 301);
     }

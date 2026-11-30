@@ -18,6 +18,32 @@ const mockAssets = paths => ({
   },
 });
 
+test('Public HTTP routes upgrade before assets or service bindings and keep encoded queries', async () => {
+  const cases = [
+    [personal, 'zanegiordano.com', '/PhotoNotes', {}],
+    [club, 'coolstrangersclub.com', '/photo-notes/', {}],
+    [prefixedSite, 'acl.zanegiordano.com', '/acl/', { SITE_PREFIX: '/acl' }],
+    [prefixedSite, 'coachella.zanegiordano.com', '/coachella/', { SITE_PREFIX: '/coachella' }],
+  ];
+  const query = '?card=a%2Bb&tag=one&tag=two';
+  for (const [worker, host, path, env] of cases) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(new Request(`http://${host}${path}${query}`, { method }), env);
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get('Location'), `https://${host}${path}${query}`);
+    }
+  }
+  const www = await club.fetch(new Request('http://www.coolstrangersclub.com/photo-notes/' + query), {});
+  assert.equal(www.status, 301);
+  assert.equal(www.headers.get('Location'), 'https://coolstrangersclub.com/photo-notes/' + query);
+  for (const [worker, env] of [[personal, {}], [club, {}], [prefixedSite, { SITE_PREFIX: '/acl' }]]) {
+    const response = await worker.fetch(new Request('http://127.0.0.1:8787/preview.txt'), {
+      ...env, ASSETS: mockAssets(['/preview.txt']),
+    });
+    assert.equal(response.status, 200);
+  }
+});
+
 test('Club aliases take precedence, preserve queries and leave BuildFest local', async () => {
   const env = { ...config('club').vars, ASSETS: mockAssets([
     '/index.html', '/redesign.html', '/buildfest/index.html', '/buildfest/gallery.html',

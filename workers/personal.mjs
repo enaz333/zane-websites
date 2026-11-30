@@ -1,9 +1,11 @@
-import { isPhotoNotesAlias, photoNotesPath, redirect, serveAssets } from './routing.mjs';
+import { isPhotoNotesAlias, photoNotesPath, redirect, redirectPublicHttp, serveAssets } from './routing.mjs';
 import { addProjectDirectory, projectRedirect } from './project-directory.mjs';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const httpsRedirect = redirectPublicHttp(url);
+    if (httpsRedirect) return httpsRedirect;
     if (isPhotoNotesAlias(url.pathname)) {
       return redirect(url, photoNotesPath);
     }

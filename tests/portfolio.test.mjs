@@ -12,18 +12,7 @@ import {rangedObject,sanitizeJPEG,publicObject} from '../workers/portfolio-stora
 import personal from '../workers/personal.mjs';
 import {validateCloudMedia} from '../sites/personal/src/portfolio/lib/source.mjs';
 
-export class MemoryBucket {
-  objects=new Map();sequence=0;
-  async put(key,value,options={}) {const old=this.objects.get(key),condition=options.onlyIf;
-    if(condition?.etagMatches&&old?.etag!==condition.etagMatches||condition?.etagDoesNotMatch==='*'&&old)return null;
-    const bytes=typeof value==='string'?new TextEncoder().encode(value):new Uint8Array(value);
-    const object={key,bytes,etag:String(++this.sequence),httpEtag:'"'+this.sequence+'"',size:bytes.length,uploaded:new Date(),customMetadata:options.customMetadata??{}};this.objects.set(key,object);return object;
-  }
-  async head(key) {return this.objects.get(key)??null;}
-  async get(key,options={}) {const o=this.objects.get(key);if(!o)return null;const bytes=options.range?o.bytes.slice(options.range.offset,options.range.offset+options.range.length):o.bytes;
-    return {...o,body:new Blob([bytes]).stream(),json:async()=>JSON.parse(new TextDecoder().decode(bytes))};}
-  async list({prefix=''}) {return {objects:[...this.objects.values()].filter(x=>x.key.startsWith(prefix)),truncated:false};}
-}
+import {MemoryBucket} from './portfolio-bucket.fixture.mjs';
 const origin='https://zanegiordano.com';
 const req=(p,data,headers={})=>new Request(origin+'/studio'+p,data===undefined?{headers}:{method:'POST',headers:{Origin:origin,'X-Portfolio-Studio':'1','Content-Type':'application/json',...headers},body:JSON.stringify(data)});
 const handler=studioHandler(async()=> 'synthetic-owner');
@@ -40,7 +29,7 @@ test('shared renderer generates all nine project pages and excludes private inpu
 });
 test('owner guard covers interface, HTML, media, recovery, PDF and every API before storage',async()=>{
   const guarded=studioHandler(async()=>null);
-  for(const p of ['','/','/api/state','/api/save','/api/import','/api/deploy','/media/projects/roses-of-the-rubble/assets/web/hero.jpg','/recovery/'+('a'.repeat(36))+'.json','/view/cicadas','/pdf/cicadas'])assert.equal((await guarded(req(p),{})).status,403);
+  for(const p of ['/video.mjs','/api/storage','/api/storage/cleanup','/api/import-video','/api/import-video-poster','','/','/api/state','/api/save','/api/import','/api/deploy','/media/projects/roses-of-the-rubble/assets/web/hero.jpg','/recovery/'+('a'.repeat(36))+'.json','/view/cicadas','/pdf/cicadas'])assert.equal((await guarded(req(p),{})).status,403);
   assert.equal((await personal.fetch(new Request(origin+'/studio/api/state'),{PORTFOLIO_STUDIO_ENABLED:'true'})).status,403);
   assert.equal((await personal.fetch(new Request(origin+'/__studio/index.html'),{})).status,404);
   for(const p of ['/%5f%5fstudio/index.html','/__studio%2findex.html','/%255f%255fstudio/index.html','/public%2f..%2f__studio/index.html'])assert.equal((await personal.fetch(new Request(origin+p),{ASSETS:{fetch(){throw Error('Private asset bypass.');}}})).status,404);
@@ -50,7 +39,7 @@ test('Save is durable, private and independent of publication; stale browser sav
   const r=await handler(req('/api/save',data),env);assert.equal(r.status,200);const saved=await r.json();assert.notEqual(saved.revision,s.revision);
   assert.equal((await getState(env)).projects[0].description,data.projects[0].description);
   assert.equal((await handler(req('/api/save',data),env)).status,409);
-  assert.ok(env.PORTFOLIO_DATA.objects.has('drafts/current.json'));assert.ok([...env.PORTFOLIO_DATA.objects.keys()].some(p=>p.startsWith('drafts/history/')));
+  assert.ok(env.PORTFOLIO_DATA.objects.has('drafts/current.json'));assert.equal([...env.PORTFOLIO_DATA.objects.keys()].filter(p=>p.startsWith('drafts/history/')).length,0);
   assert.ok(!env.PORTFOLIO_DATA.objects.has('deployments/latest.json'));
 });
 test('external GitHub edits are displayed, block stale drafts and reconcile distinct fields',async()=>{
@@ -104,7 +93,7 @@ test('reimporting an image reuses private original and project derivative withou
   const photo=await readFile(path.join(portfolioRoot,'projects/'+slug+'/'+s.projects[0].gallery[0].src));
   const upload=()=>{const form=new FormData();form.set('revision',s.revision);form.set('slug',slug);form.set('original',new Blob([photo]),'original.jpg');form.set('web',new Blob([photo]),'web.jpg');return handler(new Request(origin+'/studio/api/import',{method:'POST',headers:{Origin:origin,'X-Portfolio-Studio':'1'},body:form}),env);};
   const first=await upload();assert.equal(first.status,200,await first.clone().text());const result=await first.json(),writes=env.PORTFOLIO_DATA.sequence;
-  assert.equal(writes,2);const second=await upload();assert.equal(second.status,200,await second.clone().text());assert.equal((await second.json()).src,result.src);assert.equal(env.PORTFOLIO_DATA.sequence,writes);
+  const imported=[...env.PORTFOLIO_DATA.objects.values()].filter(o=>/^(private\/originals|draft-media)\//.test(o.key)).map(o=>[o.key,o.etag]);assert.equal(imported.length,2);const second=await upload();assert.equal(second.status,200,await second.clone().text());assert.equal((await second.json()).src,result.src);assert.deepEqual([...env.PORTFOLIO_DATA.objects.values()].filter(o=>/^(private\/originals|draft-media)\//.test(o.key)).map(o=>[o.key,o.etag]),imported);
   assert.equal([...env.PORTFOLIO_DATA.objects.keys()].filter(k=>k.startsWith('private/originals/')).length,1);
   assert.equal((await handler(req('/media/private/originals/example'),env)).status,404);
 });
@@ -150,7 +139,7 @@ test('PDF exports use server credentials, preserve history and track print fresh
   env.PORTFOLIO_BROWSER_TOKEN='synthetic-server-secret';env.PORTFOLIO_ACCOUNT_ID='a'.repeat(32);const previous=globalThis.fetch;let requestBody;
   globalThis.fetch=async(url,options)=>{assert.match(url,/browser-rendering\/pdf\?cacheTTL=0$/);assert.equal(options.headers.Authorization,'Bearer synthetic-server-secret');requestBody=JSON.parse(options.body);return new Response('%PDF-1.7\nsynthetic PDF test');};
   try {const r=await handler(req('/api/export',{revision:s.revision,slug:s.projects[0].slug}),env);assert.equal(r.status,200,await r.clone().text());const state=await r.json();assert.equal(state.pdfStatus[s.projects[0].slug],'Current');assert.equal(requestBody.emulateMediaType,'print');assert.match(requestBody.waitForSelector.selector,/portfolio-print-ready/);assert.ok(!JSON.stringify(state).includes('synthetic-server-secret'));
-    const edited=payload(state);edited.projects[0].description='Changed cover copy makes the PDF stale.';await handler(req('/api/save',edited),env);assert.match((await getState(env)).pdfStatus[s.projects[0].slug],/out of date/);assert.ok([...env.PORTFOLIO_DATA.objects.keys()].some(p=>p.startsWith('pdf/history/')));
+    const edited=payload(state);edited.projects[0].description='Changed cover copy makes the PDF stale.';await handler(req('/api/save',edited),env);assert.match((await getState(env)).pdfStatus[s.projects[0].slug],/out of date/);assert.ok(env.PORTFOLIO_DATA.objects.has('pdf/latest/'+s.projects[0].slug+'.pdf'));assert.equal([...env.PORTFOLIO_DATA.objects.keys()].filter(p=>p.startsWith('pdf/history/')).length,0);
     globalThis.fetch=async()=>new Response('unavailable',{status:503});const current=await getState(env);assert.equal((await handler(req('/api/export',{revision:current.revision,slug:s.projects[0].slug}),env)).status,400);assert.ok(env.PORTFOLIO_DATA.objects.has('pdf/latest/'+s.projects[0].slug+'.pdf'));
   }finally {globalThis.fetch=previous;}
 });

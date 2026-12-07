@@ -30,9 +30,17 @@ A private subtitle edit was saved and retrieved by a freshly opened authenticate
 
 Live Download Preview produced a 1,938,587-byte project HTML containing the unsaved subtitle and a 25,835,331-byte complete ZIP with 46 entries, the private test derivative and relative page/asset paths. ZIP CRC passed. The archive includes the explicit local-file map fallback. These are private review artifacts, excluded from Git. Browser safety policy blocked reopening the new downloads at `file://`; earlier fixture exports were opened directly and navigated successfully.
 
-Studio's Deploy action created [PR #36](https://github.com/enaz333/zane-websites/pull/36) through its server credential. Its diff contained only a trailing space in existing public copy and media-manifest property ordering. [Required CI passed](https://github.com/enaz333/zane-websites/actions/runs/47732242493). The test PR was closed without merging and the editor copy restored; no private test content was published. This verifies PR creation and validation, not a second Studio-originated production update.
+Studio's Deploy action created [PR #36](https://github.com/enaz333/zane-websites/pull/36) through its server credential. Its diff contained only a trailing space in existing public copy and media-manifest property ordering. [Required CI passed](https://github.com/enaz333/zane-websites/actions/runs/47732242493). The test PR was closed without merging and the editor copy restored; no private test content was published. This initial test verified PR creation and validation. The subsequent automatic-publishing acceptance below completed the live release path.
 
 The original private storage, upload bounds, deduplication and caching controls remain as documented in the workflow. The downloaded map archive's SHA-256 matched its immutable source identity. Release checks verified exact range responses, published object sizes, retained runtime configuration and the Photo Notes binding inside the rollback boundary. Actual cache-hit metrics were not measured.
+
+## Automatic Studio publishing acceptance
+
+The owner approved the Studio Publish click as approval for constrained content. [PR #44](https://github.com/enaz333/zane-websites/pull/44) passed [required CI](https://github.com/enaz333/zane-websites/actions/runs/47739276735), merged automatically and [deployed successfully without another production approval](https://github.com/enaz333/zane-websites/actions/runs/47739399586). The exact live SHA was `aa6d411e2bc744386b962595078e7d275092db07`. Its diff only restored a trailing space in existing public copy. Studio displayed “Portfolio deployed successfully,” refreshed its revision, and a subsequent private edit/Save and restoration passed without reloading. No test wording or private media was published.
+
+A fresh canonical source revision loaded through the live batched GitHub reader. Studio detected its mismatch with an older private draft, showed canonical content and a conflict notice, and live Reconcile preserved the saved copy. Cold source loading is also tested in the real Workers compatibility runtime with a three-request external budget. All 63 JavaScript tests and 80 Python tests pass in required CI, alongside source, portfolio, routing and bundle checks.
+
+The first automatic release intentionally used an invisible copy change for verification. A build/event-SHA mismatch failed the exact live check and successfully restored the prior Worker version. The corrected build pins the merged SHA and verifies it before upload. Current release checks again passed all essential URLs, nine project pages and map ranges. The shared engineering production environment and unrelated Workers remain unchanged. Automatic publishing uses the separate main-only environment and validated content path.
 
 ## Requested end-to-end checks
 
@@ -51,18 +59,18 @@ The original private storage, upload bounds, deduplication and caching controls 
 | 11 | Entire portfolio download | Live streamed ZIP downloaded/extracted; CRC, pages, private image and relative paths checked |
 | 12 | Exports reflect editing state/design | Unsaved-state checks and shared renderer/card pixel comparisons pass |
 | 13 | Download does not alter live site | Export code/tests have no save, GitHub or deployment mutation |
-| 14 | Deploy saved changes to live site | Initial protected release passed; real Studio PR/CI passed and was closed; next genuine edit should exercise the complete Studio PR-to-production round trip |
-| 15 | External GitHub edit appears | Live canonical retrieval passed; simulated external project edit/reconciliation passed; separate live project round trip remains |
+| 14 | Deploy saved changes to live site | Studio Publish → required CI → automatic merge → automatic production release passed in PR #44; exact live SHA and editor success verified |
+| 15 | External GitHub edit appears | Fresh live source change appeared with a conflict notice; live Reconcile preserved the saved edit; same-field conflicts remain covered by simulations |
 | 16 | Stale draft cannot overwrite it | Live older-tab Save rejected; external-source and same-field recovery simulations pass |
 | 17 | Desktop and mobile | Four local widths, staged desktop/mobile and live mobile map checked; native device/Safari untested |
 | 18 | PDF generation | Nine local PDFs/29 pages plus actual cloud Roses PDF/three pages inspected |
 | 19 | Map live and downloadable behavior | Live range-backed imagery and controls passed; immutable hash matched; export fallback checked |
-| 20 | Failed build preserves live website | Build precedes protected publishing; existing release rollback tests pass; no production failure injected |
-| 21 | Rollback | Prior and new Worker versions captured in successful release; rollback mechanism retained; no intentional production rollback performed |
+| 20 | Failed build preserves live website | Build/validation precede upload; an actual live revision-mismatch failure restored the prior working version |
+| 21 | Rollback | Prior/new versions captured; actual failed-release rollback succeeded and the public restored SHA was verified |
 | 22 | Builder stays separate and preserved | Visible rename only; existing Worker/auth/database/execution identifiers and data unchanged; separate rename deployment pending |
 
 ## Remaining limitations and owner work
 
-The portfolio is live and the cloud editor's core save/upload/download/PDF/review-PR paths passed. Owner sign-in on another physical device remains. Use the next genuine project change for the separate GitHub-edit/reconciliation and complete Studio PR-to-production checks, with normal review and fresh production approval. Do not publish synthetic test content or redeploy unrelated applications to satisfy that checklist. Wrong-identity login, native Safari/device behavior and intentional production failure/rollback were not tested. The Builder visible rename is prepared in source but was not separately deployed.
+The portfolio is live and the cloud editor's save/upload/download/PDF/reconciliation and automatic publishing paths passed. Owner sign-in on another physical device remains. Wrong-identity login and native Safari/device behavior were not tested. A live automatic release failure exercised rollback successfully; no deliberately invalid production build was submitted. The Builder visible rename is prepared in source but was not separately deployed.
 
-Cloud video transcoding is unfinished. The existing prepared opening video is preserved; the control reports that conversion is unavailable instead of depending on a Mac. Updating the prepared MP4 and poster through canonical source remains possible. Large individual HTML exports above 16 MiB of embedded media direct the owner to the full ZIP. The interactive map intentionally requires the live HTTP site; local exports document that fallback. Studio publishing deliberately retains GitHub PR review and the existing production approval gate.
+Cloud video transcoding is unfinished. The existing prepared opening video is preserved; the control reports that conversion is unavailable instead of depending on a Mac. Updating the prepared MP4 and poster through canonical source remains possible. Large individual HTML exports above 16 MiB of embedded media direct the owner to the full ZIP. The interactive map intentionally requires the live HTTP site; local exports document that fallback. Eligible Studio content creates an audit PR and publishes automatically after CI and independent checks; engineering changes retain manual review and production approval.

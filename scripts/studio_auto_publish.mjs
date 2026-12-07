@@ -37,6 +37,17 @@ export function eligible(before,after,paths) {
   return true;
 }
 
+// Ignore files that do not enter the personal Worker bundle or build. Everything
+// else must be constrained Studio JSON, including cumulative changes since live.
+export function contentSinceLive(paths) {
+  return paths.filter(p=>{
+    if(/^(?:AGENTS\.md|SECURITY\.md|README\.md|PORTFOLIO-WORKFLOW\.md|docs\/[^\n]+\.md|tests\/[^\n]+|scripts\/studio_auto_publish\.mjs)$/.test(p))return false;
+    const rel=p.startsWith(prefix)?p.slice(prefix.length):'';
+    if(!/^(site\/site-config\.json|site\/homepage\/opening\.json|media\.json|projects\/[a-z0-9-]+\/project\.json)$/.test(rel))throw Error('Unreleased engineering change requires production approval: '+p);
+    return true;
+  });
+}
+
 async function main() {
   const repository='enaz333/zane-websites',token=process.env.GH_TOKEN;
   async function api(path,method='GET',body) {
@@ -59,10 +70,20 @@ async function main() {
   if(files.length===100||files.some(f=>f.status!=='modified'))throw Error('New, deleted or renamed files need manual review.');
   const env={PORTFOLIO_GITHUB_TOKEN:token};
   eligible(await loadSource(env,base),await loadSource(env,pr.head.sha),files.map(f=>f.filename));
+  const liveResponse=await fetch('https://zanegiordano.com/portfolio-version.json',{redirect:'error',headers:{'User-Agent':'zane-websites-smoke/1.0 (+https://github.com/enaz333/zane-websites)','Cache-Control':'no-cache'}});
+  if(!liveResponse.ok)throw Error('The current production revision could not be verified.');
+  const live=await liveResponse.json();
+  if(!/^[a-f0-9]{40}$/.test(live.commit))throw Error('Invalid production revision.');
+  const sinceLive=await api('/compare/'+live.commit+'...'+pr.head.sha);
+  if(sinceLive.status!=='ahead'||sinceLive.total_commits>100||!Array.isArray(sinceLive.files)||sinceLive.files.length>=300)throw Error('Production comparison requires manual review.');
+  const cumulative=contentSinceLive(sinceLive.files.map(f=>f.filename));
+  if(cumulative.length)eligible(await loadSource(env,live.commit),await loadSource(env,pr.head.sha),cumulative);
   const checks=await api('/commits/'+pr.head.sha+'/check-runs?per_page=100');
   if(!checks.check_runs.some(c=>c.name==='Validate Workers'&&c.app.slug==='github-actions'&&c.conclusion==='success'))throw Error('Required CI has not passed for this exact head.');
   const merged=await api('/pulls/'+pr.number+'/merge','PUT',{sha:pr.head.sha,merge_method:'merge',commit_title:'Publish validated Studio content (#'+pr.number+')'});
   if(!merged.merged)throw Error('GitHub did not merge the publishing request.');
+  const mergedCommit=await api('/git/commits/'+merged.sha);
+  if(mergedCommit.parents?.[0]?.sha!==base)throw Error('Main changed during merge. The merged change requires manual release review.');
   appendFileSync(process.env.GITHUB_OUTPUT,'sha='+merged.sha+'\n');
   console.log('Validated Studio content merged; portfolio-only release follows.');
 }

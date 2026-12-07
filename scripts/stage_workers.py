@@ -63,6 +63,7 @@ def validate_staging_config(slug, config, names, origins, prefix):
 
 def staging_config(slug, names, origins, prefix):
     config = json.loads((ROOT / config_path(slug)).read_text())
+    config.pop("triggers", None)  # No production maintenance in isolated staging.
     config.pop("r2_buckets", None)  # Private portfolio storage is never attached to public staging.
     config.update(name=names[slug], workers_dev=True, preview_urls=False)
     for binding in config.get("services", []):

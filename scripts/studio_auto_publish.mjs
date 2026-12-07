@@ -26,13 +26,23 @@ export function eligible(before,after,paths) {
     only(old,p,editable);
   }
   const oldMedia=JSON.parse(before.files['media.json']),newMedia=JSON.parse(after.files['media.json']);
-  for(const [p,a]of Object.entries(oldMedia))if(!equal(a,newMedia[p]))throw Error('Existing cloud media changed.');
-  for(const [p,a]of Object.entries(newMedia))if(!oldMedia[p]) {
-    validateCloudMedia(p,a);
-    if(a.type!=='image/jpeg'||a.size>10*1024*1024)throw Error('Only bounded uploaded JPEG derivatives are eligible.');
+  const referenced=p=>Object.entries(after.files).some(([file,text])=>file!=='media.json'&&text.includes(p.replace(/^projects\/[^/]+\//,'').replace(/^site\/homepage\//,'')));
+  const selected=p=>{
+    if(p==='site/homepage/'+b.opening.video||p==='site/homepage/'+b.opening.poster)return true;
     const c=b.projects.find(c=>p.startsWith('projects/'+c.slug+'/'));
     const rel=c&&p.slice(('projects/'+c.slug+'/').length);
-    if(!c||c.status!=='ready'||!c.gallery.some(i=>i.src===rel||i.mobileSrc===rel))throw Error('Unselected upload cannot be published.');
+    return c?.status==='ready'&&c.gallery.some(i=>i.src===rel||i.mobileSrc===rel);
+  };
+  for(const [p,a]of Object.entries(oldMedia)) {
+    if(newMedia[p]&&!equal(a,newMedia[p]))throw Error('Existing cloud media changed.');
+    // Pruning is limited to generated uploads and must never remove a selected reference.
+    if(!newMedia[p]&&(!/^draft-(media|video|posters)\//.test(a.key)||referenced(p)))throw Error('Required cloud media removed.');
+  }
+  for(const [p,a]of Object.entries(newMedia))if(!oldMedia[p]) {
+    validateCloudMedia(p,a);
+    if(!selected(p))throw Error('Unselected upload cannot be published.');
+    if(p.startsWith('projects/')&&(a.type!=='image/jpeg'||a.size>10*1024*1024))throw Error('Only bounded uploaded JPEG derivatives are eligible for projects.');
+    if(p.startsWith('site/')&&p!=='site/homepage/'+b.opening.video&&p!=='site/homepage/'+b.opening.poster)throw Error('Only selected opening media is eligible.');
   }
   return true;
 }

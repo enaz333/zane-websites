@@ -66,9 +66,9 @@ export function sanitizeJPEG(input) {
 export async function uploadAssets(env,source) {
   if(!env.PORTFOLIO_DATA)return source;
   const assets={...source.assets};let cursor;
-  do {const page=await env.PORTFOLIO_DATA.list({prefix:'draft-media/',include:['customMetadata'],limit:500,cursor});
+  for(const namespace of ['draft-media/','draft-video/','draft-posters/']) {do {const page=await env.PORTFOLIO_DATA.list({prefix:namespace,include:['customMetadata'],limit:500,cursor});
     for(const x of page.objects) {const m=x.customMetadata;if(m?.path&&m.sha256) {const a={key:x.key,sha256:m.sha256,type:m.type,size:x.size};validateCloudMedia(m.path,a);assets[m.path]={...a,url:publicMediaURL(a)};}}
     cursor=page.truncated?page.cursor:undefined;
-  }while(cursor);
+  }while(cursor);}
   return {...source,assets};
 }

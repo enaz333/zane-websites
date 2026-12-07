@@ -1,3 +1,4 @@
+import {MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from './video.mjs';
 import {json,model,validateModel,safePath} from './model.mjs';
 export const prefix='sites/personal/src/portfolio/';
 export const repo='enaz333/zane-websites';
@@ -12,7 +13,9 @@ export function validateCloudMedia(path,a) {
   const match=/^projects\/([a-z0-9-]+)\/assets\/web\/import-([a-f0-9]{64})\.jpg$/.exec(path);
   const mapPath='projects/cicadas/assets/web/tree-map/chicago-naip.pmtiles',mapHash='9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7';
   if(path===mapPath&&a.key==='published/cicadas/'+mapHash+'.pmtiles'&&a.sha256===mapHash&&a.size===37455625&&a.type==='application/octet-stream')return;
-  if(match&&a.sha256===match[2]&&a.key===`draft-media/${match[1]}/${match[2]}.jpg`&&a.type==='image/jpeg')return;
+  if(match&&a.sha256===match[2]&&a.key===`draft-media/${match[1]}/${match[2]}.jpg`&&a.type==='image/jpeg'&&a.size<=10*1024*1024)return;
+  const opening=/^site\/homepage\/assets\/import-([a-f0-9]{64})\.(mp4|jpg)$/.exec(path);
+  if(opening&&a.sha256===opening[1]&&a.key===`${opening[2]==='mp4'?'draft-video':'draft-posters'}/${opening[1]}.${opening[2]}`&&a.type===(opening[2]==='mp4'?'video/mp4':'image/jpeg')&&a.size<=(opening[2]==='mp4'?MAX_VIDEO_BYTES:MAX_POSTER_BYTES))return;
   // Other namespaces include drafts, recovery files, originals and PDFs and can never become public media.
   throw Error('Cloud media must reference an approved web derivative namespace.');
 }

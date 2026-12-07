@@ -1,3 +1,5 @@
+import {inspectMP4,MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from '../sites/personal/src/portfolio/lib/video.mjs';
+import {withStorageLock,mediaReferences,storagePlan,cleanupStorage,retentionMaintenance} from './portfolio-retention.mjs';
 import {createAccessVerifier} from './studio-auth.mjs';
 import {rangedObject,sanitizeJPEG,uploadAssets} from './portfolio-storage.mjs';
 import {zipResponse} from './portfolio-zip.mjs';
@@ -18,7 +20,7 @@ function checkRevision(data,context) {
 const nonConfigFiles = files => Object.fromEntries(Object.entries(files??{}).filter(([p])=>p.includes('/content/')));
 export async function context(env) {
   const canonical=await loadSource(env),source=await uploadAssets(env,canonical);
-  const object=await env.PORTFOLIO_DATA.get(draftKey);let draft=object?await object.json():null;
+  const object=await env.PORTFOLIO_DATA.get(draftKey);let draft=object?await object.json():null;const rawDraft=draft;
   if(draft&&Object.entries(draft.files).every(([p,v])=>{
     if(v===source.files[p])return true;
     if(p.endsWith('.json')&&source.files[p])try{return JSON.stringify(JSON.parse(v))===JSON.stringify(JSON.parse(source.files[p]));}catch{}
@@ -29,7 +31,7 @@ export async function context(env) {
   const revision=source.revision+':'+(object?.etag??'canonical');
   let working=source;
   if(draft&&!conflict)working={...source,files:{...source.files,...draft.files}};
-  return {source:working,canonical:source,draft,etag:object?.etag,revision,conflict};
+  return {source:working,canonical:source,draft,rawDraft,etag:object?.etag,revision,conflict};
 }
 async function printFingerprint(source,c) {
   return digest(renderer(source,{media:p=>'asset:'+p+':'+(source.assets[p]?.sha256??source.assets[p]?.blob??source.assets[p]?.size)}).print(c));
@@ -46,23 +48,45 @@ async function state(ctx,env) {
 }
 async function writeDraft(env,ctx,files) {
   const value={baseRevision:ctx.canonical.revision,baseCommit:ctx.canonical.commit,files,savedAt:new Date().toISOString(),id:crypto.randomUUID()};
-  await env.PORTFOLIO_DATA.put('drafts/history/'+value.id+'.json',json(value));
+  if(ctx.rawDraft)await env.PORTFOLIO_DATA.put('drafts/previous.json',json(ctx.rawDraft));
   const result=await env.PORTFOLIO_DATA.put(draftKey,json(value),{onlyIf:ctx.etag?{etagMatches:ctx.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});
-  if(!result)throw new Conflict('A different browser saved first. Reload to review its changes. Your attempted save is preserved in Recovery.');
+  if(!result){await env.PORTFOLIO_DATA.put('drafts/history/'+value.id+'.json',json(value));throw new Conflict('A different browser saved first. Reload to review its changes. Your attempted save is preserved in Recovery.');}
+  await env.PORTFOLIO_DATA.delete('storage/usage.json');
   return result;
 }
-async function readJSON(request,max=2*1024*1024) {
+async function readBytes(request,max) {
+  const length=Number(request.headers.get('Content-Length'));if(length>max)throw Object.assign(Error('Upload exceeds the size limit.'),{status:413});
   const reader=request.body?.getReader();assert(reader,'A request body is required.');let n=0;const chunks=[];
-  for(;;){const {value,done}=await reader.read();if(done)break;n+=value.length;if(n>max){await reader.cancel();throw Error('Request exceeds the upload limit.');}chunks.push(value);}
-  const bytes=new Uint8Array(n);let offset=0;for(const x of chunks){bytes.set(x,offset);offset+=x.length;}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  for(;;){const {value,done}=await reader.read();if(done)break;n+=value.length;if(n>max){await reader.cancel();throw Object.assign(Error('Upload exceeds the size limit.'),{status:413});}chunks.push(value);}
+  const bytes=new Uint8Array(n);let offset=0;for(const x of chunks){bytes.set(x,offset);offset+=x.length;}return bytes;
 }
-function bytes64(value,max) {assert(typeof value==='string'&&value.length<=Math.ceil(max*4/3)+8,'Upload exceeds the size limit.');let decoded;try{decoded=atob(value);}catch{throw Error('Invalid upload encoding.');}assert(decoded.length<=max,'Upload exceeds the size limit.');return Uint8Array.from(decoded,c=>c.charCodeAt(0));}
+async function readJSON(request,max=2*1024*1024) {return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readBytes(request,max)));}
+async function videoImport(env,ctx,request,bytes) {
+  checkRevision({revision:request.headers.get('X-Portfolio-Revision')},ctx);
+  assert(request.headers.get('Content-Type')==='video/mp4','Upload a browser-compatible MP4.');
+  const hash=request.headers.get('X-Portfolio-SHA256');assert(/^[a-f0-9]{64}$/.test(hash??''),'The video checksum is missing. Retry the upload.');
+  const info=inspectMP4(bytes),path=`site/homepage/assets/import-${hash}.mp4`,key=`draft-video/${hash}.mp4`;
+  const existing=await env.PORTFOLIO_DATA.head(key);
+  if(existing)assert(existing.size===bytes.length&&existing.customMetadata?.sha256===hash,'Video checksum conflicts with stored media.');
+  else await env.PORTFOLIO_DATA.put(key,bytes,{sha256:hash,onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'video/mp4'},customMetadata:{path,sha256:hash,type:'video/mp4'}});
+  await env.PORTFOLIO_DATA.delete('storage/usage.json');return {video:path.slice('site/homepage/'.length),...info};
+}
+async function videoPoster(env,ctx,data) {
+  assert(/^assets\/import-[a-f0-9]{64}\.mp4$/.test(data.video??''),'Select an uploaded MP4 before preparing its poster.');
+  const video=ctx.source.assets['site/homepage/'+data.video];assert(video?.key?.startsWith('draft-video/'),'The uploaded video is unavailable. Retry the import.');
+  const input=bytes64(data.poster,MAX_POSTER_BYTES),bytes=sanitizeJPEG(input),hash=await digest(bytes),path=`site/homepage/assets/import-${hash}.jpg`,key=`draft-posters/${hash}.jpg`;
+  if(!await env.PORTFOLIO_DATA.head(key))await env.PORTFOLIO_DATA.put(key,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'image/jpeg'},customMetadata:{path,sha256:hash,type:'image/jpeg'}});
+  await env.PORTFOLIO_DATA.delete('storage/usage.json');return {video:data.video,poster:path.slice('site/homepage/'.length)};
+}
+function bytes64(value,max) {assert(typeof value==='string'&&value.length<=Math.ceil(max*4/3)+8,'Upload exceeds the size limit.');let decoded;try{decoded=atob(value);}catch{throw Error('Invalid upload encoding.');}assert(decoded.length<=max,'Upload exceeds the size limit.');const bytes=new Uint8Array(decoded.length);for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);return bytes;}
 async function imageImport(env,ctx,data) {
   assert(model(ctx.source).projects.some(p=>p.slug===data.slug),'Unknown project.');
   const derivative=sanitizeJPEG(data.web instanceof Uint8Array?data.web:bytes64(data.web,10*1024*1024)),hash=await digest(derivative),path=`projects/${data.slug}/assets/web/import-${hash}.jpg`,key='draft-media/'+data.slug+'/'+hash+'.jpg';
   // The original is opaque private storage; no API can serve this namespace.
-  if(data.original||data.data) {const original=data.original??bytes64(data.data,20*1024*1024);assert(original.byteLength<=20*1024*1024,'Original image exceeds 20 MB.');const originalKey='private/originals/'+await digest(original);if(!await env.PORTFOLIO_DATA.head(originalKey))await env.PORTFOLIO_DATA.put(originalKey,original,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/octet-stream'}});}
-  if(!await env.PORTFOLIO_DATA.head(key))await env.PORTFOLIO_DATA.put(key,derivative,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'image/jpeg'},customMetadata:{path,sha256:hash,type:'image/jpeg'}});
+  let originalKey;
+  if(data.original||data.data) {const original=data.original??bytes64(data.data,20*1024*1024);assert(original.byteLength<=20*1024*1024,'Original image exceeds 20 MB.');originalKey='private/originals/'+await digest(original);if(!await env.PORTFOLIO_DATA.head(originalKey))await env.PORTFOLIO_DATA.put(originalKey,original,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/octet-stream'},customMetadata:{managed:await env.PORTFOLIO_DATA.head(key)?'false':'true'}});}
+  if(!await env.PORTFOLIO_DATA.head(key))await env.PORTFOLIO_DATA.put(key,derivative,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'image/jpeg'},customMetadata:{path,sha256:hash,type:'image/jpeg',...(originalKey?{originalKey}:{})}});
+  await env.PORTFOLIO_DATA.delete('storage/usage.json');
   const updated=await uploadAssets(env,ctx.source);return {src:path.slice(('projects/'+data.slug+'/').length),assets:Object.keys(updated.assets).filter(p=>p.startsWith('projects/'+data.slug+'/assets/web/')&&/\.(jpg|jpeg|png|webp|gif|avif|svg)$/.test(p)).map(p=>p.slice(('projects/'+data.slug+'/').length))};
 }
 function threeWay(base,ours,theirs,path='',conflicts=[]) {
@@ -83,9 +107,6 @@ async function reconcile(env,ctx,data) {
   validateModel(model({...ctx.canonical,files:{...ctx.canonical.files,...files}}),ctx.canonical);
   await writeDraft(env,ctx,files);return state(await context(env),env);
 }
-function referencedMedia(m,source) {
-  const references=JSON.stringify(m);return Object.fromEntries(Object.entries(source.assets).filter(([p,a])=>a.key&&(source.files['media.json']?.includes(a.key)||references.includes(p.replace(/^projects\/[^/]+\//,'').replace(/^site\/homepage\//,'')))));
-}
 async function propose(env,ctx,data) {
   checkRevision(data,ctx);assert(ctx.draft,'Save changes before deploying.');
   const previous=await env.PORTFOLIO_DATA.get('deployments/latest.json');
@@ -102,11 +123,13 @@ async function propose(env,ctx,data) {
   const files=changedFiles(m,ctx.canonical);
   for(const [p,v]of Object.entries(nonConfigFiles(ctx.draft.files)))if(m.projects.some(c=>c.status==='ready'&&p.startsWith('projects/'+c.slug+'/')))files[p]=v;
   assert(Object.keys(files).length,'No public changes to deploy. New draft-only projects remain private until their visibility is explicitly approved.');
-  const media=JSON.parse(ctx.canonical.files['media.json']??'{}');for(const [p,a]of Object.entries(referencedMedia(m,ctx.source)))media[p]={key:a.key,sha256:a.sha256,type:a.type,size:a.size};
+  const publicFiles={...ctx.canonical.files,...changedFiles(m,ctx.canonical),...nonConfigFiles(files)};
+  const media={};for(const [p,a]of mediaReferences(publicFiles,ctx.source.assets))media[p]={key:a.key,sha256:a.sha256,type:a.type,size:a.size};
   files['media.json']=json(media);
   const id=crypto.randomUUID(),branch='codex/portfolio-'+id;
   // Verify the latest GitHub source immediately before creating a reviewable commit.
   const latest=await loadSource(env);if(latest.revision!==ctx.canonical.revision)throw new Conflict('GitHub changed before deploy. Reload and reconcile your saved draft.');
+  await env.PORTFOLIO_DATA.put('deployments/operations/'+id+'.json',json({keys:Object.values(media).map(a=>a.key),createdAt:new Date().toISOString()}));
   const commit=await github(env,'/git/commits/'+latest.commit);
   const tree=await github(env,'/git/trees','POST',{base_tree:commit.tree.sha,tree:Object.entries(files).map(([p,content])=>({path:prefix+p,mode:'100644',type:'blob',content}))});
   const created=await github(env,'/git/commits','POST',{message:'Update portfolio from saved Studio draft '+ctx.draft.id,tree:tree.sha,parents:[latest.commit]});
@@ -114,6 +137,7 @@ async function propose(env,ctx,data) {
   const pr=await github(env,'/pulls','POST',{title:'Publish saved portfolio changes',head:branch,base:'main',body:`Portfolio Studio saved draft ${ctx.draft.id}.\n\nOnly canonical portfolio JSON and approved derivative media references are changed. Required validation and main protection apply. After merge, the portfolio-only release waits for the existing production environment approval.\n\nBase source: ${latest.commit}. Draft saved: ${ctx.draft.savedAt}.`});
   const deployment={id,pr:pr.number,url:pr.html_url,head:created.sha,draftId:ctx.draft.id,state:'review',createdAt:new Date().toISOString()};
   await env.PORTFOLIO_DATA.put('deployments/latest.json',json(deployment));
+  await env.PORTFOLIO_DATA.put('deployments/operations/'+id+'.json',json({...deployment,keys:Object.values(media).map(a=>a.key)}));
   return {...deployment,message:'Publishing queued. Eligible Studio content publishes automatically after checks pass; engineering changes require manual review.'};
 }
 async function deploymentStatus(env) {
@@ -143,10 +167,11 @@ async function inlineImages(env,source,html) {
 }
 async function download(env,ctx,data) {
   checkRevision(data,ctx);const m=merge(ctx.source,data,true);
-  if(data.scope==='project') {
-    const c=m.projects.find(p=>p.slug===data.selected);assert(c,'Select a project to download.');
+  if(data.scope==='project'||data.scope==='opening') {
+    const c=m.projects.find(p=>p.slug===data.selected);assert(data.scope==='opening'||c,'Select a project to download.');
     const r=renderer(ctx.source,{offline:true,media:p=>'__PORTFOLIO_ASSET_'+btoa(p)+'__',links:p=>origin+p});
-    const html=await inlineImages(env,ctx.source,r.standalone(c));return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Disposition':`attachment; filename="${c.slug}-preview.html"`,'Cache-Control':'private, no-store'}});
+    if(data.scope==='opening')assert((ctx.source.assets['site/homepage/'+m.opening.video]?.size??Infinity)<=4*1024*1024,'For a video larger than 4 MiB, choose Entire portfolio to download a ZIP with local video playback.');
+    const html=await inlineImages(env,ctx.source,data.scope==='opening'?r.home(m,{section:'opening',includeDrafts:true}):r.standalone(c));return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Disposition':`attachment; filename="${data.scope==='opening'?'opening':c.slug}-preview.html"`,'Cache-Control':'private, no-store'}});
   }
   assert(data.scope==='all','Choose a project or entire portfolio export.');
   const used=new Set(),r=renderer(ctx.source,{offline:true,media:p=>{used.add(p);return 'assets/'+p;},links:p=>p==='/'?'index.html':p.slice(1)+'.html'});
@@ -166,9 +191,10 @@ async function pdf(env,ctx,data) {
   const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.PORTFOLIO_ACCOUNT_ID}/browser-rendering/pdf?cacheTTL=0`,{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+env.PORTFOLIO_BROWSER_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({html,emulateMediaType:'print',viewport:{width:1056,height:816},pdfOptions:{preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false},addScriptTag:[{content:readyScript}],waitForSelector:{selector:'html[data-portfolio-print-ready="true"]',timeout:30000}})});
   assert(response.ok,`Cloud PDF generation failed (${response.status}). The previous PDF is preserved.`);
   const bytes=await response.arrayBuffer();assert(new TextDecoder().decode(bytes.slice(0,5))==='%PDF-','Cloud PDF service returned an invalid file.');
-  await env.PORTFOLIO_DATA.put(`pdf/history/${c.slug}/${crypto.randomUUID()}.pdf`,bytes,{httpMetadata:{contentType:'application/pdf'}});
+  const previous=await env.PORTFOLIO_DATA.get('pdf/latest/'+c.slug+'.pdf');
+  if(previous)await env.PORTFOLIO_DATA.put('pdf/previous/'+c.slug+'.pdf',previous.body,{httpMetadata:{contentType:'application/pdf'}});
   await env.PORTFOLIO_DATA.put('pdf/latest/'+c.slug+'.pdf',bytes,{httpMetadata:{contentType:'application/pdf'}});
-  await env.PORTFOLIO_DATA.put('pdf/state/'+c.slug+'.json',json({printHash:await printFingerprint(ctx.source,c),pdfHash:await digest(bytes),generatedAt:new Date().toISOString()}));return state(ctx,env);
+  await env.PORTFOLIO_DATA.put('pdf/state/'+c.slug+'.json',json({printHash:await printFingerprint(ctx.source,c),pdfHash:await digest(bytes),generatedAt:new Date().toISOString()}));await env.PORTFOLIO_DATA.delete('storage/usage.json');return state(ctx,env);
 }
 export function studioHandler(authenticate=verify) {
   return async (request,env) => {
@@ -177,17 +203,21 @@ export function studioHandler(authenticate=verify) {
     const path=new URL(request.url).pathname;
     if(!['GET','HEAD','POST'].includes(request.method))return reply({error:'Method not allowed.'},405);
     if(request.method==='POST'&&(request.headers.get('Origin')!==origin||request.headers.get('X-Portfolio-Studio')!=='1'))return reply({error:'Invalid request origin.'},403);
-    try {
+    const run=async(assertLease=()=>{})=>{
       if(path==='/studio'||path==='/studio/') {
         if(!['GET','HEAD'].includes(request.method))return reply({error:'Method not allowed.'},405);
         const asset=new URL(request.url);asset.pathname='/__studio/index.html';const response=await env.ASSETS.fetch(new Request(asset,{method:request.method}));
         const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');headers.set('X-Frame-Options','DENY');headers.set('Referrer-Policy','no-referrer');headers.set('X-Content-Type-Options','nosniff');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self' about:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");return new Response(response.body,{status:response.status,headers});
       }
+      if(path==='/studio/video.mjs'&&['GET','HEAD'].includes(request.method)){const url=new URL(request.url);url.pathname='/__studio/video.mjs';const r=await env.ASSETS.fetch(new Request(url,{method:request.method}));return new Response(r.body,{status:r.status,headers:{'Content-Type':'text/javascript','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
       assert(env.PORTFOLIO_DATA,'Private cloud storage is not configured.');
       if(path==='/studio/api/deployment'&&request.method==='GET')return reply(await deploymentStatus(env));
-      if(path==='/studio/api/history'&&request.method==='GET') {const page=await env.PORTFOLIO_DATA.list({prefix:'drafts/history/',limit:100});return reply({drafts:page.objects.map(x=>({id:x.key.split('/').at(-1).replace('.json',''),savedAt:x.uploaded})),more:page.truncated});}
-      if(/^\/studio\/recovery\/[a-f0-9-]{36}\.json$/.test(path)&&request.method==='GET') {const object=await env.PORTFOLIO_DATA.get('drafts/history/'+path.split('/').at(-1));return object?new Response(object.body,{headers:{'Content-Type':'application/json','Content-Disposition':'attachment; filename="saved-portfolio-draft.json"','Cache-Control':'private, no-store'}}):reply({error:'Draft not found.'},404);}
+      if(path==='/studio/api/history'&&request.method==='GET') {const page=await env.PORTFOLIO_DATA.list({prefix:'drafts/history/',limit:100}),drafts=[];
+        for(const key of ['drafts/current.json','drafts/previous.json']){const o=await env.PORTFOLIO_DATA.get(key);if(o){const d=await o.json();drafts.push({id:d.id,savedAt:d.savedAt});}}
+        for(const o of page.objects){const id=o.key.split('/').at(-1).replace('.json','');if(!drafts.some(d=>d.id===id))drafts.push({id,savedAt:o.uploaded});}return reply({drafts,more:page.truncated});}
+      if(/^\/studio\/recovery\/[a-f0-9-]{36}\.json$/.test(path)&&request.method==='GET') {const id=path.split('/').at(-1).replace('.json','');for(const key of ['drafts/current.json','drafts/previous.json','drafts/history/'+id+'.json']){const object=await env.PORTFOLIO_DATA.get(key);if(object){const d=await object.json();if(d.id===id)return new Response(json(d),{headers:{'Content-Type':'application/json','Content-Disposition':'attachment; filename="saved-portfolio-draft.json"','Cache-Control':'private, no-store'}});}}return reply({error:'Draft not found.'},404);}
       if(path.startsWith('/studio/pdf/')&&['GET','HEAD'].includes(request.method)) {const slug=path.slice('/studio/pdf/'.length);assert(validSlug(slug),'Invalid project.');return rangedObject(request,env.PORTFOLIO_DATA,'pdf/latest/'+slug+'.pdf','application/pdf',true);}
+      if(path==='/studio/api/storage'&&request.method==='GET')return reply(await storagePlan(env,{fresh:new URL(request.url).searchParams.get('refresh')==='1'}));
       const ctx=await context(env);
       if(path==='/studio/api/state'&&request.method==='GET')return reply(await state(ctx,env));
       if(/^\/studio\/view\/[a-z0-9-]+$/.test(path)&&request.method==='GET') {
@@ -200,20 +230,22 @@ export function studioHandler(authenticate=verify) {
         const response=await sourceAsset(env,ctx.source,relative,request.headers.has('Range')?{Range:request.headers.get('Range')}:undefined);const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
       }
       if(request.method!=='POST')return reply({error:'Not found.'},404);
-      if(path==='/studio/api/import-video')return reply({error:'Cloud video conversion is not enabled yet. Keep the current video or use Codex to prepare a compatible MP4 and poster. Image imports, saved layouts and HTML downloads are available.'},503);
+      if(path==='/studio/api/import-video'){const bytes=await readBytes(request,MAX_VIDEO_BYTES);assertLease();return reply(await videoImport(env,ctx,request,bytes));}
       if(path==='/studio/api/import'&&request.headers.get('Content-Type')?.startsWith('multipart/form-data')) {
         const reader=request.body.getReader();let size=0;
         const limited=new ReadableStream({async pull(c){const r=await reader.read();if(r.done){c.close();return;}size+=r.value.length;if(size>32*1024*1024){await reader.cancel();c.error(Error('Upload exceeds 32 MB.'));return;}c.enqueue(r.value);},cancel:()=>reader.cancel()});
         const form=await new Response(limited,{headers:{'Content-Type':request.headers.get('Content-Type')}}).formData();
-        checkRevision({revision:form.get('revision')},ctx);const original=form.get('original'),web=form.get('web');
+        assertLease();checkRevision({revision:form.get('revision')},ctx);const original=form.get('original'),web=form.get('web');
         assert(original instanceof Blob&&original.size<=20*1024*1024&&web instanceof Blob&&web.size<=10*1024*1024,'Use an original under 20 MB and a JPEG derivative under 10 MB.');
         return reply(await imageImport(env,ctx,{slug:form.get('slug'),original:new Uint8Array(await original.arrayBuffer()),web:new Uint8Array(await web.arrayBuffer())}));
       }
-      const data=await readJSON(request);
+      const data=await readJSON(request);assertLease();
+      if(path==='/studio/api/storage/cleanup'){checkRevision(data,ctx);return reply(await cleanupStorage(env,{plan:data.plan,approveInitial:data.approveInitial===true,assertLease}));}
       if(path==='/studio/api/reconcile')return reply(await reconcile(env,ctx,data));
       if(path==='/studio/api/canonical') {if(data.revision!==ctx.revision)throw new Conflict('Reload before loading GitHub.');await writeDraft(env,ctx,{});return reply(await state(await context(env),env));}
       checkRevision(data,ctx);
       if(path==='/studio/api/save') {const m=merge(ctx.source,data);await writeDraft(env,ctx,{...nonConfigFiles(ctx.draft?.files),...changedFiles(m,ctx.canonical)});return reply(await state(await context(env),env));}
+      if(path==='/studio/api/import-video-poster')return reply(await videoPoster(env,ctx,data));
       if(path==='/studio/api/import')return reply(await imageImport(env,ctx,data));
       if(path==='/studio/api/preview') {const m=merge(ctx.source,data,true),r=renderer(ctx.source,{media:p=>'/studio/media/'+p,links:p=>origin+p});assert(!data.selected||m.projects.some(p=>p.slug===data.selected),'Unknown selected project.');return reply({html:r.home(m,{section:['opening','projects','full'].includes(data.section)?data.section:'full',selected:data.selected,includeDrafts:true})});}
       if(path==='/studio/api/download')return await download(env,ctx,data);
@@ -227,6 +259,12 @@ export function studioHandler(authenticate=verify) {
         await writeDraft(env,ctx,files);return reply(await state(await context(env),env));
       }
       return reply({error:'Not found.'},404);
+    };
+    try {
+      const mutation=path==='/studio/api/storage'||request.method==='POST'&&!['/studio/api/preview','/studio/api/download','/studio/api/print'].includes(path);
+      const response=mutation?await withStorageLock(env,run):await run();
+      if(['/studio/api/save','/studio/api/export','/studio/api/canonical','/studio/api/reconcile','/studio/api/deployment'].includes(path)&&response.ok)await retentionMaintenance(env).catch(()=>{});
+      return response;
     }catch(error) {return reply({error:error.message??'The request could not be completed.'},error.status??400);}
   };
 }

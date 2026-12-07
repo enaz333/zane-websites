@@ -1,10 +1,12 @@
 import { isPhotoNotesAlias, photoNotesPath, redirect, redirectPublicHttp, serveAssets } from './routing.mjs';
 import { projectRedirect } from './project-directory.mjs';
+import {retentionMaintenance} from './portfolio-retention.mjs';
 import studio from './portfolio-studio.mjs';
 import { publicObject } from './portfolio-storage.mjs';
 import portfolioMedia from '../sites/personal/src/portfolio-media.json' with { type: 'json' };
 
 export default {
+  async scheduled(event,env,ctx) {ctx.waitUntil(retentionMaintenance(env).catch(()=>{}));},
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const httpsRedirect = redirectPublicHttp(url);

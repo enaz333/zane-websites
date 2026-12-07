@@ -34,6 +34,8 @@ export function validateOpening(c,source) {
   }
   const ph=c.philosophy;for(const k of ['title','intro','bridge','alt']) text(ph[k]);
   assert(Array.isArray(ph.steps)&&ph.steps.length===4,'Keep four philosophy principles.');for(const step of ph.steps) {text(step.label,60);text(step.text);}
+  assert(typeof c.video==='string'&&c.video.endsWith('.mp4'),'The opening video must be an MP4.');
+  assert(typeof c.poster==='string'&&/\.(jpg|jpeg|png|webp)$/.test(c.poster),'The video poster must be a supported image.');
   for(const p of [c.video,c.poster,ph.photo]) { assert(typeof p==='string'&&p.startsWith('assets/'),'Invalid opening asset.');assetExists(source,'site/homepage/'+p); }
   devices(c.tuning,openingTuning);return c;
 }

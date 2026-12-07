@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "reviewed_main_sha": "1da0e0b22ebd3c17428be13c57eb80654ad2c52d",
+  "initialization": {
+    "scope": "Initial seed from existing editorial guidance, current owner-approved creative direction and selected recent public source revisions. Older history before this baseline has not been exhaustively reviewed.",
+    "reviewed_examples": [
+      "Studio PR #46: homepage bio placement",
+      "Studio PR #52 and #54: video/poster replacement; no reusable lesson inferred",
+      "Studio PR #55: homepage desktop tuning",
+      "Studio PR #56: homepage philosophy copy",
+      "1da0e0b22ebd3c17428be13c57eb80654ad2c52d: photography source compared with c050fad3d5599233ff26640cc2abd4ebb36eeb04"
+    ],
+    "note": "This baseline was main when initialized; subsequent first-parent main revisions must be reviewed incrementally. Guide-only revisions are ignored as evidence."
+  }
+}

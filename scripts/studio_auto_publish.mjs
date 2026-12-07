@@ -51,6 +51,9 @@ export function eligible(before,after,paths) {
 // else must be constrained Studio JSON, including cumulative changes since live.
 export function contentSinceLive(paths) {
   return paths.filter(p=>{
+    // Agent learning cursor is documentation metadata, never a build/runtime input.
+    // Exempt only this exact path in the cumulative check; Studio PR eligibility is unchanged.
+    if(p==='docs/portfolio-creative/learning-state.json')return false;
     if(/^(?:AGENTS\.md|SECURITY\.md|README\.md|PORTFOLIO-WORKFLOW\.md|docs\/[^\n]+\.md|tests\/[^\n]+|scripts\/(?:studio_auto_publish\.mjs|validate\.py))$/.test(p))return false;
     const rel=p.startsWith(prefix)?p.slice(prefix.length):'';
     if(!/^(site\/site-config\.json|site\/homepage\/opening\.json|media\.json|projects\/[a-z0-9-]+\/project\.json)$/.test(rel))throw Error('Unreleased engineering change requires production approval: '+p);

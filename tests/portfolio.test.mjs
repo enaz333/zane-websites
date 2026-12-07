@@ -150,3 +150,35 @@ test('streamed website ZIP has relative navigation and valid CRCs',async()=>{
     execFileSync('python3',['-c',"import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;assert 'index.html' in z.namelist();h=z.read('index.html').decode();assert 'roses-of-the-rubble.html' in h;assert 'byte-range' in h;assert '/studio/media/' not in h",file]);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+function syntheticPhotography(p){
+  const gallery=['10','20','01'].map(id=>({src:'assets/web/photography/p'+id+'-large.webp',thumbSrc:'assets/web/photography/p'+id+'-thumb.webp',name:id+'.webp',alt:'Test photograph '+id,caption:'',width:1280,height:1920,fit:'contain'}));
+  return {...p,gallery,photography:{featured:[gallery[1].src,gallery[0].src],showCaptions:false}};
+}
+test('Photography renders the complete library separately from the featured order',async()=>{
+  const source=await loadLocal(),m=model(source),live=m.projects.find(x=>x.slug==='photography'),p=syntheticPhotography(live);
+  for(const item of live.gallery){assert.ok(source.assets['projects/photography/'+item.src]);if(item.thumbSrc)assert.ok(source.assets['projects/photography/'+item.thumbSrc]);}
+  const r=renderer(source),html=r.standalone(p),card=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
+  assert.deepEqual(card.gallery.map(x=>x.src),p.photography.featured.map(x=>'/photography/'+x));
+  assert.equal((html.match(/data-photo-open aria-label=/g)||[]).length,p.gallery.length);
+  assert.match(html,/<h2>Full Gallery<\/h2>/);
+  assert.equal((r.editorial(p).match(/<figcaption>/g)||[]).length,0);
+  const old=p.gallery.map(x=>x.src);p.photography.featured.reverse();
+  assert.deepEqual(p.gallery.map(x=>x.src),old);
+  const featured=p.photography.featured.slice();p.gallery.reverse();assert.deepEqual(p.photography.featured,featured);
+  const moved=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);assert.deepEqual(moved.gallery.map(x=>x.src),featured.map(x=>'/photography/'+x));
+  const other=m.projects.find(x=>x.slug!=='photography');assert.equal(JSON.parse(r.card(other).match(/<script type="application\/json">(.*?)<\/script>/s)[1]).gallery.length,other.gallery.length);
+});
+test('Photography Studio persists independent ordering, featuring, caption preference and rejects invalid references',async()=>{
+  const env=await fixture(),state=await getState(env),data=payload(state),i=data.projects.findIndex(x=>x.slug==='photography'),p=data.projects[i]=syntheticPhotography(data.projects[i]);
+  p.status='ready';p.gallery.reverse();p.photography.featured.reverse();p.photography.showCaptions=true;p.gallery[0].caption='A test caption';
+  const desired=structuredClone(p);const saved=await handler(req('/api/save',data),env);assert.equal(saved.status,200,await saved.clone().text());
+  const next=await getState(env),actual=next.projects.find(x=>x.slug==='photography');assert.deepEqual(actual.gallery,desired.gallery);assert.deepEqual(actual.photography,desired.photography);
+  const preview=await handler(req('/api/preview',{...payload(next),section:'projects',selected:'photography'}),env);assert.equal(preview.status,200,await preview.clone().text());assert.match((await preview.json()).html,/<figcaption>A test caption<\/figcaption>/);
+  const bad=payload(next),badPhoto=bad.projects.find(x=>x.slug==='photography');badPhoto.photography.featured.push('assets/web/unknown.jpg');assert.equal((await handler(req('/api/save',bad),env)).status,400);
+  badPhoto.photography.featured.pop();badPhoto.gallery[0].thumbSrc='../../private/secret.jpg';assert.equal((await handler(req('/api/save',bad),env)).status,400);
+});
+test('Photography Studio script parses and exposes scoped photo controls',async()=>{
+  const html=await readFile(path.join(portfolioRoot,'studio-hub/index.html'),'utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script));assert.match(html,/function renderPhotoGallery\(/);assert.match(html,/function importPhotoBatch\(/);assert.match(html,/function movePhoto\(/);assert.match(html,/function undoPhoto\(/);
+});

@@ -1,7 +1,7 @@
 {
   "slug": "photography",
-  "title": "Photography",
-  "description": "A selection of photographs by Zane Giordano.",
+  "title": "Personal Photography",
+  "description": "I love how having a camera in my hand changes the way I walk through the world. I’m more observant of the world around me and more willing to climb that rock, strike up a conversation, or take the unfamiliar street.",
   "palette": {
     "accent": "#C2A270",
     "textShade": "#806134",
@@ -10,39 +10,393 @@
   },
   "gallery": [
     {
-      "src": "assets/web/website-1.jpg",
-      "alt": "A climber stands on a narrow rock peak against an open sky.",
-      "caption": "Photograph by Zane Giordano, from his existing portfolio.",
+      "src": "assets/web/photography/p10-large.webp",
+      "thumbSrc": "assets/web/photography/p10-thumb.webp",
+      "name": "DSC07913.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A person stands on the tip of a narrow rock peak against a blue sky.",
+      "caption": "",
       "fit": "contain",
       "position": "50% 50%"
     },
     {
-      "src": "assets/web/website-2.jpg",
-      "alt": "A bullring audience overlooks people and horses in an arena.",
-      "caption": "Photograph by Zane Giordano, from his existing portfolio.",
+      "src": "assets/web/photography/p20-large.webp",
+      "thumbSrc": "assets/web/photography/p20-thumb.webp",
+      "name": "ZLG00899.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "People press together in a crowded street beneath red fabric.",
+      "caption": "",
       "fit": "contain",
       "position": "50% 50%"
     },
     {
-      "src": "assets/web/website-3.jpg",
-      "alt": "A person stands silhouetted on a rock above the surf at sunset.",
-      "caption": "Photograph by Zane Giordano, from his existing portfolio.",
+      "src": "assets/web/photography/p01-large.webp",
+      "thumbSrc": "assets/web/photography/p01-thumb.webp",
+      "name": "BullFight BandW (V2).jpg",
+      "width": 1197,
+      "height": 1796,
+      "alt": "Black-and-white view of a bullring and its packed stands.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p19-large.webp",
+      "thumbSrc": "assets/web/photography/p19-thumb.webp",
+      "name": "ZLG00506.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A human tower rises against a pale sky.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p18-large.webp",
+      "thumbSrc": "assets/web/photography/p18-thumb.webp",
+      "name": "ZLG00302.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A black-and-white scene of a person with a painted skull-like face in a crowd.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p21-large.webp",
+      "thumbSrc": "assets/web/photography/p21-thumb.webp",
+      "name": "ZLG03112.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A person stands near a bright opening in a dark interior.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p34-large.webp",
+      "thumbSrc": "assets/web/photography/p34-thumb.webp",
+      "name": "ZLG09826.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A Mexican flag rises above a silhouetted crowd beneath bright smoky light.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p02-large.webp",
+      "thumbSrc": "assets/web/photography/p02-thumb.webp",
+      "name": "Bullfight dance stance.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "Spectators in red and white look toward a performer in a bullring.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p03-large.webp",
+      "thumbSrc": "assets/web/photography/p03-thumb.webp",
+      "name": "DSC00468.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "Plants below a curved glass-and-steel roof.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p04-large.webp",
+      "thumbSrc": "assets/web/photography/p04-thumb.webp",
+      "name": "DSC01763.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A silhouetted person stands above the surf beneath an orange sunset.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p05-large.webp",
+      "thumbSrc": "assets/web/photography/p05-thumb.webp",
+      "name": "DSC02558.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "People on a boat beneath a red structure in the evening light.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p06-large.webp",
+      "thumbSrc": "assets/web/photography/p06-thumb.webp",
+      "name": "DSC05666.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "A close view of a mass of cicada exoskeletons.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p07-large.webp",
+      "thumbSrc": "assets/web/photography/p07-thumb.webp",
+      "name": "DSC05905-Edit.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A seated person in blue clothing and a hat in a sunlit outdoor setting.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p08-large.webp",
+      "thumbSrc": "assets/web/photography/p08-thumb.webp",
+      "name": "DSC05924.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A camel in profile wearing a rope halter.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p09-large.webp",
+      "thumbSrc": "assets/web/photography/p09-thumb.webp",
+      "name": "DSC06810-Edit.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "A wide view of packed bullring stands and the arena below.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p11-large.webp",
+      "thumbSrc": "assets/web/photography/p11-thumb.webp",
+      "name": "DSC07988-Edit.jpg",
+      "width": 1536,
+      "height": 1920,
+      "alt": "A bull and a performer face one another in an arena.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p12-large.webp",
+      "thumbSrc": "assets/web/photography/p12-thumb.webp",
+      "name": "DSC08263.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "Black-and-white silhouette of a person in front of an ornate building.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p13-large.webp",
+      "thumbSrc": "assets/web/photography/p13-thumb.webp",
+      "name": "DSC08418.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A crowd gathered among trees in warm evening sunlight.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p14-large.webp",
+      "thumbSrc": "assets/web/photography/p14-thumb.webp",
+      "name": "DSC08995.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "A shadowy figure walks behind a grid of glass panels.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p15-large.webp",
+      "thumbSrc": "assets/web/photography/p15-thumb.webp",
+      "name": "DSC09465.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "An upward view of ornate columns, arches and a curved ceiling.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p16-large.webp",
+      "thumbSrc": "assets/web/photography/p16-thumb.webp",
+      "name": "DSC09703.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "Angular reflections and blue sky in a glass building facade.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p17-large.webp",
+      "thumbSrc": "assets/web/photography/p17-thumb.webp",
+      "name": "DSC09734.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A person in a dark head covering and sunglasses sits among rocks and foliage.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p22-large.webp",
+      "thumbSrc": "assets/web/photography/p22-thumb.webp",
+      "name": "ZLG03413.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "A small glowing rectangular artwork on a warm-toned wall.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p23-large.webp",
+      "thumbSrc": "assets/web/photography/p23-thumb.webp",
+      "name": "ZLG03912.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "Two electricity pylons silhouetted in a dusty orange sky.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p24-large.webp",
+      "thumbSrc": "assets/web/photography/p24-thumb.webp",
+      "name": "ZLG04114.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "Waves break against a rocky coast with buildings in the distance.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p25-large.webp",
+      "thumbSrc": "assets/web/photography/p25-thumb.webp",
+      "name": "ZLG06137.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "Dense green woodland with twisting trunks and branches.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p26-large.webp",
+      "thumbSrc": "assets/web/photography/p26-thumb.webp",
+      "name": "ZLG06769.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A bird sits on a street sign in a black-and-white image.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p27-large.webp",
+      "thumbSrc": "assets/web/photography/p27-thumb.webp",
+      "name": "ZLG07193.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A bird perches on the edge of a dark rock formation.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p28-large.webp",
+      "thumbSrc": "assets/web/photography/p28-thumb.webp",
+      "name": "ZLG07513.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A guitarist performs at a microphone in black and white.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p29-large.webp",
+      "thumbSrc": "assets/web/photography/p29-thumb.webp",
+      "name": "ZLG08229.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A colorful canopy viewed from below with a distant object in the sky.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p30-large.webp",
+      "thumbSrc": "assets/web/photography/p30-thumb.webp",
+      "name": "ZLG08427.jpg",
+      "width": 1920,
+      "height": 1389,
+      "alt": "A person photographed from below with fabric extending toward the camera.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p31-large.webp",
+      "thumbSrc": "assets/web/photography/p31-thumb.webp",
+      "name": "ZLG09254.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A rainbow arcs above an urban street lined with buildings and trees.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p32-large.webp",
+      "thumbSrc": "assets/web/photography/p32-thumb.webp",
+      "name": "ZLG09617.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "A crowd raises a Mexican flag amid smoke and light.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p33-large.webp",
+      "thumbSrc": "assets/web/photography/p33-thumb.webp",
+      "name": "ZLG09767.jpg",
+      "width": 1280,
+      "height": 1920,
+      "alt": "An upward view of a richly decorated interior with stained glass.",
+      "caption": "",
       "fit": "contain",
       "position": "50% 50%"
     }
   ],
   "highlights": [
     {
-      "title": "A reason to look closely.",
-      "text": "Carrying a camera gives my wandering a purpose."
+      "title": "Documentation is my love language.",
+      "text": "I’m always taking photos of the people I love, documenting our friendships, our parties, and the little moments in between."
     },
     {
-      "title": "Moments worth keeping.",
-      "text": "A selection of photographs from life with friends and while traveling."
+      "title": "Photographs age like wine.",
+      "text": "As much as I cherish my photographs now, I know they’ll mean even more to me decades from now."
     },
     {
-      "title": "A personal practice.",
-      "text": "Taking, editing and sharing photographs is part of how I pay attention."
+      "title": "Photo Notes.",
+      "text": "I’ve found my own way to share my photographs with the world.",
+      "url": "https://zanegiordano.com/PhotoNotes"
     }
   ],
   "status": "ready",
@@ -59,5 +413,17 @@
   "displayFont": "Georgia, Times New Roman, serif",
   "metadata": [],
   "titleLines": [],
-  "editorialMode": "gallery"
+  "editorialMode": "gallery",
+  "photography": {
+    "featured": [
+      "assets/web/photography/p10-large.webp",
+      "assets/web/photography/p20-large.webp",
+      "assets/web/photography/p01-large.webp",
+      "assets/web/photography/p19-large.webp",
+      "assets/web/photography/p18-large.webp",
+      "assets/web/photography/p21-large.webp",
+      "assets/web/photography/p34-large.webp"
+    ],
+    "showCaptions": false
+  }
 }

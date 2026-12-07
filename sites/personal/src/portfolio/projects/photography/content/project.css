@@ -1,1 +1,11 @@
 [data-editorial="photography"] .photography-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}[data-editorial="photography"] figure{margin:0}[data-editorial="photography"] img{display:block;width:100%;height:auto}@media(max-width:760px){[data-editorial="photography"] .photography-grid{grid-template-columns:1fr}}
+/* Web gallery, independent of the featured slideshow. */
+[data-editorial="photography"] .photography-grid[data-photo-gallery]{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+[data-editorial="photography"] [data-photo-gallery] figure{flex:var(--photo-ratio) 1 calc(var(--photo-ratio)*135px);max-width:calc(var(--photo-ratio)*200px);min-width:0;margin:0}
+[data-editorial="photography"] [data-photo-gallery] a{display:block;cursor:zoom-in}
+[data-editorial="photography"] [data-photo-gallery] img{display:block;width:100%;height:auto;aspect-ratio:var(--photo-ratio);object-fit:contain}
+[data-editorial="photography"] [data-photo-gallery] figcaption{font:12px/1.4 system-ui;margin-top:5px}
+[data-editorial="photography"] .photo-notes-link{margin:25px 0;text-align:center}
+@media(max-width:760px){[data-editorial="photography"] .photography-grid[data-photo-gallery]{gap:6px}[data-editorial="photography"] [data-photo-gallery] figure{flex-basis:calc(var(--photo-ratio)*90px);max-width:calc(var(--photo-ratio)*135px)}}
+
+[data-editorial="photography"] .photo-thoughts{margin:36px auto 0;max-width:760px;border-top:1px solid #12363a35;padding-top:18px}[data-editorial="photography"] .photo-thoughts ul{display:grid;gap:12px;padding-left:1.2em}[data-editorial="photography"] .photo-thoughts a{color:inherit;text-decoration:underline}

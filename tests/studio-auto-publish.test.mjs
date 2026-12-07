@@ -42,3 +42,17 @@ test('production baseline excludes pending engineering even when the current PR 
  assert.deepEqual(contentSinceLive(['PORTFOLIO-WORKFLOW.md','docs/studio-auto-publishing.md','scripts/studio_auto_publish.mjs','scripts/validate.py','tests/studio-auto-publish.test.mjs',prefix+project]),[prefix+project]);
  for(const p of ['workers/personal.mjs','sites/personal/wrangler.json','.github/workflows/portfolio-release.yml','package-lock.json','scripts/build_portfolio.mjs',prefix+'lib/render.mjs',prefix+'studio-hub/index.html',prefix+'projects/cicadas/content/editorial.html'])assert.throws(()=>contentSinceLive([prefix+project,p]));
 });
+
+test('creative learning bookmark does not block cumulative Studio publishing',()=>{
+ const bookmark='docs/portfolio-creative/learning-state.json';
+ const copy=prefix+project;
+ assert.deepEqual(contentSinceLive([bookmark]),[]);
+ assert.deepEqual(contentSinceLive(['docs/portfolio-creative/COPY.md',bookmark,copy]),[copy]);
+ const after=change(project,c=>c.description='A revised public description.');
+ assert(eligible(base,after,contentSinceLive([bookmark,copy])));
+ // The exception is not a blanket JSON exemption or a new Studio write permission.
+ for(const p of ['docs/portfolio-creative/other.json','docs/other/learning-state.json','package.json','projects.json',prefix+'lib/render.mjs','.github/workflows/studio-auto-publish.yml']) {
+  assert.throws(()=>contentSinceLive([bookmark,copy,p]),/Unreleased engineering change requires production approval/);
+ }
+ assert.throws(()=>eligible(base,after,[copy,bookmark]),/Manual review required/);
+});

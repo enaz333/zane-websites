@@ -39,6 +39,6 @@ test('selected valid upload can publish; originals and changed archive cannot',(
 
 
 test('production baseline excludes pending engineering even when the current PR is only copy',()=>{
- assert.deepEqual(contentSinceLive(['PORTFOLIO-WORKFLOW.md','docs/studio-auto-publishing.md','scripts/studio_auto_publish.mjs','tests/studio-auto-publish.test.mjs',prefix+project]),[prefix+project]);
+ assert.deepEqual(contentSinceLive(['PORTFOLIO-WORKFLOW.md','docs/studio-auto-publishing.md','scripts/studio_auto_publish.mjs','scripts/validate.py','tests/studio-auto-publish.test.mjs',prefix+project]),[prefix+project]);
  for(const p of ['workers/personal.mjs','sites/personal/wrangler.json','.github/workflows/portfolio-release.yml','package-lock.json','scripts/build_portfolio.mjs',prefix+'lib/render.mjs',prefix+'studio-hub/index.html',prefix+'projects/cicadas/content/editorial.html'])assert.throws(()=>contentSinceLive([prefix+project,p]));
 });

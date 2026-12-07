@@ -35,7 +35,31 @@ class Markup(HTMLParser):
         self.tags.append((tag, dict(attrs)))
 
 
+def cloud_media_paths(media=None):
+    """Resolve only the same validated immutable allowlist used by the Worker build."""
+    if not shutil.which('node'):
+        raise ValueError('Node is required to validate portfolio cloud media')
+    if media is None:
+        media = json.loads((ROOT / 'sites/personal/src/portfolio/media.json').read_text())
+    module = (ROOT / 'sites/personal/src/portfolio/lib/source.mjs').as_uri()
+    program = ('import {validateCloudMedia, publicMediaURL} from ' + json.dumps(module) + ';'
+               'let text=""; for await (const chunk of process.stdin) text+=chunk;'
+               'const paths=Object.entries(JSON.parse(text)).map(([p,a])=>{'
+               'validateCloudMedia(p,a);return publicMediaURL(a)});'
+               'console.log(JSON.stringify(paths));')
+    result = subprocess.run(['node', '--input-type=module', '-e', program],
+                            input=json.dumps(media), capture_output=True, text=True)
+    if result.returncode:
+        raise ValueError('Invalid portfolio cloud media allowlist')
+    return set(json.loads(result.stdout))
+
+
 def main():
+    try:
+        cloud_paths = cloud_media_paths()
+    except (ValueError, OSError):
+        check(False, 'Portfolio cloud media could not be validated')
+        cloud_paths = set()
     short_paths = {path for path, _ in public_redirects(load()).values()}
     manifest = json.loads((ROOT / 'docs/archive-sha256.json').read_text())['files']
     manifest.update(json.loads((ROOT / 'docs/public-asset-sha256.json').read_text()))
@@ -59,7 +83,7 @@ def main():
     for public in sorted((ROOT / 'sites').glob('*/public')):
         for p in public.rglob('*.html'):
             for tag, attrs in Markup(p.read_text()).tags:
-                for key in ('src', 'href'):
+                for key in ('src', 'href', 'poster'):
                     url = attrs.get(key, '')
                     parsed = urlsplit(url)
                     if not url or url.startswith(('#', '//')) or parsed.scheme:
@@ -67,6 +91,9 @@ def main():
                     path = unquote(parsed.path)
                     if public.parent.name == 'personal' and (path == "/PhotoNotes" or path in short_paths):
                         continue  # Handled by the personal Worker service binding.
+                    if public.parent.name == 'personal' and path in cloud_paths:
+                        check(True, f'Approved Worker media: {url}')
+                        continue
                     target = public / path.lstrip('/') if path.startswith('/') else p.parent / path
                     exists = target.is_file() or (target / 'index.html').is_file()
                     check(exists and target.resolve().is_relative_to(public.resolve()), f'Missing/escaped reference: {p.relative_to(ROOT)} -> {url}')

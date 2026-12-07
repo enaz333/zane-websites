@@ -10,6 +10,7 @@ on:
       - 'workers/portfolio-*.mjs'
       - 'workers/studio-auth.mjs'
       - 'scripts/build_portfolio.mjs'
+      - 'scripts/check_portfolio_live.py'
       - '.github/workflows/portfolio-release.yml'
   workflow_dispatch:
 

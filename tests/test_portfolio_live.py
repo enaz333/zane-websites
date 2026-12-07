@@ -52,9 +52,10 @@ class PortfolioLiveTests(unittest.TestCase):
                     live.verify_homepage(opener, "https://example.invalid", expected)
 
     def test_revision_mismatch_still_stops_before_homepage_checks(self):
-        with (patch.dict(os.environ, {"EXPECTED_PORTFOLIO_SHA": "new"}),
-              patch.object(live, "urlopen", return_value=response('{"commit":"old"}')),
+        expected = {"commit": "a" * 40, "sourceRevision": "b" * 64}
+        with (patch.object(live, "built_release", return_value=expected),
+              patch.object(live, "urlopen", side_effect=lambda *a, **k: response('{"commit":"old"}')),
               patch.object(live, "verify_homepage") as homepage):
             with self.assertRaisesRegex(ValueError, "source revision"):
-                live.verify("https://example.invalid")
+                live.verify("https://example.invalid", version_attempts=2, version_delay=0)
             homepage.assert_not_called()

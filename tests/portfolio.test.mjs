@@ -1,3 +1,4 @@
+import {PDF_ENABLED} from '../sites/personal/src/portfolio/lib/features.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
@@ -24,7 +25,7 @@ test('shared renderer generates all nine project pages and excludes private inpu
   const source=await loadLocal(),m=model(source),pages=renderWebsite(source);assert.equal(Object.keys(pages).length,10);
   for(const html of Object.values(pages)){assert.ok(!html.includes('assets/originals'));assert.ok(!html.includes('X-Portfolio-Studio'));}
   const c=m.projects.find(c=>c.slug==='cicadas');assert.match(renderer(source).standalone(c),/archive-url="\/portfolio-media\//);
-  assert.doesNotMatch(renderer(source).print(c),/<cicada-tree-map/);
+  if(PDF_ENABLED)assert.doesNotMatch(renderer(source).print(c),/<cicada-tree-map/);
   assert.match(renderer(source,{offline:true}).standalone(c),/requires an HTTP server with byte-range support/);
 });
 test('owner guard covers interface, HTML, media, recovery, PDF and every API before storage',async()=>{
@@ -133,7 +134,7 @@ test('downloaded project HTML includes unsaved state and never saves, commits or
   const r=await handler(req('/api/download',{...data,selected:s.projects[0].slug,scope:'project'}),env);assert.equal(r.status,200,await r.clone().text());const html=await r.text();assert.match(html,/Unsaved export description/);assert.match(html,/data:image\/jpeg;base64/);assert.doesNotMatch(html,/__PORTFOLIO_ASSET_|\/studio\/media\//);
   assert.equal(env.PORTFOLIO_DATA.objects.has('drafts/current.json'),false);assert.equal(env.PORTFOLIO_DATA.objects.has('deployments/latest.json'),false);
 });
-test('PDF exports use server credentials, preserve history and track print freshness',async()=>{
+test('PDF exports use server credentials, preserve history and track print freshness',{skip:!PDF_ENABLED},async()=>{
   const env=await fixture(),s=await getState(env),source=env.PORTFOLIO_FIXTURE_SOURCE;
   for(const [p,a]of Object.entries(source.assets))if(!a.key&&p.startsWith('projects/'+s.projects[0].slug+'/')) {const key='test/'+p;await env.PORTFOLIO_DATA.put(key,await readFile(path.join(portfolioRoot,p)));Object.assign(a,{key,type:p.endsWith('.png')?'image/png':'image/jpeg'});}
   env.PORTFOLIO_BROWSER_TOKEN='synthetic-server-secret';env.PORTFOLIO_ACCOUNT_ID='a'.repeat(32);const previous=globalThis.fetch;let requestBody;

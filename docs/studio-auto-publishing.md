@@ -25,7 +25,7 @@ The initial configuration is complete; retain this procedure for recovery. After
 
 ## Routine operation and recovery
 
-Save persists a private draft. Publish approves eligible public content, creates a reviewable audit PR, then waits for CI and automatic release. Progress and actionable failure details appear in Studio. No production credential is returned to the browser.
+Publish prepares a bounded private recovery snapshot and approves eligible public content, creates a reviewable audit PR, then waits for CI and automatic release. Progress and actionable failure details appear in Studio. Ordinary editing requires no separate Save. Reopening loads canonical source and offers recovery for unpublished snapshots; interrupted preparation can resume the same branch/PR. Active operations prevent overlapping publication. No production credential is returned to the browser.
 
 An out-of-date source or failed validation stops the automatic path. Reload/reconcile and publish again. Engineering changes require ordinary review; never expand automatic eligibility simply to silence a failed check. A failed release attempts rollback and reports its outcome in Actions. Retain all earlier Worker versions and referenced media.
 

@@ -1,3 +1,4 @@
+import {PDF_ENABLED} from './features.mjs';
 // Editable data only. Templates, scripts, routes and credentials never come from Studio requests.
 export const tuning = {
   desktop: { titleScale:[85,115,100], bodyScale:[85,115,100], titleY:[-40,40,0], subtitleY:[-40,40,0], roleY:[-30,30,0], awardY:[-30,30,0] },
@@ -69,8 +70,10 @@ export function validateProject(c,source,preview=false) {
   if(c.displayFont)assert(/^[A-Za-z0-9 ,"'_-]{1,150}$/.test(c.displayFont),'Invalid display font.');
   if(!preview&&c.status==='ready')assert(c.description.trim()&&c.gallery.length&&c.highlights.length>=3&&c.highlights.every(h=>h.title.trim()&&h.text.trim()),`${c.slug}: complete description, gallery and 3–8 highlights before publishing.`);
   if(c.status==='ready') {
-    assert(c.pdf?.include&&Array.isArray(c.pdf.coverImages)&&c.pdf.coverImages.length>=1&&c.pdf.coverImages.length<=2,`${c.slug}: prepare an individual PDF cover before approving a new project for publication.`);
-    for(const p of [...c.pdf.coverImages,...Object.keys(c.pdf.assetOverrides??{}),...Object.values(c.pdf.assetOverrides??{})])assetExists(source,'projects/'+c.slug+'/'+p);
+    if(PDF_ENABLED){
+      assert(c.pdf?.include&&Array.isArray(c.pdf.coverImages)&&c.pdf.coverImages.length>=1&&c.pdf.coverImages.length<=2,`${c.slug}: prepare an individual PDF cover before approving a new project for publication.`);
+      for(const p of [...c.pdf.coverImages,...Object.keys(c.pdf.assetOverrides??{}),...Object.values(c.pdf.assetOverrides??{})])assetExists(source,'projects/'+c.slug+'/'+p);
+    }
     assert(source.files[`projects/${c.slug}/content/editorial.html`]||source.files[`projects/${c.slug}/content/blocks.json`],`${c.slug}: add the project story before publishing.`);
   }
 }

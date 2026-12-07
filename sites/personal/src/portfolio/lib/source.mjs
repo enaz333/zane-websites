@@ -31,7 +31,7 @@ async function textBlobs(env,entries) {
     const batch=entries.slice(start,start+80);
     const fields=batch.map((x,i)=>`f${i}:object(oid:${JSON.stringify(x.sha)}){... on Blob{oid byteSize isBinary isTruncated text}}`).join(' ');
     const query=`query{repository(owner:"enaz333",name:"zane-websites"){${fields}}}`;
-    const response=await fetch('https://api.github.com/graphql',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+env.PORTFOLIO_GITHUB_TOKEN,Accept:'application/vnd.github+json','User-Agent':'Portfolio-Studio','Content-Type':'application/json'},body:JSON.stringify({query})});
+    const response=await fetch('https://api.github.com/graphql',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+env.PORTFOLIO_GITHUB_TOKEN,Accept:'application/vnd.github+json','User-Agent':'Portfolio-Studio','Content-Type':'application/json'},body:JSON.stringify({query})});
     if(!response.ok)throw Error(`GitHub source batch failed (${response.status}). Check the server connection.`);
     const result=await response.json();
     if(result.errors?.length||!result.data?.repository)throw Error('GitHub source batch could not be read completely.');

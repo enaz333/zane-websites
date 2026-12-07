@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadLocal} from '../scripts/build_portfolio.mjs';
+import {model,merge,gallerySettings} from '../sites/personal/src/portfolio/lib/model.mjs';
+import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
+import {inlineText} from '../sites/personal/src/portfolio/lib/text.mjs';
+import {eligible} from '../scripts/studio_auto_publish.mjs';
+const source=await loadLocal(),base=model(source);
+const payload=m=>({projects:m.projects,order:m.site.projectOrder,opening:m.opening});
+
+test('line breaks and emphasis render as bounded text while HTML stays escaped',()=>{
+ assert.equal(inlineText('One\n**Two** and *three* <script>alert(1)</script>'),'One<br><strong>Two</strong> and <em>three</em> &lt;script&gt;alert(1)&lt;/script&gt;');
+ assert.equal(inlineText('**Two\nlines**'),'<strong>Two<br>lines</strong>');
+ const m=structuredClone(base);m.opening.paragraphs[0]='One\n**Two** and *three*';
+ assert.match(renderer(source).opening(m.opening)[0],/One<br><strong>Two<\/strong> and <em>three<\/em>/);
+});
+
+test('all projects have an optional gallery, with Photography always open',()=>{
+ const r=renderer(source);
+ for(const p of base.projects){
+  const story=r.editorial(p),settings=gallerySettings(p);
+  assert(settings.galleryEnabled);assert.equal(settings.slideshowFit,p.slug==='photography'?'natural':'auto');
+  if(p.slug==='photography'){assert.doesNotMatch(story,/<details/);assert.match(story,/Full Gallery/)}
+  else assert.match(story,/<details class="(?:project-gallery-disclosure|cj-chapter)"[^>]*>/);
+  const hidden=structuredClone(p);hidden.photography={...settings,galleryEnabled:false};
+  assert.doesNotMatch(r.editorial(hidden),/data-project-gallery|project-gallery-disclosure|class="photography-grid"/);
+  assert.equal(JSON.parse(r.card(hidden).match(/application\/json">(.*?)<\/script>/s)[1]).gallery.length,settings.featured.length);
+ }
+});
+
+test('new project gallery and palette settings are eligible content and survive model merging',()=>{
+ const m=structuredClone(base),p=m.projects[0];
+ p.photography={featured:[p.gallery[1].src],showCaptions:true,galleryEnabled:false,slideshowFit:'cover'};
+ p.palette={accent:'#759B83',textShade:'#49665B',middle:'#D7E4DB',mobileBase:'#759B83',custom:true};
+ const merged=merge(source,payload(m));assert.deepEqual(merged.projects[0].photography,p.photography);assert.deepEqual(merged.projects[0].palette,p.palette);
+ const after=structuredClone(source),path=`projects/${p.slug}/project.json`;after.files[path]=JSON.stringify(p);
+ assert(eligible(source,after,['sites/personal/src/portfolio/'+path]));
+ const card=JSON.parse(renderer(source).card(p).match(/application\/json">(.*?)<\/script>/s)[1]);
+ assert.equal(card.gallery.length,1);assert(card.gallery[0].src.endsWith(p.gallery[1].src));
+ for(const mutate of [p=>p.palette.accent='red; background:url(x)',p=>p.palette.unknown='#123456',p=>p.photography.galleryEnabled='yes',p=>p.photography.slideshowFit='script',p=>p.photography.featured=['assets/web/unknown.jpg'],p=>p.photography.script='x']){
+  const bad=structuredClone(m);mutate(bad.projects[0]);assert.throws(()=>merge(source,payload(bad)));
+ }
+});

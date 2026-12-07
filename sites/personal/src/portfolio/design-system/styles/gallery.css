@@ -1,0 +1,14 @@
+/* One web gallery and viewer for every project. Photography stays open. */
+.project-gallery-disclosure{border-block:1px solid #17363835}
+.project-gallery-disclosure>summary{cursor:pointer;font:normal clamp(25px,3vw,36px)/1.2 Georgia,serif;padding:24px 4px;display:flex;justify-content:space-between;list-style:none}
+.project-gallery-disclosure>summary::-webkit-details-marker{display:none}
+.project-gallery-disclosure>summary::after{content:'+'}
+.project-gallery-disclosure[open]>summary::after{content:'−'}
+.project-gallery-disclosure>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.project-gallery-disclosure>.photography-grid{padding:12px 0 30px}
+.photography-grid[data-photo-gallery]{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.photography-grid[data-photo-gallery] figure{flex:var(--photo-ratio) 1 calc(var(--photo-ratio)*135px);max-width:calc(var(--photo-ratio)*240px);min-width:0;margin:0}
+.photography-grid[data-photo-gallery] a{display:block;cursor:zoom-in}
+.photography-grid[data-photo-gallery] img{display:block;width:100%;height:auto;object-fit:contain}
+.photography-grid[data-photo-gallery] figcaption{font:12px/1.4 system-ui;margin-top:5px}
+@media(max-width:760px){.photography-grid[data-photo-gallery]{gap:6px}.photography-grid[data-photo-gallery] figure{flex-basis:calc(var(--photo-ratio)*90px);max-width:calc(var(--photo-ratio)*170px)}}

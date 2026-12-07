@@ -369,3 +369,9 @@
 :host([data-photography]) .photo-caption[hidden]{display:none}
 :host([data-photography]) .photo-notes-link{color:inherit;text-decoration:underline}
 @container(max-width:760px){:host([data-photography]) .media{aspect-ratio:1.12;flex:none}:host([data-photography]) .summary-panel>.deck{grid-column:1 / -1;padding:0;text-align:center}:host([data-photography]) .photo-nav{width:32px}}
+
+/* Fill landscape slides; preserve portraits and natural-mode images without a box. */
+.media,.slide{background:transparent!important}
+.natural-slide{display:flex;align-items:center;justify-content:center}
+.natural-slide img{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.natural-slide picture{display:contents}

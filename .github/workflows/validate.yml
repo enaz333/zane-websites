@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 15
     env:
       WRANGLER_SEND_METRICS: 'false'
+      PORTFOLIO_BUILD_SHA: ${{ github.sha }}
+      EXPECTED_PORTFOLIO_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -29,6 +31,7 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: node scripts/build_portfolio.mjs
+      - run: python3 scripts/check_portfolio_live.py --built
       - run: node scripts/check_portfolio.mjs
       - run: python3 scripts/validate.py
       - run: python3 scripts/projects.py validate

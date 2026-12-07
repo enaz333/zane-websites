@@ -50,6 +50,7 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: 'false'
       PORTFOLIO_BUILD_SHA: ${{ needs.content.outputs.sha }}
+      EXPECTED_PORTFOLIO_SHA: ${{ needs.content.outputs.sha }}
     steps:
       - name: Require owner-configured automatic publishing
         env:
@@ -74,7 +75,7 @@ jobs:
       - name: Verify built source revision before upload
         run: |
           test "$(git rev-parse HEAD)" = "$PORTFOLIO_BUILD_SHA"
-          node -e "if(require('./sites/personal/public/portfolio-version.json').commit !== process.env.PORTFOLIO_BUILD_SHA) throw Error('Built revision does not match merged source')"
+          python3 scripts/check_portfolio_live.py --built
       - name: Publish portfolio with live verification and rollback
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

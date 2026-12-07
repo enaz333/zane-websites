@@ -170,8 +170,12 @@ def publish(projects, selected, *, provision=False):
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
     if not re.fullmatch(r"[a-f0-9]{32}", account) or not token:
         raise ValueError("Configure the Cloudflare account ID and Worker deploy token")
-    worker_api = Cloudflare(token)
     portfolio_release = "personal" in selected and os.environ.get("VERIFY_PORTFOLIO_RELEASE") == "true"
+    if portfolio_release:
+        from check_portfolio_live import built_release
+        built = built_release()
+        record(f"Verified built portfolio revision: {built['commit']} (source {built['sourceRevision']})")
+    worker_api = Cloudflare(token)
     if portfolio_release:
         verify_portfolio_runtime(worker_api, account)
     for slug in sorted(required_dependencies(projects, selected)):

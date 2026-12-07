@@ -4,5 +4,17 @@
     "sha256": "9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7",
     "type": "application/octet-stream",
     "size": 37455625
+  },
+  "site/homepage/assets/import-15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4.mp4": {
+    "key": "draft-video/15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4.mp4",
+    "sha256": "15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4",
+    "type": "video/mp4",
+    "size": 8944610
+  },
+  "site/homepage/assets/import-cb3722fbe3e1c65ce08f90526598b5f710c1ca2a074142c0058bf09e0ec2fa6d.jpg": {
+    "key": "draft-posters/cb3722fbe3e1c65ce08f90526598b5f710c1ca2a074142c0058bf09e0ec2fa6d.jpg",
+    "sha256": "cb3722fbe3e1c65ce08f90526598b5f710c1ca2a074142c0058bf09e0ec2fa6d",
+    "type": "image/jpeg",
+    "size": 79705
   }
 }

@@ -12,6 +12,7 @@ import {studioHandler,context} from '../workers/portfolio-studio.mjs';
 import {rangedObject,sanitizeJPEG,publicObject} from '../workers/portfolio-storage.mjs';
 import personal from '../workers/personal.mjs';
 import {validateCloudMedia} from '../sites/personal/src/portfolio/lib/source.mjs';
+import {inspectMP4} from '../sites/personal/src/portfolio/lib/video.mjs';
 
 import {MemoryBucket} from './portfolio-bucket.fixture.mjs';
 const origin='https://zanegiordano.com';
@@ -20,6 +21,14 @@ const handler=studioHandler(async()=> 'synthetic-owner');
 async function fixture() {const source=await loadLocal();source.commit='a'.repeat(40);const bucket=new MemoryBucket();return {PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)}};}
 async function getState(env) {const r=await handler(req('/api/state'),env);assert.equal(r.status,200);return r.json();}
 const payload=s=>({revision:s.revision,order:s.order,projects:s.projects,opening:s.opening,layout:s.layout});
+
+test('Cicada process loop is physically silent while concert footage retains browser-compatible audio',async()=>{
+  const media=path.join(portfolioRoot,'projects/cicadas/assets/web/story');
+  const loop=inspectMP4(await readFile(path.join(media,'placement-loop.mp4')));
+  const concert=inspectMP4(await readFile(path.join(media,'concert.mp4')));
+  assert.equal(loop.audio,null);assert.equal(loop.width/loop.height,3/4);
+  assert.equal(concert.audio,'mp4a.40.2');assert.equal(concert.width/concert.height,16/9);
+});
 
 test('shared renderer generates all nine project pages and excludes private inputs and editor controls',async()=>{
   const source=await loadLocal(),m=model(source),pages=renderWebsite(source);assert.equal(Object.keys(pages).length,10);
@@ -184,4 +193,31 @@ test('Photography Studio persists independent ordering, featuring, caption prefe
 test('Photography Studio script parses and exposes scoped photo controls',async()=>{
   const html=await readFile(path.join(portfolioRoot,'studio-hub/index.html'),'utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(()=>new Function(script));assert.match(html,/function renderPhotoGallery\(/);assert.match(html,/function importPhotoBatch\(/);assert.match(html,/function movePhoto\(/);assert.match(html,/function undoPhoto\(/);
+});
+
+test('Cicada chapters keep card curation independent from Studio-managed documentation',async()=>{
+  const source=await loadLocal(),m=model(source),c=m.projects.find(p=>p.slug==='cicadas'),r=renderer(source);
+  const card=JSON.parse(r.card(c).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
+  assert.equal(card.gallery.length,c.photography.featured.length);
+  const story=r.editorial(c),docs=story.split('cj-gallery-intro')[1];
+  assert.equal((story.match(/<details class="cj-chapter">/g)||[]).length,4);
+  assert.ok(story.includes('<cicada-tree-map archive-url='));
+  assert.equal((docs.match(/data-photo-open/g)||[]).length,c.gallery.length-c.photography.featured.length);
+  assert.ok(!docs.includes('/cicadas/assets/web/website-1.jpg'));
+  const draft=structuredClone(c);draft.gallery.reverse();draft.photography.showCaptions=false;
+  assert.equal(JSON.parse(r.card(draft).match(/<script type="application\/json">(.*?)<\/script>/s)[1]).gallery[0].src,card.gallery[0].src);
+  assert.ok(!r.editorial(draft).split('cj-gallery-intro')[1].includes('data-caption='));
+  const offline=renderer(source,{offline:true}).editorial(c);
+  assert.ok(offline.includes('byte-range'));assert.ok(offline.includes("customElements.get('cicada-chapters')"));
+  assert.ok(!offline.includes('type="module"'));
+  const bad=structuredClone(m);bad.projects.find(p=>p.slug==='cicadas').gallery[3].thumbSrc='../../private/original.jpg';
+  assert.throws(()=>validateModel(bad,source));
+});
+
+test('Cicada documentation order, captions and featured selection survive private Studio save',async()=>{
+  const env=await fixture(),state=await getState(env),data=payload(state),p=data.projects.find(p=>p.slug==='cicadas');
+  p.gallery.reverse();p.photography.featured.reverse();p.photography.showCaptions=false;
+  const save=await handler(req('/api/save',data),env);assert.equal(save.status,200,await save.clone().text());
+  const saved=(await getState(env)).projects.find(p=>p.slug==='cicadas');
+  assert.deepEqual(saved.gallery,p.gallery);assert.deepEqual(saved.photography,p.photography);
 });

@@ -47,8 +47,9 @@ export function validateProject(c,source,preview=false) {
   if(c.titleLines!=null) {assert(Array.isArray(c.titleLines)&&c.titleLines.length<=3,'Use up to three title lines.');c.titleLines.forEach(x=>text(x,150));}
   const rows=metadata(c);assert(Array.isArray(rows)&&rows.length<=8,'Use up to eight metadata lines.');
   for(const row of rows) { assert(row&&Object.keys(row).every(k=>['label','text','bold','kind'].includes(k)),'Invalid metadata.');text(row.label??'',80);text(row.text??'',1000);assert(typeof(row.bold??true)==='boolean'&&['role','award','custom'].includes(row.kind??'custom'),'Invalid metadata style.'); }
-  const photography=c.slug==='photography';
-  assert(Array.isArray(c.gallery)&&c.gallery.length<=(photography?120:40),photography?'Use up to 120 photographs.':'Use up to 40 gallery images.');
+  // Cicada documentation shares the bounded photo-library controls.
+  const photography=['photography','cicadas'].includes(c.slug);
+  assert(Array.isArray(c.gallery)&&c.gallery.length<=(c.slug==='photography'?120:40),c.slug==='photography'?'Use up to 120 photographs.':'Use up to 40 gallery images.');
   if(c.photography!==undefined){
     assert(photography&&c.photography&&Object.keys(c.photography).sort().join(',')==='featured,showCaptions','Invalid photography settings.');
     const f=c.photography.featured;
@@ -64,7 +65,7 @@ export function validateProject(c,source,preview=false) {
     assert(!i.position||/^(?:\d{1,3}% \d{1,3}%|center)$/.test(i.position),'Invalid crop position.');assert(['cover','contain'].includes(i.fit??'cover'),'Invalid image fit.');
   }
   assert(Array.isArray(c.highlights)&&c.highlights.length<=8,'Use up to eight highlights.');
-  for(const h of c.highlights) { assert(h&&(Object.keys(h).sort().join(',')==='text,title'||photography&&Object.keys(h).sort().join(',')==='text,title,url'&&h.url==='https://zanegiordano.com/PhotoNotes'),'Invalid highlight.');text(h.title,600);text(h.text,600); }
+  for(const h of c.highlights) { assert(h&&(Object.keys(h).sort().join(',')==='text,title'||c.slug==='photography'&&Object.keys(h).sort().join(',')==='text,title,url'&&h.url==='https://zanegiordano.com/PhotoNotes'),'Invalid highlight.');text(h.title,600);text(h.text,600); }
   devices(c.cardTuning,tuning);
   for(const k of ['accent','textShade','middle','mobileBase'])assert(/^#[0-9a-fA-F]{6}$/.test(c.palette[k]),'Invalid project palette.');
   if(c.displayFont)assert(/^[A-Za-z0-9 ,"'_-]{1,150}$/.test(c.displayFont),'Invalid display font.');

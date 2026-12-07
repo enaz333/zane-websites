@@ -10,23 +10,170 @@
   },
   "gallery": [
     {
-      "src": "assets/web/website-1.jpg",
-      "alt": "A visitor stands before a large cicada-shell painting.",
-      "caption": "A visitor encounters the scale and texture of a cicada-shell painting.",
-      "fit": "contain",
+      "src": "assets/web/story/co-emergence.jpg",
+      "alt": "A woman stands before the sweeping cicada-shell patterns of Co-Emergence.",
+      "caption": "Encountering the scale of Co-Emergence.",
+      "fit": "cover",
       "position": "50% 50%"
     },
     {
-      "src": "assets/web/website-2.jpg",
+      "src": "assets/web/story/populous-visitor.jpg",
       "alt": "A cicada-shell artwork displayed on a wheeled stand beside tall windows.",
       "caption": "A cicada-shell artwork is displayed beside the exhibition’s windows.",
+      "fit": "cover",
+      "position": "65% 50%"
+    },
+    {
+      "src": "assets/web/story/ballroom.jpg",
+      "alt": "Stacked containers and artworks in a sunlit exhibition space.",
+      "caption": "Visitors explore an exhibition of containers and cicada-shell artworks.",
       "fit": "contain",
       "position": "50% 50%"
     },
     {
-      "src": "assets/web/website-3.jpg",
-      "alt": "Stacked containers and artworks in a sunlit exhibition space.",
-      "caption": "Visitors explore an exhibition of containers and cicada-shell artworks.",
+      "src": "assets/web/story/team-haul.jpg",
+      "alt": "Zane and two friends stand beside the full stack of tubs collected in Chicago.",
+      "caption": "The three of us with the collection.",
+      "fit": "cover",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/shells.jpg",
+      "thumbSrc": "assets/web/story/shells-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "A close view of cicadas gathered together.",
+      "caption": "At the height of the emergence.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/new-cicada.jpg",
+      "thumbSrc": "assets/web/story/new-cicada-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "A cicada rests on textured tree bark.",
+      "caption": "A closer look at the life behind the material.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/tub-stacks.jpg",
+      "thumbSrc": "assets/web/story/tub-stacks-thumb.jpg",
+      "width": 800,
+      "height": 1200,
+      "alt": "Diego sits behind rows of shell-filled tubs.",
+      "caption": "A collection that kept growing.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/tree-detail.jpg",
+      "thumbSrc": "assets/web/story/tree-detail-thumb.jpg",
+      "width": 800,
+      "height": 1200,
+      "alt": "A cicada shell clings to a sunlit tree.",
+      "caption": "Held in place by tiny hooked feet.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/shells-on-tree.jpg",
+      "thumbSrc": "assets/web/story/shells-on-tree-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "Dense cicada shells cover the crevice of a tree trunk.",
+      "caption": "Some trees held hundreds of shells.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/day-haul.jpg",
+      "thumbSrc": "assets/web/story/day-haul-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "Two collectors stand beside a car with filled tubs.",
+      "caption": "A day’s collection.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/inventory.jpg",
+      "thumbSrc": "assets/web/story/inventory-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "Rows of shell-filled tubs spread across a table.",
+      "caption": "Taking stock after a day outside.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/field-collection.jpg",
+      "thumbSrc": "assets/web/story/field-collection-thumb.jpg",
+      "width": 800,
+      "height": 1200,
+      "alt": "A collector reaches up with a tub beneath a tree.",
+      "caption": "Collecting carefully, shell by shell.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/tub-label.jpg",
+      "thumbSrc": "assets/web/story/tub-label-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "A handwritten tub lid rests on a pile of cicada shells.",
+      "caption": "A record of where the material came from.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/collectors.jpg",
+      "thumbSrc": "assets/web/story/collectors-thumb.jpg",
+      "width": 800,
+      "height": 1200,
+      "alt": "Two collectors stand in a shaded wooded area.",
+      "caption": "Friends made the collection possible.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/handful.jpg",
+      "thumbSrc": "assets/web/story/handful-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "A hand holds a cluster of cicadas during the emergence.",
+      "caption": "The insects behind the shells.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/sorting.jpg",
+      "thumbSrc": "assets/web/story/sorting-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "People sort cicada shells into tubs outdoors.",
+      "caption": "Keeping the material organized.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/painting-detail.jpg",
+      "thumbSrc": "assets/web/story/painting-detail-thumb.jpg",
+      "width": 1200,
+      "height": 800,
+      "alt": "Rows of cicada shells cast shadows on burlap.",
+      "caption": "The finished work, up close.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/diego.jpg",
+      "thumbSrc": "assets/web/story/diego-thumb.jpg",
+      "width": 1200,
+      "height": 960,
+      "alt": "Diego stands in front of a large cicada painting.",
+      "caption": "Diego with the work.",
       "fit": "contain",
       "position": "50% 50%"
     }
@@ -62,5 +209,28 @@
   "legacyPaths": [],
   "displayFont": "Georgia, Times New Roman, serif",
   "role": "Creative Producer & Experience Designer",
-  "titleLines": []
+  "titleLines": [],
+  "photography": {
+    "featured": [
+      "assets/web/story/co-emergence.jpg",
+      "assets/web/story/populous-visitor.jpg",
+      "assets/web/story/ballroom.jpg",
+      "assets/web/story/team-haul.jpg"
+    ],
+    "showCaptions": false
+  },
+  "metadata": [
+    {
+      "label": "Role",
+      "text": "Creative Producer & Experience Designer",
+      "bold": true,
+      "kind": "role"
+    },
+    {
+      "label": "Note",
+      "text": "All documentation was done by me.",
+      "bold": true,
+      "kind": "custom"
+    }
+  ]
 }

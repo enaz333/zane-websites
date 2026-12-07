@@ -356,3 +356,16 @@
  .mobile-title{font-size:min(calc(clamp(24px,8.2cqw,47px)*var(--mobile-titleScale,1)),var(--mobile-title-limit,1000px))}
  :host .card .summary-panel>.deck{font-size:calc(clamp(14px,3.85cqw,19px)*var(--mobile-bodyScale,1))}
 }
+
+/* Personal Photography: native-ratio images with navigation adjacent to the image. */
+:host([data-photography]) .media{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex;align-items:center;justify-content:center}
+:host([data-photography]) .photo-frame{display:flex;align-items:center;justify-content:center;width:100%;height:100%;gap:4px}
+:host([data-photography]) .photo-open{display:block;flex:none;background:none;border:0;padding:0;cursor:zoom-in;line-height:0;max-width:calc(100% - 72px)}
+:host([data-photography]) .photo-open img{display:block;object-fit:contain;max-width:100%;border:0;border-radius:0;box-shadow:none}
+:host([data-photography]) .photo-nav{width:32px;flex:none;min-height:44px;font:36px/1 Arial,sans-serif;background:none;border:0;color:#173638;cursor:pointer;padding:0;text-shadow:none}
+:host([data-photography]) .photo-nav[hidden]{display:none}
+:host([data-photography]) .photo-controls{position:static;transform:none;margin:4px auto 0;flex:none}
+:host([data-photography]) .photo-caption{margin:3px 0 0;text-align:center;font:12px/1.3 system-ui;color:#173638}
+:host([data-photography]) .photo-caption[hidden]{display:none}
+:host([data-photography]) .photo-notes-link{color:inherit;text-decoration:underline}
+@container(max-width:760px){:host([data-photography]) .media{aspect-ratio:1.12;flex:none}:host([data-photography]) .summary-panel>.deck{grid-column:1 / -1;padding:0;text-align:center}:host([data-photography]) .photo-nav{width:32px}}

@@ -1,12 +1,12 @@
 # Portfolio migration acceptance — December 6, 2026
 
-**Status: public review branch and CI complete; cloud setup in progress, portfolio not deployed.** The owner approved `013c810`, now in [PR #34](https://github.com/enaz333/zane-websites/pull/34), and its Validate run passed. The private Standard R2 bucket and dedicated owner-only Access application are created. The existing enabled account billing email alert now warns at $1. No additional paid service was activated. Object seeding, runtime publishing credential and owner/cloud acceptance remain pending. `PORTFOLIO_STUDIO_ENABLED` is still false; Builder data is unchanged.
+**Status: public review branch and cloud setup prepared; portfolio not deployed.** The owner-approved `013c810` payload and cost-control follow-up `076b43f` are in [PR #34](https://github.com/enaz333/zane-websites/pull/34), with CI passed. The private Standard R2 bucket, dedicated owner-only Access application, all six encrypted runtime settings and approved seed objects are configured. The billing email alert warns at $1. No additional paid service was activated. This review candidate enables Studio on its next approved release; the existing production version remains unchanged. Authenticated cloud acceptance is still pending. Builder data is unchanged.
 
 ## Source and privacy audit
 
 Imported nine ready project manifests, their custom stories/styles/components, referenced prepared media, the V29 design system, V7 opening and supplied editor. The canonical source is `sites/personal/src/portfolio/`. `import-audit.json` records original and current hashes of admitted supplied files. Original images, private project/source notes, raw map CSV/JSON/rebuild tools, local history, archives, frozen references, old exports and unreferenced derivatives were excluded. Twenty prepared images had EXIF/XMP/IPTC/comment or PNG text metadata removed without re-encoding pixels; all EXIF orientation flags were already 1. Original files were untouched. Source/output scans found no credential patterns or active SVG content.
 
-The actual PMTiles identity is recorded in `media.json`, not committed as a binary. The one approved supplied Roses PDF remains unchanged outside Git and must be seeded privately. No real form was submitted.
+The actual PMTiles identity is recorded in `media.json`, not committed as a binary. The approved supplied Roses PDF remains unchanged outside Git and is now seeded privately with a separate history copy. The original source ZIP is archived privately; the local original remains intact. No real form was submitted.
 
 ## Local and browser evidence
 
@@ -24,9 +24,9 @@ Read-only requests passed for Club homepage/redesign, BuildFest page/gallery/dow
 
 ## Cloud boundary and cost controls
 
-Signed-out read-only checks after Access creation returned 302 challenges for `/studio`, `/studio/`, `/studio/api/state`, `/studio/pdf/roses-of-the-rubble` and a recovery path. Direct `/__studio/index.html` returned 404. The Access app has two destinations, a dedicated single exact-email Allow policy and a one-hour session. Its three encrypted runtime settings are saved in an undeployed version; the existing November 30 Worker version remains at 100% traffic. HTTP Only, cookie binding and path scoping are enabled. Owner login, wrong-owner denial and actual private runtime requests still need acceptance.
+Signed-out read-only checks after Access creation returned 302 challenges for `/studio`, `/studio/`, `/studio/api/state`, `/studio/pdf/roses-of-the-rubble` and a recovery path. Direct `/__studio/index.html` returned 404. The Access app has two destinations, a dedicated single exact-email Allow policy and a one-hour session. All six encrypted runtime settings are saved in an undeployed version; the existing November 30 Worker version remains at 100% traffic. HTTP Only, cookie binding and path scoping are enabled. Owner Chrome sign-in passed Access and reached the existing origin 404 at `/studio`; the new application is not deployed yet. Wrong-owner login, another-device login and actual private runtime requests still need acceptance.
 
-R2 settings visibly confirm Standard storage, public access disabled, no public development URL/custom domain/CORS policy and the default seven-day multipart abort rule. The saved billing alert threshold is $1; it is not a spending cap. Local regression tests verify that duplicate image imports perform no additional object writes, and that public caching preserves exact bytes, ranges, ETags, conditional requests and HEAD without caching private responses. Actual edge cache hits and R2 media ranges require the approved release.
+R2 settings visibly confirm Standard storage, public access disabled, no public development URL/custom domain/CORS policy and the default seven-day multipart abort rule. The saved billing alert threshold is $1; it is not a spending cap. Local regression tests verify that duplicate image imports perform no additional object writes, and that public caching preserves exact bytes, ranges, ETags, conditional requests and HEAD without caching private responses. The actual map, approved current/history PDF and original source ZIP are uploaded privately in Standard storage, with expected object names, content types and displayed sizes verified in the dashboard. No Worker route can serve the archive namespace. A dashboard map-download attempt did not return a local artifact, so no round-trip checksum claim is made. Actual edge cache hits and R2 media ranges require the approved release. The release now checks encrypted core settings before upload and their retention plus exact runtime bindings after upload, inside its automatic rollback boundary.
 
 ## Requested end-to-end checks
 
@@ -34,8 +34,8 @@ R2 settings visibly confirm Standard storage, public access disabled, no public 
 | --- | --- | --- |
 | 1 | New portfolio on live apex | Built and browser-checked; production deployment pending |
 | 2 | Essential URLs preserved | Route tests and live baseline pass; repeat after rollout |
-| 3 | Studio at `/studio` | Supplied UI adapted and fixture checked; activation pending |
-| 4 | Anonymous denial for interface/APIs/assets | Guards, signed-JWT core tests and escaped-path tests pass; actual Access policy checks pending |
+| 3 | Studio at `/studio` | UI and fixture checked; Access configured; activation included in pending production release |
+| 4 | Anonymous denial for interface/APIs/assets | Guards and escaped-path tests pass; actual signed-out Access challenge verified; wrong-owner login and deployed Worker checks pending |
 | 5 | Owner access from another computer | Owner test pending |
 | 6 | Change a description | Chrome fixture passed; repeat in authenticated cloud app |
 | 7 | Upload image and add gallery item | Multipart Chrome fixture passed; actual R2 owner test pending |
@@ -57,6 +57,6 @@ R2 settings visibly confirm Standard storage, public access disabled, no public 
 
 ## Remaining limitations and owner work
 
-Complete the remaining `portfolio-rollout.md` steps: private object seed, runtime secret setup, reviewed staging/production update, real owner sign-in on another device and the post-release matrix. Do not infer cloud durability, auth configuration or deployment success from local fixtures.
+Complete the remaining `portfolio-rollout.md` steps: reviewed staging/production update, owner sign-in on another device and the post-release matrix. Do not infer cloud durability, auth configuration or deployment success from local fixtures.
 
 Cloud video transcoding is unfinished. The existing prepared opening video is preserved; the control reports that conversion is unavailable instead of depending on a Mac. Updating the prepared MP4 and poster through canonical source remains possible. Large individual HTML exports above 16 MiB of embedded media direct the owner to the full ZIP. The interactive map intentionally requires the live HTTP site; local exports document that fallback. Studio publishing deliberately retains GitHub PR review and the existing production approval gate.

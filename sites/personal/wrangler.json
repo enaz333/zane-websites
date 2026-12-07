@@ -17,6 +17,6 @@
       "service": "zane-photo-notes"
     }
   ],
-  "vars": { "PORTFOLIO_STUDIO_ENABLED": "false" },
+  "vars": { "PORTFOLIO_STUDIO_ENABLED": "true" },
   "r2_buckets": [{ "binding": "PORTFOLIO_DATA", "bucket_name": "zane-portfolio-private" }]
 }

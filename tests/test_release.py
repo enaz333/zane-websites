@@ -10,6 +10,66 @@ from projects import load
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_portfolio_requires_encrypted_core_settings_and_exact_runtime_bindings(self):
+        bindings = [{"name": name, "type": "secret_text"} for name in (
+            "PORTFOLIO_ACCESS_TEAM_ORIGIN", "PORTFOLIO_ACCESS_AUD",
+            "PORTFOLIO_OWNER_EMAIL", "PORTFOLIO_GITHUB_TOKEN")]
+        with patch.object(release.Cloudflare, "request", return_value={"bindings": bindings}):
+            release.verify_portfolio_runtime(release.Cloudflare("synthetic"), "a" * 32)
+            with self.assertRaisesRegex(ValueError, "activation"):
+                release.verify_portfolio_runtime(release.Cloudflare("synthetic"), "a" * 32, deployed=True)
+        bindings.extend([
+            {"name": "PORTFOLIO_STUDIO_ENABLED", "type": "plain_text", "text": "true"},
+            {"name": "PORTFOLIO_DATA", "type": "r2_bucket", "bucket_name": "zane-portfolio-private"},
+            {"name": "PHOTO_NOTES", "type": "service", "service": "zane-photo-notes"},
+        ])
+        with patch.object(release.Cloudflare, "request", return_value={"bindings": bindings}):
+            release.verify_portfolio_runtime(release.Cloudflare("synthetic"), "a" * 32, deployed=True)
+            bindings[0]["type"] = "plain_text"
+            with self.assertRaisesRegex(ValueError, "encrypted"):
+                release.verify_portfolio_runtime(release.Cloudflare("synthetic"), "a" * 32)
+            bindings[0]["type"] = "secret_text"
+            bindings[-2]["bucket_name"] = "unintended-bucket"
+            with self.assertRaisesRegex(ValueError, "binding"):
+                release.verify_portfolio_runtime(release.Cloudflare("synthetic"), "a" * 32, deployed=True)
+
+    def test_missing_portfolio_settings_stop_before_any_worker_upload(self):
+        with (
+            patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
+                                    "CLOUDFLARE_API_TOKEN": "synthetic",
+                                    "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+            patch.object(release.Cloudflare, "request", return_value={"bindings": []}),
+            patch.object(release.subprocess, "run") as run,
+        ):
+            with self.assertRaisesRegex(ValueError, "encrypted"):
+                release.publish(load(), {"personal"})
+            run.assert_not_called()
+
+    def test_portfolio_runtime_failure_restores_the_previous_worker(self):
+        versions = {"personal": "prior"}
+        operations = []
+
+        def wrangler(command, **kwargs):
+            action = command[3]
+            versions["personal"] = "candidate" if action == "deploy" else "prior"
+            operations.append(action)
+
+        with (
+            patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
+                                    "CLOUDFLARE_API_TOKEN": "synthetic",
+                                    "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+            patch.object(release.Cloudflare, "request", return_value={"bindings": []}),
+            patch.object(release, "active_version", side_effect=lambda *a, **kw: versions["personal"]),
+            patch.object(release, "verify_portfolio_runtime", side_effect=[None, ValueError("missing binding")]),
+            patch.object(release, "check_project_routes"),
+            patch.object(release, "record"),
+            patch.object(release.subprocess, "run", side_effect=wrangler),
+        ):
+            with self.assertRaisesRegex(ValueError, "missing binding"):
+                release.publish(load(), {"personal"})
+        self.assertEqual(operations, ["deploy", "rollback"])
+        self.assertEqual(versions["personal"], "prior")
+
     def test_missing_credentials_stop_before_api_calls(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(release, "Cloudflare") as api:
             with self.assertRaisesRegex(ValueError, "account ID and Worker deploy token"):

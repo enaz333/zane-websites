@@ -13,6 +13,6 @@
     "photography"
   ],
   "includeDraftsInPreview": true,
-  "productionHomeApproved": false,
+  "productionHomeApproved": true,
   "expandedContentGap": -35
 }

@@ -2,7 +2,7 @@
   "projects/cicadas/assets/web/tree-map/chicago-naip.pmtiles": {
     "key": "published/cicadas/9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7.pmtiles",
     "sha256": "9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7",
-    "size": 37455625,
-    "type": "application/octet-stream"
+    "type": "application/octet-stream",
+    "size": 37455625
   }
 }

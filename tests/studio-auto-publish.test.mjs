@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadLocal} from '../scripts/build_portfolio.mjs';
-import {eligible} from '../scripts/studio_auto_publish.mjs';
+import {eligible,contentSinceLive} from '../scripts/studio_auto_publish.mjs';
 const base=await loadLocal(),prefix='sites/personal/src/portfolio/';
 function change(path,edit){const after=structuredClone(base);const c=JSON.parse(after.files[path]);edit(c);after.files[path]=JSON.stringify(c);return after;}
 const project='projects/roses-of-the-rubble/project.json';
@@ -35,4 +35,10 @@ test('selected valid upload can publish; originals and changed archive cannot',(
  assert.throws(()=>eligible(base,after,[prefix+project,prefix+'media.json']));
  const changed=change('media.json',m=>Object.values(m)[0].size++);
  assert.throws(()=>eligible(base,changed,[prefix+'media.json']));
+});
+
+
+test('production baseline excludes pending engineering even when the current PR is only copy',()=>{
+ assert.deepEqual(contentSinceLive(['PORTFOLIO-WORKFLOW.md','docs/studio-auto-publishing.md','scripts/studio_auto_publish.mjs','tests/studio-auto-publish.test.mjs',prefix+project]),[prefix+project]);
+ for(const p of ['workers/personal.mjs','sites/personal/wrangler.json','.github/workflows/portfolio-release.yml','package-lock.json','scripts/build_portfolio.mjs',prefix+'lib/render.mjs',prefix+'studio-hub/index.html',prefix+'projects/cicadas/content/editorial.html'])assert.throws(()=>contentSinceLive([prefix+project,p]));
 });

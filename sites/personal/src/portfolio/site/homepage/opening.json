@@ -108,7 +108,11 @@
   "tuning": {
     "desktop": {
       "bioX": -40,
-      "credentialsX": 8
+      "credentialsX": 8,
+      "photoY": 0,
+      "philosophyY": 27,
+      "bridgeY": 54,
+      "bridgeScale": 100
     }
   },
   "bioPosition": "below"

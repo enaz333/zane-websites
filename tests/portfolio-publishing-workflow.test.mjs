@@ -68,6 +68,8 @@ test('interrupted preparation recovers the exact PR and snapshot without duplica
   const recovered=await (await handler(req('/api/reconcile',{revision:current.revision}),env)).json();
   assert.equal(recovered.opening.title,edit.opening.title);assert.equal(recovered.recovery.id,id);
   const pending=JSON.parse(new TextDecoder().decode(env.PORTFOLIO_DATA.objects.get('deployments/latest.json').bytes));
+  const active=await (await handler(req('/api/deployment'),env)).json();assert.equal(active.state,'queued');assert.equal(active.pr,123);
+  const overlap=payload(recovered);overlap.opening.title+=' overlapping request';assert.equal((await handler(req('/api/publish',overlap),env)).status,409);
   const next=payload(recovered);
   const r=await handler(req('/api/publish',next),env);assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).pr,123);
   assert.equal(calls.filter(c=>c.url.endsWith('/pulls')).length,1);assert.equal(calls.filter(c=>c.url.endsWith('/git/commits')).length,1);assert.equal(pending.draftId,id);

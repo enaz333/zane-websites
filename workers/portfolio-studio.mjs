@@ -157,6 +157,10 @@ async function propose(env,ctx,data) {
 async function deploymentStatus(env) {
   const stored=await env.PORTFOLIO_DATA.get('deployments/latest.json');if(!stored)return {state:'none',message:'No Studio deployment requested.'};
   const d=await stored.json();
+  if(!d.pr&&d.head&&d.branch){
+    const found=(await github(env,'/pulls?head=enaz333:'+d.branch+'&state=all')).find(p=>p.head?.sha===d.head);
+    if(found){d.pr=found.number;d.url=found.html_url;}
+  }
   if(!d.pr)return {...d,state:'recovery',message:'Publishing preparation was interrupted or is still finishing. The snapshot is preserved. Recover it below and retry Publish if no request appears.'};
   const pr=await github(env,'/pulls/'+d.pr);
   const automatic=await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=30');
@@ -175,15 +179,17 @@ async function deploymentStatus(env) {
   if(!run)return {...d,state:'queued',message:'Merged; waiting for the portfolio release workflow.'};
   return {...d,sourceCommit:pr.merge_commit_sha,url:run.html_url,state:run.conclusion??run.status,message:run.status==='completed'?(run.conclusion==='success'?'Portfolio deployed successfully.':'Release failed or was cancelled. Check the Actions run; the prior deployment is retained.'):run.status==='waiting'?'Waiting for production environment approval.':'Build or release is '+run.status+'.'};
 }
-async function requirePublishingIdle(env){
+async function requirePublishingIdle(env,reusableDraftId){
   const s=await deploymentStatus(env);
-  if(!['none','success','failure','cancelled','recovery'].includes(s.state))throw new Conflict('A publishing operation is already active. Your browser adjustments are preserved. Wait for it to finish before publishing again.');
+  if(!['none','success','failure','cancelled','recovery'].includes(s.state)&&(!reusableDraftId||s.draftId!==reusableDraftId))throw new Conflict('A publishing operation is already active. Your browser adjustments are preserved. Wait for it to finish before publishing again.');
 }
 async function publish(env,ctx,data){
-  checkRevision(data,ctx);await requirePublishingIdle(env);
+  checkRevision(data,ctx);
   const m=merge(ctx.source,data),files={...nonConfigFiles(ctx.draft?.files),...changedFiles(m,ctx.canonical)};
+  const unchangedSnapshot=JSON.stringify(files)===JSON.stringify(ctx.draft?.files);
+  await requirePublishingIdle(env,unchangedSnapshot?ctx.draft?.id:undefined);
   if(!Object.keys(files).length)return {state:'unchanged',message:'No website changes to publish.',editor:await state(ctx,env)};
-  if(JSON.stringify(files)!==JSON.stringify(ctx.draft?.files))await writeDraft(env,ctx,files);
+  if(!unchangedSnapshot)await writeDraft(env,ctx,files);
   const saved=await context(env),deployment=await propose(env,saved,{revision:saved.revision});
   return {...deployment,editor:await state(saved,env)};
 }

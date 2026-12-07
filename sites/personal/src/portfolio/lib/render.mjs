@@ -17,9 +17,9 @@ export function renderer(source, options={}) {
   const rewrite=(markup,c,print=false)=>markup.replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(projectURL(c,print?(c.pdf?.assetOverrides?.[path]??path):path))}"`);
   function card(c,href=null,standalone=false) {
     c=structuredClone(c);delete c.href;if(href)c.href=href;
-    if(c.slug==='photography'&&c.photography){
+    if(c.photography){
       c.gallery=c.photography.featured.map(src=>c.gallery.find(i=>i.src===src)).filter(Boolean);
-      if(!c.photography.showCaptions)c.gallery.forEach(i=>delete i.caption);
+      if(c.slug==='photography'&&!c.photography.showCaptions)c.gallery.forEach(i=>delete i.caption);
     }
     for(const image of c.gallery)for(const k of ['src','mobileSrc','thumbSrc'])if(image[k])image[k]=projectURL(c,image[k]);
     return `<portfolio-card heading-level="${standalone?1:2}" mobile-variant="b"${standalone?' project-page':''}><script type="application/json">${JSON.stringify(c).replaceAll('<','\\u003c')}</script></portfolio-card>`;
@@ -32,11 +32,17 @@ export function renderer(source, options={}) {
     };
     return pages.map((group,i)=>`<section class="project-page overview" id="${i===0?'project-overview':'editorial-page-'+(i+1)}"><div class="content">${group.blocks.map(block).join('')}</div></section>`).join('');
   }
+  const photoGrid=(images,showCaptions)=>`<div class="photography-grid" data-photo-gallery>${images.map(i=>`<figure style="--photo-ratio:${i.width&&i.height?i.width/i.height:1.5}"><a href="${esc(i.src)}" data-photo-open${showCaptions&&i.caption?` data-caption="${esc(i.caption)}"`:''} aria-label="Enlarge photograph: ${esc(i.alt)}"><img src="${esc(i.thumbSrc||i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async"${i.width&&i.height?` width="${i.width}" height="${i.height}"`:''}></a>${showCaptions&&i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div>`;
   function editorial(c,print=false) {
     const p=`projects/${c.slug}/content/`;
     let markup=print&&c.pdf?.editorialOverride?read(p+'print-layout.html'):(c.editorialMode==='blocks'||!source.files[p+'editorial.html']?blocks(c):read(p+'editorial.html'));
-    if(c.editorialMode==='gallery'&&c.slug==='photography'&&c.photography&&!print)markup=`<section class="project-page ed-story" id="project-overview" data-editorial="photography"><div class="ed-inner"><h2>Full Gallery</h2><div class="photography-grid" data-photo-gallery>${c.gallery.map(i=>`<figure style="--photo-ratio:${i.width&&i.height?i.width/i.height:1.5}"><a href="${esc(i.src)}" data-photo-open${c.photography.showCaptions&&i.caption?` data-caption="${esc(i.caption)}"`:''} aria-label="Enlarge photograph: ${esc(i.alt)}"><img src="${esc(i.thumbSrc||i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async"${i.width&&i.height?` width="${i.width}" height="${i.height}"`:''}></a>${c.photography.showCaptions&&i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div></div></section>`;
+    if(c.editorialMode==='gallery'&&c.slug==='photography'&&c.photography&&!print)markup=`<section class="project-page ed-story" id="project-overview" data-editorial="photography"><div class="ed-inner"><h2>Full Gallery</h2>${photoGrid(c.gallery,c.photography.showCaptions)}</div></section>`;
     else if(c.editorialMode==='gallery'&&!(print&&c.slug==='photography'&&c.photography))markup=`<section class="project-page ed-story" id="project-overview" data-editorial="${esc(c.slug)}"><div class="ed-inner"><p class="ed-kicker">Photography</p><h2>A few moments worth keeping.</h2><div class="photography-grid">${c.gallery.map(i=>`<figure><img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy">${i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div></div></section>`;
+    if(c.slug==='cicadas'&&c.photography&&!print) {
+      const images=c.gallery.filter(i=>!c.photography.featured.includes(i.src));
+      markup=markup.replace('<div data-documentation-gallery></div>',photoGrid(images,c.photography.showCaptions));
+      markup+='<script>'+read('design-system/components/cicada-chapters.js')+'</script>';
+    }
     if(c.slug==='cicadas'&&markup.match(treeTag)) {
       if(print)markup=markup.replace(treeTag,'');
       else if(options.offline)markup=markup.replace(treeTag,`<aside class="map-download-fallback" style="padding:24px;border:1px solid currentColor"><strong>Populous - Interactive Tree Map</strong><p>The interactive imagery requires an HTTP server with byte-range support. Local HTML previews preserve this space; the map is available on the published website after deployment.</p><a href="https://zanegiordano.com/cicadas/#project-overview" target="_blank" rel="noopener">Open the published map</a></aside>`);

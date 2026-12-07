@@ -6,7 +6,7 @@ Living preferences; apply to the right context, not mechanically. The existing p
 
 - Favor direct, concrete language with a point of view. Explain what happened and why it matters. Avoid generic promotional phrasing, vague abstractions, filler adjectives and invented significance. Keep meaningful existing phrasing.
 - Personal creative practices can be written in first person, with details of lived behavior rather than a generic definition of the medium. Collaborative work should distinguish personal contribution from team outcomes.
-- Let individual highlights express a memorable idea in their own right; use supporting text to make the idea specific, rather than restating the heading. Vary rhythm and length to suit the idea.
+- Let individual highlights express a memorable idea in their own right; use supporting text to make the idea specific, rather than restating the heading. Vary rhythm and length to suit the idea. Chapter titles can also name the action and scale directly: Cicada Art’s owner-directed headings move from collecting 100,000 shells, to making art, to using data to credit creative collaborators. Let subtitles supply the concrete process.
 - Make claims only when supported. Copy density should serve the story and the space; shorter is not always better. Preserve copy in layout-only requests.
 
 ## Public examples and early observations
@@ -26,3 +26,5 @@ Before: “Appreciate the impact you had and celebrate the people who helped you
 After: “Own the impact you had. Celebrate the people who helped you.”
 
 Tentative lesson: decisive verbs and short independent sentences can make a personal principle more immediate; don't mandate choppy prose. The same PR calls the four words a “family mantra” and changes “move through the world” to “walk through the world today.” Observe the more natural, personally grounded phrasing; don't globally ban the former words.
+
+**Latest source refinements:** [PR #68](https://github.com/enaz333/zane-websites/pull/68) names the project “Cicada Art” and connects the 100,000-shell collection with data storytelling in its subtitle. [PR #65](https://github.com/enaz333/zane-websites/pull/65) puts the audience entering the story before its consequence; [PR #67](https://github.com/enaz333/zane-websites/pull/67) gives “Ask good questions.” its own sentence. These support clear subjects and direct verbs; they do not establish a fixed sentence length. Photography [PR #61](https://github.com/enaz333/zane-websites/pull/61) shortened the subtitle and moved the personal detail into additional card text, while promoting three images in the gallery. Treat those placement and image choices as local curation. Awards reordered in #66 are content hierarchy, not a broad visual preference.

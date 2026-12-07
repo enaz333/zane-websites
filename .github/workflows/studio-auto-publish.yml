@@ -1,0 +1,81 @@
+name: Publish Studio content automatically
+run-name: Studio publish ${{ github.event.workflow_run.head_sha }}
+
+on:
+  workflow_run:
+    workflows: [Validate]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  content:
+    if: vars.PORTFOLIO_STUDIO_AUTO_PUBLISH_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: read
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
+    steps:
+      # Trusted default branch only. Never check out or execute the PR's code here.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - id: merge
+        run: node scripts/studio_auto_publish.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VALIDATE_RUN_ID: ${{ github.event.workflow_run.id }}
+
+  publish:
+    needs: content
+    if: needs.content.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Dedicated main-only environment; no reviewer for validated Studio content.
+    environment: portfolio-studio-production
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Require owner-configured automatic publishing
+        env:
+          ENABLED: ${{ vars.WORKERS_PUBLISH_ENABLED }}
+        run: test "$ENABLED" = true
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.content.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: node scripts/build_portfolio.mjs
+        env:
+          GITHUB_SHA: ${{ needs.content.outputs.sha }}
+      - run: node scripts/check_portfolio.mjs
+      - run: python3 scripts/validate.py
+      - run: npx --no-install wrangler deploy --dry-run -c sites/personal/wrangler.json --outdir /tmp/portfolio-worker
+      - name: Publish portfolio with live verification and rollback
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VERIFY_PORTFOLIO_RELEASE: 'true'
+          EXPECTED_PORTFOLIO_SHA: ${{ needs.content.outputs.sha }}
+        run: python3 scripts/deploy_workers.py --project personal --apply

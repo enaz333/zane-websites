@@ -1,0 +1,34 @@
+# Automatic publishing from Portfolio Studio
+
+The owner explicitly approved the Studio Publish click as publication approval for eligible routine content. This exception does not apply to arbitrary GitHub changes, new projects, code or infrastructure.
+
+## Release boundary
+
+`studio-auto-publish.yml` runs after the existing Validate workflow completes successfully. Its privileged step checks out trusted main only, never a PR checkout or downloaded artifact. `scripts/studio_auto_publish.mjs` checks the triggering workflow identity, owner, same-repository Studio branch and single Studio commit, exact head, current parent, changed paths, permitted fields, validated model and required CI. It rejects files added/deleted/renamed and all code changes. Existing cloud media stays immutable; only selected bounded JPEG upload derivatives may be added. Normal GitHub merge protection is still enforced by the merge API.
+
+The temporary Actions token merges the PR. That merge does not trigger another push workflow, so the same automatic workflow deploys the exact resulting commit, with rebuilding, validation, bundling, live URL/revision/media checks and the existing rollback boundary. All production releases share the existing concurrency group. No long-lived GitHub token gains administration or approval permissions.
+
+## One-time configuration
+
+Create the `portfolio-studio-production` GitHub environment with a selected branch rule allowing only `main`. This environment intentionally has no required human reviewer. Leave `cloudflare-production`, staging, provisioning and Builder environments unchanged.
+
+Configure these environment variables:
+
+- `CLOUDFLARE_ACCOUNT_ID`: the existing account.
+- `WORKERS_PUBLISH_ENABLED`: `true`.
+
+Have the owner enter `CLOUDFLARE_API_TOKEN` directly as an environment secret. Use a dedicated production publishing credential with Workers Scripts Edit on the existing account and no DNS, Access, billing or database privileges. Do not reuse the staging token. Keep its value outside chat, Git and agent environments. Record renewal through owner-controlled account settings.
+
+After configuration, enable repository variable `PORTFOLIO_STUDIO_AUTO_PUBLISH_ENABLED=true`. Until enabled, the workflow skips automatic merging and release. The one-time engineering PR and updated editor still use the existing manually approved production release.
+
+## Routine operation and recovery
+
+Save persists a private draft. Publish approves eligible public content, creates a reviewable audit PR, then waits for CI and automatic release. Progress and actionable failure details appear in Studio. No production credential is returned to the browser.
+
+An out-of-date source or failed validation stops the automatic path. Reload/reconcile and publish again. Engineering changes require ordinary review; never expand automatic eligibility simply to silence a failed check. A failed release attempts rollback and reports its outcome in Actions. Retain all earlier Worker versions and referenced media.
+
+To suspend automatic publishing, set `PORTFOLIO_STUDIO_AUTO_PUBLISH_ENABLED=false`. Existing manual publishing remains available. A source revert is another reviewed or eligible Studio content change; infrastructure rollback follows the existing owner-approved procedure.
+
+## Rollout acceptance
+
+Verify code/path/field/private-media rejection tests, full required CI, the main-only environment, unchanged shared environment protections, an actual owner-approved Studio edit from Publish through merge and live SHA, and a subsequent fresh Studio load. Do not call the automatic path live before these checks pass. No additional paid service is required.

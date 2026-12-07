@@ -70,13 +70,21 @@ python3 scripts/release_studio.py dry-run
 
 `scripts/preview_portfolio.mjs` is a loopback-only QA fixture with no production credentials or durable cloud behavior. It is not a deployment target or a substitute for production authentication. The system after rollout does not depend on that process or the owner's computer.
 
+## One-click Studio publishing
+
+The owner approved treating the authenticated Studio Publish click as publication approval for eligible content. Save stays private. Publish creates an audit PR, waits for required CI, checks the actual changed paths and fields using trusted main code, automatically merges and deploys only the personal Worker. Studio polls the release and reports success only after its publish job passes live verification. No GitHub tabs are needed for eligible edits.
+
+Eligible changes include existing project copy, metadata, galleries/captions, highlights, visibility, ordering, bounded layout controls and opening content. New upload references must point to selected, bounded JPEG web derivatives. Existing media objects cannot be replaced. New project files, story HTML, CSS, JavaScript, routes, credentials, workflows and infrastructure remain manual. A source conflict stops publishing and asks for a fresh Studio revision.
+
+The original production environment retains owner review for engineering releases. The automatic path uses a separate main-only environment and its own production credential; no staging credential is reused. Configuration and rollout are described in [Studio automatic publishing](docs/studio-auto-publishing.md). The implementation must pass CI and its one-time environment setup before this path is live.
+
 ## Studio synchronization and recovery
 
 Opening Studio retrieves pinned canonical text from GitHub main, plus the private saved draft. A source fingerprint includes canonical runtime inputs and asset identities. Each editor state also includes the R2 draft ETag. Save validates editable fields, archives a recovery snapshot and conditionally replaces the current draft. Concurrent saves cannot silently overwrite each other. Save does not create a Git commit or change the live portfolio.
 
 If GitHub changes after a draft was saved, Studio shows the latest canonical content and a conflict notice. The old draft remains in Recovery; it is not silently overlaid. Reconcile performs a three-way merge of distinct JSON fields. Competing changes to the same field, gallery or order require deliberate review; the error identifies the fields. Download the prior draft JSON and copy intended values into the latest source, or choose Load GitHub version. History remains private. A draft already applied to main is recognized without reapplying old content.
 
-Deploy requires a saved draft. Unsaved work can first be saved with the browser confirmation. The server validates the stored draft again, constructs changes only in canonical portfolio JSON and new-draft editorial scaffolds, and opens a focused GitHub PR. Review and merge it, then approve the protected release run. The status panel reports PR review, queued/running/waiting workflows, success or failure and links to the actionable GitHub page. Deployment status polling is explicit; refresh it as needed. Main protection and environment approval are retained.
+Publish requires a saved draft. Unsaved work can first be saved with the browser confirmation. The server validates the stored draft again, constructs changes only in canonical portfolio JSON and new-draft editorial scaffolds, and opens a focused GitHub PR. Eligible Studio content is merged and released automatically after CI and the independent diff checks. Ineligible engineering changes retain manual review and protected release approval. The status panel reports PR review, queued/running/waiting workflows, success or failure and links to the actionable GitHub page. Deployment status polling is explicit; refresh it as needed. Main protection and environment approval are retained.
 
 New project folders begin as private drafts. Add their editorial story through GitHub; review a unique memorable path against `docs/routing.md` and existing registry reservations before approving visibility. A generic scaffold is not a finished public page.
 

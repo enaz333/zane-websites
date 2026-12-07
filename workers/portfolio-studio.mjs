@@ -114,12 +114,23 @@ async function propose(env,ctx,data) {
   const pr=await github(env,'/pulls','POST',{title:'Publish saved portfolio changes',head:branch,base:'main',body:`Portfolio Studio saved draft ${ctx.draft.id}.\n\nOnly canonical portfolio JSON and approved derivative media references are changed. Required validation and main protection apply. After merge, the portfolio-only release waits for the existing production environment approval.\n\nBase source: ${latest.commit}. Draft saved: ${ctx.draft.savedAt}.`});
   const deployment={id,pr:pr.number,url:pr.html_url,head:created.sha,draftId:ctx.draft.id,state:'review',createdAt:new Date().toISOString()};
   await env.PORTFOLIO_DATA.put('deployments/latest.json',json(deployment));
-  return {...deployment,message:'Review and merge this portfolio PR. The portfolio-only release then waits for your production approval in GitHub Actions.'};
+  return {...deployment,message:'Publishing queued. Eligible Studio content publishes automatically after checks pass; engineering changes require manual review.'};
 }
 async function deploymentStatus(env) {
   const stored=await env.PORTFOLIO_DATA.get('deployments/latest.json');if(!stored)return {state:'none',message:'No Studio deployment requested.'};
   const d=await stored.json(),pr=await github(env,'/pulls/'+d.pr);
-  if(!pr.merged)return {...d,state:pr.state==='closed'?'cancelled':'review',message:pr.state==='closed'?'The publishing PR was closed without merging.':'Waiting for GitHub review, required checks and merge.'};
+  const automatic=await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=30');
+  const autoRun=automatic.workflow_runs?.find(r=>r.display_title==='Studio publish '+d.head);
+  if(autoRun&&autoRun.status==='completed'&&autoRun.conclusion!=='success')return {...d,url:autoRun.html_url,state:'failure',message:'Automatic publishing stopped. Review the checks; the live website is retained unless the release succeeded.'};
+  if(!pr.merged)return {...d,state:pr.state==='closed'?'cancelled':'queued',message:pr.state==='closed'?'The publishing PR was closed without merging.':'Checking saved changes for automatic publishing. Engineering changes require manual review.'};
+  if(autoRun) {
+    if(autoRun.status==='completed') {
+      const jobs=await github(env,'/actions/runs/'+autoRun.id+'/jobs');
+      const published=jobs.jobs?.some(j=>j.name==='publish'&&j.conclusion==='success');
+      return {...d,sourceCommit:pr.merge_commit_sha,url:autoRun.html_url,state:published?'success':'review',message:published?'Portfolio deployed successfully.':'Automatic release did not publish this change. Open GitHub details for manual review.'};
+    }
+    return {...d,sourceCommit:pr.merge_commit_sha,url:autoRun.html_url,state:autoRun.status,message:'Publishing your saved changes…'};
+  }
   const runs=await github(env,'/actions/workflows/portfolio-release.yml/runs?head_sha='+pr.merge_commit_sha+'&per_page=5');const run=runs.workflow_runs?.[0];
   if(!run)return {...d,state:'queued',message:'Merged; waiting for the portfolio release workflow.'};
   return {...d,sourceCommit:pr.merge_commit_sha,url:run.html_url,state:run.conclusion??run.status,message:run.status==='completed'?(run.conclusion==='success'?'Portfolio deployed successfully.':'Release failed or was cancelled. Check the Actions run; the prior deployment is retained.'):run.status==='waiting'?'Waiting for production environment approval.':'Build or release is '+run.status+'.'};

@@ -5,16 +5,16 @@
     "type": "application/octet-stream",
     "size": 37455625
   },
-  "site/homepage/assets/import-15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4.mp4": {
-    "key": "draft-video/15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4.mp4",
-    "sha256": "15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4",
+  "site/homepage/assets/import-9adf98b49f896adbea4dead12a0bfa9efdd3bdc3ba2f67d4634bab4a5460e12b.mp4": {
+    "key": "draft-video/9adf98b49f896adbea4dead12a0bfa9efdd3bdc3ba2f67d4634bab4a5460e12b.mp4",
+    "sha256": "9adf98b49f896adbea4dead12a0bfa9efdd3bdc3ba2f67d4634bab4a5460e12b",
     "type": "video/mp4",
-    "size": 8944610
+    "size": 27617432
   },
-  "site/homepage/assets/import-cb3722fbe3e1c65ce08f90526598b5f710c1ca2a074142c0058bf09e0ec2fa6d.jpg": {
-    "key": "draft-posters/cb3722fbe3e1c65ce08f90526598b5f710c1ca2a074142c0058bf09e0ec2fa6d.jpg",
-    "sha256": "cb3722fbe3e1c65ce08f90526598b5f710c1ca2a074142c0058bf09e0ec2fa6d",
+  "site/homepage/assets/import-b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb.jpg": {
+    "key": "draft-posters/b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb.jpg",
+    "sha256": "b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb",
     "type": "image/jpeg",
-    "size": 79705
+    "size": 79076
   }
 }

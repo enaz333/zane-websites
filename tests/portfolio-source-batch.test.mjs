@@ -40,6 +40,18 @@ test('incomplete, binary, changed or truncated source batches fail closed',async
  }}finally{globalThis.fetch=original;}
 });
 
+test('snapshots cached by an older loader are refreshed when a source type is introduced',async()=>{
+ const api=sourceAPI(),original=globalThis.fetch,old=structuredClone(fixture);
+ old.commit=commit;delete old.files['design-system/components/inline-text.mjs'];
+ let cached=JSON.stringify(old);globalThis.fetch=api.fetcher;
+ const env={PORTFOLIO_GITHUB_TOKEN:'synthetic-test-only',PORTFOLIO_DATA:{get:async()=>({json:async()=>JSON.parse(cached)}),put:async(k,v)=>{cached=v}}};
+ try{
+  const source=await loadSource(env);assert.equal(source.files['design-system/components/inline-text.mjs'],fixture.files['design-system/components/inline-text.mjs']);
+  assert.equal(source.schemaVersion,2);assert.deepEqual(api.counts(),{requests:3,batches:1});
+  await loadSource(env);assert.deepEqual(api.counts(),{requests:4,batches:1});
+ }finally{globalThis.fetch=original;}
+});
+
 
 test('cold batching works in the deployed Workers compatibility runtime',async()=>{
  const tree=[],blobs={};

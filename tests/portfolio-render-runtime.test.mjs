@@ -18,8 +18,9 @@ function browserFormatter(html) {
 test('production-bundled Studio previews and downloads deliver a self-contained text formatter',async()=>{
  const source=await loadLocal();source.commit='a'.repeat(40);
  for(const [path,asset]of Object.entries(source.assets))Object.assign(asset,{key:'fixture/'+path,type:asset.type??'image/jpeg'});
+ const previous=structuredClone(source);previous.commit='c'.repeat(40);delete previous.files['design-system/components/inline-text.mjs'];
  const bundle=await build({stdin:{contents:`import {studioHandler} from './workers/portfolio-studio.mjs';const studio=studioHandler(async()=>true);export default {fetch(r,env){return studio(r,env)}}`,resolveDir:process.cwd(),sourcefile:'render-runtime-fixture.mjs'},bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',keepNames:true});
- const runtime=new Miniflare(convertV4MiniflareOptions({workers:[{name:'studio',compatibilityDate:'2026-11-12',modules:true,script:bundle.outputFiles[0].text,r2Buckets:['PORTFOLIO_DATA'],bindings:{PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:source}}}]}));
+ const runtime=new Miniflare(convertV4MiniflareOptions({workers:[{name:'studio',compatibilityDate:'2026-11-12',modules:true,script:bundle.outputFiles[0].text,r2Buckets:['PORTFOLIO_DATA'],bindings:{PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:source,[previous.commit]:previous}}}]}));
  try {
   const origin='https://zanegiordano.com/studio';
   const state=await (await runtime.dispatchFetch(origin+'/api/state')).json();
@@ -48,5 +49,11 @@ test('production-bundled Studio previews and downloads deliver a self-contained 
   assert.equal(zip.status,200,await zip.clone().text());
   const pages=JSON.parse(execFileSync('python3',['-c',"import io,json,sys,zipfile;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None;print(json.dumps([z.read(p).decode() for p in z.namelist() if p.endswith('.html')]))"],{input:Buffer.from(await zip.arrayBuffer()),maxBuffer:16*1024*1024}));
   assert.equal(pages.length,10);pages.forEach(check);
+  const pinned={...payload,revision:'older-browser-revision',sourceCommit:previous.commit};
+  const oldPreview=await post('/api/preview',{...pinned,section:'projects',selected:state.projects[0].slug});
+  assert.equal(oldPreview.status,200,await oldPreview.clone().text());check((await oldPreview.json()).html);
+  const oldDownload=await post('/api/download',{...pinned,scope:'project',selected:state.projects[0].slug});
+  assert.equal(oldDownload.status,200,await oldDownload.clone().text());check(await oldDownload.text());
+  assert.equal((await post('/api/publish',pinned)).status,409,'Old browser state still cannot publish over newer source');
  }finally{await runtime.dispose()}
 });

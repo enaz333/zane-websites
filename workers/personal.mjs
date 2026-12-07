@@ -27,7 +27,7 @@ export default {
     }
     if (guardedPath === '/studio' || guardedPath.startsWith('/studio/')) {
       if (env.PORTFOLIO_STUDIO_ENABLED !== 'true') return new Response('Not found.', { status: 404 });
-      return studio(request, env);
+      return studio(request, env, ctx);
     }
     if (url.pathname.startsWith('/portfolio-media/')) {
       const media = portfolioMedia[url.pathname];

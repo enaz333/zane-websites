@@ -3,6 +3,7 @@ import path from 'node:path';
 import {loadLocal,portfolioRoot,root} from './build_portfolio.mjs';
 import {model,validateModel} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderWebsite,renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
+import {PDF_ENABLED} from '../sites/personal/src/portfolio/lib/features.mjs';
 const source=await loadLocal(),m=validateModel(model(source),source),pages=renderWebsite(source);let checks=0;
 const registry=JSON.parse(await readFile(path.join(root,'projects.json'),'utf8'));
 for(const c of m.projects)if(Object.values(registry).some(p=>p.short_path===c.route))throw Error('Portfolio project conflicts with an application reservation: '+c.slug);
@@ -16,5 +17,5 @@ const map=JSON.parse(source.files['media.json'])['projects/cicadas/assets/web/tr
 if(map.size!==37455625||map.sha256!=='9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7')throw Error('Unexpected Cicada archive identity.');
 const offline=renderer(source,{offline:true}).standalone(m.projects.find(c=>c.slug==='cicadas'));
 if(offline.includes('type="module"')||!offline.includes('byte-range'))throw Error('Local HTML map fallback is missing.');
-for(const c of m.projects)if(c.pdf.include&&renderer(source).print(c).includes('<cicada-tree-map'))throw Error('Interactive map leaked into print.');
+if(PDF_ENABLED)for(const c of m.projects)if(c.pdf.include&&renderer(source).print(c).includes('<cicada-tree-map'))throw Error('Interactive map leaked into print.');
 console.log(`${checks} portfolio source and output checks passed; ${Object.keys(pages).length} pages; originals and private notes excluded.`);

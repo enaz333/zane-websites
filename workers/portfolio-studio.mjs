@@ -4,6 +4,7 @@ import {createAccessVerifier} from './studio-auth.mjs';
 import {rangedObject,sanitizeJPEG,uploadAssets} from './portfolio-storage.mjs';
 import {zipResponse} from './portfolio-zip.mjs';
 import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
+import {PDF_ENABLED} from '../sites/personal/src/portfolio/lib/features.mjs';
 import {assert,clone,json,model,merge,changedFiles,tuning,openingTuning,validSlug,validateModel} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {loadSource,sourceAsset,digest,github,head,prefix,publicMediaURL,repo} from '../sites/personal/src/portfolio/lib/source.mjs';
 import registry from '../projects.json' with {type:'json'};
@@ -38,14 +39,15 @@ async function printFingerprint(source,c) {
 }
 async function state(ctx,env) {
   const m=model(ctx.source),assets={};for(const c of m.projects)assets[c.slug]=Object.keys(ctx.source.assets).filter(p=>p.startsWith('projects/'+c.slug+'/assets/web/')&&/\.(jpg|jpeg|png|webp|gif|avif|svg)$/.test(p)).map(p=>p.slice(('projects/'+c.slug+'/').length)).sort();
-  const pdfStatus=Object.fromEntries(await Promise.all(m.projects.map(async c=>{
+  const pdfStatus=PDF_ENABLED?Object.fromEntries(await Promise.all(m.projects.map(async c=>{
     if(!c.pdf?.include)return [c.slug,'Not included yet — draft'];
     const record=await env.PORTFOLIO_DATA.get('pdf/state/'+c.slug+'.json');
     if(record){const saved=await record.json();return [c.slug,saved.printHash===await printFingerprint(ctx.source,c)?'Current':'PDF out of date — export required'];}
     return [c.slug,await env.PORTFOLIO_DATA.head('pdf/latest/'+c.slug+'.pdf')?'Existing PDF — freshness not recorded':'PDF missing — export required'];
-  })));
-  return {revision:ctx.revision,canonicalRevision:ctx.canonical.revision,sourceCommit:ctx.canonical.commit,order:m.site.projectOrder,projects:m.projects,opening:m.opening,layout:{expandedContentGap:m.site.expandedContentGap??32},assets,tuning,openingTuning,pdfStatus,conflict:ctx.conflict,hasDraft:!!ctx.draft};
+  }))):undefined;
+  return {revision:ctx.revision,canonicalRevision:ctx.canonical.revision,sourceCommit:ctx.canonical.commit,order:m.site.projectOrder,projects:m.projects,opening:m.opening,layout:{expandedContentGap:m.site.expandedContentGap??32},assets,tuning,openingTuning,pdfEnabled:PDF_ENABLED,pdfStatus,conflict:ctx.conflict,hasDraft:!!ctx.draft,canonicalEditing:!!ctx.canonicalEditing,recovery:ctx.draft?{id:ctx.draft.id,savedAt:ctx.draft.savedAt,conflict:ctx.draft.baseRevision!==ctx.canonical.revision}:null};
 }
+const canonicalContext=ctx=>({...ctx,source:ctx.canonical,conflict:false,canonicalEditing:true});
 async function writeDraft(env,ctx,files) {
   const value={baseRevision:ctx.canonical.revision,baseCommit:ctx.canonical.commit,files,savedAt:new Date().toISOString(),id:crypto.randomUUID()};
   if(ctx.rawDraft)await env.PORTFOLIO_DATA.put('drafts/previous.json',json(ctx.rawDraft));
@@ -99,6 +101,7 @@ function threeWay(base,ours,theirs,path='',conflicts=[]) {
 }
 async function reconcile(env,ctx,data) {
   if(data.revision!==ctx.revision)throw new Conflict('Reload before reconciling.');assert(ctx.draft,'There is no saved draft.');
+  if(ctx.draft.baseRevision===ctx.canonical.revision)return state({...ctx,source:{...ctx.canonical,files:{...ctx.canonical.files,...ctx.draft.files}},conflict:false,canonicalEditing:false},env);
   const base=await loadSource(env,ctx.draft.baseCommit),conflicts=[],files={};
   for(const [p,ours]of Object.entries(ctx.draft.files)) {
     const merged=threeWay(base.files[p]?JSON.parse(base.files[p]):undefined,JSON.parse(ours),ctx.canonical.files[p]?JSON.parse(ctx.canonical.files[p]):undefined,p,conflicts);files[p]=json(merged);
@@ -110,7 +113,9 @@ async function reconcile(env,ctx,data) {
 async function propose(env,ctx,data) {
   checkRevision(data,ctx);assert(ctx.draft,'Save changes before deploying.');
   const previous=await env.PORTFOLIO_DATA.get('deployments/latest.json');
-  if(previous) {const deployment=await previous.json();if(deployment.draftId===ctx.draft.id)return {...deployment,message:'This saved draft already has a publishing request. Continue its review in GitHub.'};}
+  const prior=previous?await previous.json():null;
+  if(prior?.draftId===ctx.draft.id&&prior.pr)return {...prior,message:'This snapshot already has a publishing request. Continue its progress below.'};
+  if(prior&&prior.draftId!==ctx.draft.id)await requirePublishingIdle(env);
   const working=validateModel(model(ctx.source),ctx.source),canonical=model(ctx.canonical);
   // Unpublished draft projects stay in R2 even when another ready project is deployed.
   const m=clone(working);
@@ -126,23 +131,38 @@ async function propose(env,ctx,data) {
   const publicFiles={...ctx.canonical.files,...changedFiles(m,ctx.canonical),...nonConfigFiles(files)};
   const media={};for(const [p,a]of mediaReferences(publicFiles,ctx.source.assets))media[p]={key:a.key,sha256:a.sha256,type:a.type,size:a.size};
   files['media.json']=json(media);
-  const id=crypto.randomUUID(),branch='codex/portfolio-'+id;
+  const resumed=prior?.draftId===ctx.draft.id&&!prior.pr;
+  const id=resumed?prior.id:crypto.randomUUID(),branch='codex/portfolio-'+id;
   // Verify the latest GitHub source immediately before creating a reviewable commit.
   const latest=await loadSource(env);if(latest.revision!==ctx.canonical.revision)throw new Conflict('GitHub changed before deploy. Reload and reconcile your saved draft.');
-  await env.PORTFOLIO_DATA.put('deployments/operations/'+id+'.json',json({keys:Object.values(media).map(a=>a.key),createdAt:new Date().toISOString()}));
-  const commit=await github(env,'/git/commits/'+latest.commit);
-  const tree=await github(env,'/git/trees','POST',{base_tree:commit.tree.sha,tree:Object.entries(files).map(([p,content])=>({path:prefix+p,mode:'100644',type:'blob',content}))});
-  const created=await github(env,'/git/commits','POST',{message:'Update portfolio from saved Studio draft '+ctx.draft.id,tree:tree.sha,parents:[latest.commit]});
-  await github(env,'/git/refs','POST',{ref:'refs/heads/'+branch,sha:created.sha});
-  const pr=await github(env,'/pulls','POST',{title:'Publish saved portfolio changes',head:branch,base:'main',body:`Portfolio Studio saved draft ${ctx.draft.id}.\n\nOnly canonical portfolio JSON and approved derivative media references are changed. Required validation and main protection apply. After merge, the portfolio-only release waits for the existing production environment approval.\n\nBase source: ${latest.commit}. Draft saved: ${ctx.draft.savedAt}.`});
-  const deployment={id,pr:pr.number,url:pr.html_url,head:created.sha,draftId:ctx.draft.id,state:'review',createdAt:new Date().toISOString()};
+  const pending={id,branch,draftId:ctx.draft.id,state:'preparing',createdAt:resumed?prior.createdAt:new Date().toISOString(),keys:Object.values(media).map(a=>a.key),...(resumed&&prior.head?{head:prior.head}:{})};
+  const record=async()=>{await env.PORTFOLIO_DATA.put('deployments/operations/'+id+'.json',json(pending));await env.PORTFOLIO_DATA.put('deployments/latest.json',json(pending));};
+  await record();
+  if(!pending.head){
+    const commit=await github(env,'/git/commits/'+latest.commit);
+    const tree=await github(env,'/git/trees','POST',{base_tree:commit.tree.sha,tree:Object.entries(files).map(([p,content])=>({path:prefix+p,mode:'100644',type:'blob',content}))});
+    const created=await github(env,'/git/commits','POST',{message:'Update portfolio from saved Studio draft '+ctx.draft.id,tree:tree.sha,parents:[latest.commit]});
+    pending.head=created.sha;await record();
+  }
+  // A lost response may have created the ref or PR. Resume that exact operation.
+  try{await github(env,'/git/refs','POST',{ref:'refs/heads/'+branch,sha:pending.head});}
+  catch(error){const ref=await github(env,'/git/ref/heads/'+branch);if(ref.object?.sha!==pending.head)throw error;}
+  let pr=resumed?(await github(env,'/pulls?head=enaz333:'+branch+'&state=all')).find(p=>p.head?.sha===pending.head):null;
+  pr??=await github(env,'/pulls','POST',{title:'Publish saved portfolio changes',head:branch,base:'main',body:`Portfolio Studio saved draft ${ctx.draft.id}.\n\nOnly canonical portfolio JSON and approved derivative media references are changed. Required validation and main protection apply. Eligible content publishes automatically after independent checks; engineering changes retain protected approval.\n\nBase source: ${latest.commit}. Draft saved: ${ctx.draft.savedAt}.`});
+  const deployment={id,pr:pr.number,url:pr.html_url,head:pending.head,draftId:ctx.draft.id,state:'review',createdAt:pending.createdAt};
   await env.PORTFOLIO_DATA.put('deployments/latest.json',json(deployment));
   await env.PORTFOLIO_DATA.put('deployments/operations/'+id+'.json',json({...deployment,keys:Object.values(media).map(a=>a.key)}));
   return {...deployment,message:'Publishing queued. Eligible Studio content publishes automatically after checks pass; engineering changes require manual review.'};
 }
 async function deploymentStatus(env) {
   const stored=await env.PORTFOLIO_DATA.get('deployments/latest.json');if(!stored)return {state:'none',message:'No Studio deployment requested.'};
-  const d=await stored.json(),pr=await github(env,'/pulls/'+d.pr);
+  const d=await stored.json();
+  if(!d.pr&&d.head&&d.branch){
+    const found=(await github(env,'/pulls?head=enaz333:'+d.branch+'&state=all')).find(p=>p.head?.sha===d.head);
+    if(found){d.pr=found.number;d.url=found.html_url;}
+  }
+  if(!d.pr)return {...d,state:'recovery',message:'Publishing preparation was interrupted or is still finishing. The snapshot is preserved. Recover it below and retry Publish if no request appears.'};
+  const pr=await github(env,'/pulls/'+d.pr);
   const automatic=await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=30');
   const autoRun=automatic.workflow_runs?.find(r=>r.display_title==='Studio publish '+d.head);
   if(autoRun&&autoRun.status==='completed'&&autoRun.conclusion!=='success')return {...d,url:autoRun.html_url,state:'failure',message:'Automatic publishing stopped. Review the checks; the live website is retained unless the release succeeded.'};
@@ -158,6 +178,20 @@ async function deploymentStatus(env) {
   const runs=await github(env,'/actions/workflows/portfolio-release.yml/runs?head_sha='+pr.merge_commit_sha+'&per_page=5');const run=runs.workflow_runs?.[0];
   if(!run)return {...d,state:'queued',message:'Merged; waiting for the portfolio release workflow.'};
   return {...d,sourceCommit:pr.merge_commit_sha,url:run.html_url,state:run.conclusion??run.status,message:run.status==='completed'?(run.conclusion==='success'?'Portfolio deployed successfully.':'Release failed or was cancelled. Check the Actions run; the prior deployment is retained.'):run.status==='waiting'?'Waiting for production environment approval.':'Build or release is '+run.status+'.'};
+}
+async function requirePublishingIdle(env,reusableDraftId){
+  const s=await deploymentStatus(env);
+  if(!['none','success','failure','cancelled','recovery'].includes(s.state)&&(!reusableDraftId||s.draftId!==reusableDraftId))throw new Conflict('A publishing operation is already active. Your browser adjustments are preserved. Wait for it to finish before publishing again.');
+}
+async function publish(env,ctx,data){
+  checkRevision(data,ctx);
+  const m=merge(ctx.source,data),files={...nonConfigFiles(ctx.draft?.files),...changedFiles(m,ctx.canonical)};
+  const unchangedSnapshot=JSON.stringify(files)===JSON.stringify(ctx.draft?.files);
+  await requirePublishingIdle(env,unchangedSnapshot?ctx.draft?.id:undefined);
+  if(!Object.keys(files).length)return {state:'unchanged',message:'No website changes to publish.',editor:await state(ctx,env)};
+  if(!unchangedSnapshot)await writeDraft(env,ctx,files);
+  const saved=await context(env),deployment=await propose(env,saved,{revision:saved.revision});
+  return {...deployment,editor:await state(saved,env)};
 }
 async function inlineImages(env,source,html) {
   const paths=new Map();html=html.replace(/__PORTFOLIO_ASSET_([a-zA-Z0-9+/=]+)__/g,(token,value)=>{paths.set(token,atob(value));return token;});
@@ -197,7 +231,7 @@ async function pdf(env,ctx,data) {
   await env.PORTFOLIO_DATA.put('pdf/state/'+c.slug+'.json',json({printHash:await printFingerprint(ctx.source,c),pdfHash:await digest(bytes),generatedAt:new Date().toISOString()}));await env.PORTFOLIO_DATA.delete('storage/usage.json');return state(ctx,env);
 }
 export function studioHandler(authenticate=verify) {
-  return async (request,env) => {
+  return async (request,env,execution) => {
     const authEnv={ACCESS_TEAM_ORIGIN:env.PORTFOLIO_ACCESS_TEAM_ORIGIN,ACCESS_AUD:env.PORTFOLIO_ACCESS_AUD,STUDIO_OWNER_EMAIL:env.PORTFOLIO_OWNER_EMAIL,STUDIO_ORIGIN:origin};
     if(!await authenticate(request,authEnv))return reply({error:'Access denied.'},403);
     const path=new URL(request.url).pathname;
@@ -211,6 +245,7 @@ export function studioHandler(authenticate=verify) {
       }
       if(path==='/studio/video.mjs'&&['GET','HEAD'].includes(request.method)){const url=new URL(request.url);url.pathname='/__studio/video.mjs';const r=await env.ASSETS.fetch(new Request(url,{method:request.method}));return new Response(r.body,{status:r.status,headers:{'Content-Type':'text/javascript','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
       assert(env.PORTFOLIO_DATA,'Private cloud storage is not configured.');
+      if(!PDF_ENABLED&&(path.startsWith('/studio/pdf/')||['/studio/api/export','/studio/api/print'].includes(path)))return reply({error:'PDF functionality is paused.'},404);
       if(path==='/studio/api/deployment'&&request.method==='GET')return reply(await deploymentStatus(env));
       if(path==='/studio/api/history'&&request.method==='GET') {const page=await env.PORTFOLIO_DATA.list({prefix:'drafts/history/',limit:100}),drafts=[];
         for(const key of ['drafts/current.json','drafts/previous.json']){const o=await env.PORTFOLIO_DATA.get(key);if(o){const d=await o.json();drafts.push({id:d.id,savedAt:d.savedAt});}}
@@ -218,7 +253,8 @@ export function studioHandler(authenticate=verify) {
       if(/^\/studio\/recovery\/[a-f0-9-]{36}\.json$/.test(path)&&request.method==='GET') {const id=path.split('/').at(-1).replace('.json','');for(const key of ['drafts/current.json','drafts/previous.json','drafts/history/'+id+'.json']){const object=await env.PORTFOLIO_DATA.get(key);if(object){const d=await object.json();if(d.id===id)return new Response(json(d),{headers:{'Content-Type':'application/json','Content-Disposition':'attachment; filename="saved-portfolio-draft.json"','Cache-Control':'private, no-store'}});}}return reply({error:'Draft not found.'},404);}
       if(path.startsWith('/studio/pdf/')&&['GET','HEAD'].includes(request.method)) {const slug=path.slice('/studio/pdf/'.length);assert(validSlug(slug),'Invalid project.');return rangedObject(request,env.PORTFOLIO_DATA,'pdf/latest/'+slug+'.pdf','application/pdf',true);}
       if(path==='/studio/api/storage'&&request.method==='GET')return reply(await storagePlan(env,{fresh:new URL(request.url).searchParams.get('refresh')==='1'}));
-      const ctx=await context(env);
+      let ctx=await context(env);
+      if(request.headers.get('X-Portfolio-Canonical')==='1'||path==='/studio/api/state'&&new URL(request.url).searchParams.get('canonical')==='1')ctx=canonicalContext(ctx);
       if(path==='/studio/api/state'&&request.method==='GET')return reply(await state(ctx,env));
       if(/^\/studio\/view\/[a-z0-9-]+$/.test(path)&&request.method==='GET') {
         const c=model(ctx.source).projects.find(p=>p.slug===path.split('/').at(-1));assert(c,'Unknown project.');
@@ -240,10 +276,16 @@ export function studioHandler(authenticate=verify) {
         return reply(await imageImport(env,ctx,{slug:form.get('slug'),original:new Uint8Array(await original.arrayBuffer()),web:new Uint8Array(await web.arrayBuffer())}));
       }
       const data=await readJSON(request);assertLease();
+      // Read-only previews can still use the browser's pinned source after main moves.
+      // Publishing and every mutation continue to require the current revision/ETag.
+      if(['/studio/api/preview','/studio/api/download'].includes(path)&&data.revision!==ctx.revision&&/^[a-f0-9]{40}$/.test(data.sourceCommit??'')){
+        const source=await uploadAssets(env,await loadSource(env,data.sourceCommit));ctx={...ctx,source,revision:data.revision,conflict:false};
+      }
       if(path==='/studio/api/storage/cleanup'){checkRevision(data,ctx);return reply(await cleanupStorage(env,{plan:data.plan,approveInitial:data.approveInitial===true,assertLease}));}
       if(path==='/studio/api/reconcile')return reply(await reconcile(env,ctx,data));
       if(path==='/studio/api/canonical') {if(data.revision!==ctx.revision)throw new Conflict('Reload before loading GitHub.');await writeDraft(env,ctx,{});return reply(await state(await context(env),env));}
       checkRevision(data,ctx);
+      if(path==='/studio/api/publish')return reply(await publish(env,ctx,data));
       if(path==='/studio/api/save') {const m=merge(ctx.source,data);await writeDraft(env,ctx,{...nonConfigFiles(ctx.draft?.files),...changedFiles(m,ctx.canonical)});return reply(await state(await context(env),env));}
       if(path==='/studio/api/import-video-poster')return reply(await videoPoster(env,ctx,data));
       if(path==='/studio/api/import')return reply(await imageImport(env,ctx,data));
@@ -262,8 +304,10 @@ export function studioHandler(authenticate=verify) {
     };
     try {
       const mutation=path==='/studio/api/storage'||request.method==='POST'&&!['/studio/api/preview','/studio/api/download','/studio/api/print'].includes(path);
-      const response=mutation?await withStorageLock(env,run):await run();
-      if(['/studio/api/save','/studio/api/export','/studio/api/canonical','/studio/api/reconcile','/studio/api/deployment'].includes(path)&&response.ok)await retentionMaintenance(env).catch(()=>{});
+      const operation=mutation?withStorageLock(env,run):run();
+      if(path==='/studio/api/publish')execution?.waitUntil(operation.then(()=>{},()=>{}));
+      const response=await operation;
+      if(['/studio/api/save','/studio/api/export','/studio/api/canonical','/studio/api/reconcile'].includes(path)&&response.ok)await retentionMaintenance(env).catch(()=>{});
       return response;
     }catch(error) {return reply({error:error.message??'The request could not be completed.'},error.status??400);}
   };

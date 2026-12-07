@@ -1,3 +1,4 @@
+import {PDF_ENABLED} from '../sites/personal/src/portfolio/lib/features.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
@@ -71,10 +72,12 @@ test('video plus poster can preview, save privately, recover and publish only se
  const history=await (await handler(request('/api/history'),env)).json();assert.equal(history.drafts.length,2);for(const d of history.drafts)assert.equal((await handler(request('/recovery/'+d.id+'.json'),env)).status,200);
  const smallExport=await handler(request('/api/download',{...payload(await state(env)),scope:'opening'}),env);assert.equal(smallExport.status,400);assert.match((await smallExport.json()).error,/Entire portfolio/);
 });
-test('retention keeps two drafts and two PDFs without accumulating successful snapshots',async()=>{
+test('retention keeps two drafts without accumulating successful snapshots',async()=>{
  const env=await fixture();for(let i=0;i<6;i++){const s=await state(env),d=payload(s);d.opening.title='Saved revision '+i;assert.equal((await handler(request('/api/save',d),env)).status,200);}
  const keys=[...env.PORTFOLIO_DATA.objects.keys()];assert.equal(keys.filter(k=>k.startsWith('drafts/')).length,2);assert.equal(JSON.parse(new TextDecoder().decode(env.PORTFOLIO_DATA.objects.get('drafts/previous.json').bytes)).files['site/homepage/opening.json'].includes('Saved revision 4'),true);
- const s=await state(env);env.PORTFOLIO_BROWSER_TOKEN='fixture';env.PORTFOLIO_ACCOUNT_ID='a'.repeat(32);const prior=globalThis.fetch;let n=0;
+});
+test('retention keeps two PDFs without accumulating exports',{skip:!PDF_ENABLED},async()=>{
+ const env=await fixture(),s=await state(env);env.PORTFOLIO_BROWSER_TOKEN='fixture';env.PORTFOLIO_ACCOUNT_ID='a'.repeat(32);const prior=globalThis.fetch;let n=0;
  try{globalThis.fetch=async url=>url.includes('/browser-rendering/pdf')?new Response('%PDF-1.7 fixture '+ ++n):new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/jpeg'}});for(let i=0;i<4;i++)assert.equal((await handler(request('/api/export',{revision:s.revision,slug:s.projects[0].slug}),env)).status,200);}finally{globalThis.fetch=prior;}
  assert.equal([...env.PORTFOLIO_DATA.objects.keys()].filter(k=>k.endsWith('.pdf')).length,2);
  assert.match(new TextDecoder().decode(env.PORTFOLIO_DATA.objects.get('pdf/previous/'+s.projects[0].slug+'.pdf').bytes),/fixture 3/);

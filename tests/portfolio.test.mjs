@@ -145,7 +145,7 @@ test('PDF exports use server credentials, preserve history and track print fresh
 });
 test('streamed website ZIP has relative navigation and valid CRCs',async()=>{
   const env=await fixture(),s=await getState(env);
-  for(const [p,a]of Object.entries(env.PORTFOLIO_FIXTURE_SOURCE.assets))if(!a.key){const key='fixture/'+p;await env.PORTFOLIO_DATA.put(key,new Uint8Array([1,2,3]));Object.assign(a,{key,type:'image/jpeg'});}
+  for(const [p,a]of Object.entries(env.PORTFOLIO_FIXTURE_SOURCE.assets)){const key='fixture/'+p;await env.PORTFOLIO_DATA.put(key,new Uint8Array([1,2,3]));Object.assign(a,{key,type:a.type??'image/jpeg'});}
   const r=await handler(req('/api/download',{...payload(s),scope:'all'}),env);assert.equal(r.status,200);const dir=await mkdtemp(path.join(tmpdir(),'portfolio-zip-'));try{const file=path.join(dir,'site.zip');await writeFile(file,new Uint8Array(await r.arrayBuffer()));
     execFileSync('python3',['-c',"import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;assert 'index.html' in z.namelist();h=z.read('index.html').decode();assert 'roses-of-the-rubble.html' in h;assert 'byte-range' in h;assert '/studio/media/' not in h",file]);
   }finally{await rm(dir,{recursive:true,force:true});}

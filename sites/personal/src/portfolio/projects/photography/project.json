@@ -1,7 +1,7 @@
 {
   "slug": "photography",
   "title": "Personal Photography",
-  "description": "I love how having a camera in my hand changes the way I walk through the world. I’m more observant of the world around me and more willing to climb that rock, strike up a conversation, or take the unfamiliar street.",
+  "description": "I love how holding a camera changes the way I walk through the world. \n\n",
   "palette": {
     "accent": "#C2A270",
     "textShade": "#806134",
@@ -9,6 +9,39 @@
     "mobileBase": "#C2A270"
   },
   "gallery": [
+    {
+      "src": "assets/web/photography/p02-large.webp",
+      "thumbSrc": "assets/web/photography/p02-thumb.webp",
+      "name": "Bullfight dance stance.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "Spectators in red and white look toward a performer in a bullring.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p06-large.webp",
+      "thumbSrc": "assets/web/photography/p06-thumb.webp",
+      "name": "DSC05666.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "A close view of a mass of cicada exoskeletons.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/photography/p16-large.webp",
+      "thumbSrc": "assets/web/photography/p16-thumb.webp",
+      "name": "DSC09703.jpg",
+      "width": 1920,
+      "height": 1280,
+      "alt": "Angular reflections and blue sky in a glass building facade.",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
     {
       "src": "assets/web/photography/p10-large.webp",
       "thumbSrc": "assets/web/photography/p10-thumb.webp",
@@ -87,17 +120,6 @@
       "position": "50% 50%"
     },
     {
-      "src": "assets/web/photography/p02-large.webp",
-      "thumbSrc": "assets/web/photography/p02-thumb.webp",
-      "name": "Bullfight dance stance.jpg",
-      "width": 1920,
-      "height": 1280,
-      "alt": "Spectators in red and white look toward a performer in a bullring.",
-      "caption": "",
-      "fit": "contain",
-      "position": "50% 50%"
-    },
-    {
       "src": "assets/web/photography/p03-large.webp",
       "thumbSrc": "assets/web/photography/p03-thumb.webp",
       "name": "DSC00468.jpg",
@@ -126,17 +148,6 @@
       "width": 1280,
       "height": 1920,
       "alt": "People on a boat beneath a red structure in the evening light.",
-      "caption": "",
-      "fit": "contain",
-      "position": "50% 50%"
-    },
-    {
-      "src": "assets/web/photography/p06-large.webp",
-      "thumbSrc": "assets/web/photography/p06-thumb.webp",
-      "name": "DSC05666.jpg",
-      "width": 1920,
-      "height": 1280,
-      "alt": "A close view of a mass of cicada exoskeletons.",
       "caption": "",
       "fit": "contain",
       "position": "50% 50%"
@@ -225,17 +236,6 @@
       "width": 1280,
       "height": 1920,
       "alt": "An upward view of ornate columns, arches and a curved ceiling.",
-      "caption": "",
-      "fit": "contain",
-      "position": "50% 50%"
-    },
-    {
-      "src": "assets/web/photography/p16-large.webp",
-      "thumbSrc": "assets/web/photography/p16-thumb.webp",
-      "name": "DSC09703.jpg",
-      "width": 1920,
-      "height": 1280,
-      "alt": "Angular reflections and blue sky in a glass building facade.",
       "caption": "",
       "fit": "contain",
       "position": "50% 50%"
@@ -411,7 +411,14 @@
   },
   "legacyPaths": [],
   "displayFont": "Georgia, Times New Roman, serif",
-  "metadata": [],
+  "metadata": [
+    {
+      "label": "",
+      "text": "I become more observant of the world around me. More willing to climb that rock, strike up a conversation, or take the unfamiliar street.",
+      "bold": true,
+      "kind": "custom"
+    }
+  ],
   "titleLines": [],
   "editorialMode": "gallery",
   "photography": {
@@ -422,8 +429,14 @@
       "assets/web/photography/p19-large.webp",
       "assets/web/photography/p18-large.webp",
       "assets/web/photography/p21-large.webp",
-      "assets/web/photography/p34-large.webp"
+      "assets/web/photography/p34-large.webp",
+      "assets/web/photography/p06-large.webp"
     ],
     "showCaptions": false
+  },
+  "cardTuning": {
+    "desktop": {
+      "bodyScale": 100
+    }
   }
 }

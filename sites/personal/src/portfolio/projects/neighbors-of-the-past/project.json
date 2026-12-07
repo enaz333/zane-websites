@@ -1,0 +1,72 @@
+{
+  "slug": "neighbors-of-the-past",
+  "title": "Neighbors of the Past",
+  "description": "A game concept that makes your own neighborhood the way into Austin’s history.",
+  "palette": {
+    "accent": "#6EA7D2",
+    "textShade": "#3F719C",
+    "middle": "#DFEDF7",
+    "mobileBase": "#6EA7D2"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/website-1.jpg",
+      "alt": "Neighbors of the Past title artwork, with an illustrated historical character over an Austin map.",
+      "caption": "Title artwork for Neighbors of the Past: History Close to Home.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-2.jpg",
+      "alt": "A game dialogue screen offers questions about a historical character’s story.",
+      "caption": "A prototype screen showing questions within a historical conversation.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-3.jpg",
+      "alt": "A game map introduces Jacob Fontaine and shows a route to a location connected with his story.",
+      "caption": "An illustrated Jacob Fontaine invites the player to follow a route through Austin.",
+      "fit": "contain",
+      "position": "50% 50%"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Start where someone already cares.",
+      "text": "The concept begins at a familiar place, such as home, and connects it with a historical neighbor."
+    },
+    {
+      "title": "The player is the blue dot.",
+      "text": "A familiar map convention gives the player a place in the story without introducing a new character."
+    },
+    {
+      "title": "A biography can become an encounter.",
+      "text": "Proposed missions invite players to help a historical neighbor with a small task."
+    }
+  ],
+  "status": "ready",
+  "route": "/neighbors-of-the-past",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/website-1.jpg",
+      "assets/web/website-2.jpg"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "titleLines": [
+    "Neighbors of",
+    "the Past"
+  ],
+  "metadata": [
+    {
+      "label": "Stage",
+      "text": "Game concept & early prototype",
+      "bold": true,
+      "kind": "custom"
+    }
+  ]
+}

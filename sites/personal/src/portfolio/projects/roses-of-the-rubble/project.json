@@ -1,0 +1,99 @@
+{
+  "slug": "roses-of-the-rubble",
+  "title": "Roses of the Rubble.",
+  "titleLines": [
+    "Roses of",
+    "the Rubble."
+  ],
+  "description": "An immersive story world where audiences become members of a rebellion.",
+  "role": "Production Lead",
+  "award": "2023 Yugo BAFTA Student Awards Shortlisted — Immersive",
+  "context": "Capstone project for Texas Immersive Institute",
+  "palette": {
+    "start": "#54DCDC",
+    "accent": "#54DCDC",
+    "middle": "#C4F1F1",
+    "end": "#F7FAF9",
+    "textShade": "#008C9B",
+    "mobileBase": "#18B3BE"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/hero.jpg",
+      "alt": "Guests exploring in-world graphics in the green-lit immersive environment",
+      "position": "50% 50%",
+      "caption": "An audience member reads character backstories posted inside the fictional world.",
+      "mobileSrc": "assets/web/hero-mobile.jpg"
+    },
+    {
+      "src": "assets/web/actor.jpg",
+      "alt": "Live character engaging with recruits",
+      "position": "50% 50%",
+      "caption": "A live actor improvises a conversation with audience members."
+    },
+    {
+      "src": "assets/web/puzzles.jpg",
+      "alt": "Participants solving a collaborative puzzle",
+      "position": "50% 50%",
+      "caption": "Audience members work together to solve a puzzle."
+    },
+    {
+      "src": "assets/web/flowers.jpg",
+      "alt": "Illuminated Valens flowers at the speakeasy bar",
+      "position": "50% 50%",
+      "caption": "Glowing flowers built into the bar represent a resource collected by the audience."
+    },
+    {
+      "src": "assets/web/automaton.jpg",
+      "alt": "Guest interacting near the physical BEN-i automaton",
+      "position": "50% 35%",
+      "caption": "A guest interacts with a physical robot character in the story."
+    },
+    {
+      "src": "assets/web/virtual.jpg",
+      "alt": "Virtual characters displayed on a screen",
+      "position": "50% 35%",
+      "caption": "Virtual characters help explain the story world."
+    }
+  ],
+  "cardAspectRatio": "2:1",
+  "highlights": [
+    {
+      "title": "The audience became the rebellion.",
+      "text": "Guests joined the story as recruits, rather than watching from the sidelines."
+    },
+    {
+      "title": "Characters could go off script.",
+      "text": "Actors had backstories and personalities that supported improvised encounters."
+    },
+    {
+      "title": "The set was an interactive world.",
+      "text": "Even the speakeasy bar and in-world graphics carried the story."
+    },
+    {
+      "title": "Individual actions had a collective purpose.",
+      "text": "Puzzles and technology helped recruits gather Valens to power a physical automaton."
+    }
+  ],
+  "status": "ready",
+  "route": "/roses-of-the-rubble",
+  "pdf": {
+    "coverImages": [
+      "assets/web/print-hero.jpg",
+      "assets/web/print-actor.jpg"
+    ],
+    "include": true,
+    "editorialOverride": false,
+    "assetOverrides": {
+      "assets/web/automaton-detail.jpg": "assets/web/print-automaton-detail.jpg"
+    },
+    "pagination": "flow"
+  },
+  "links": [
+    {
+      "label": "Existing project website (source URL supplied by owner)",
+      "url": "https://www.zanegio.com/roses-of-the-rubble"
+    }
+  ],
+  "legacyPaths": []
+}

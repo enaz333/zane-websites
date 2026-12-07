@@ -51,6 +51,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: node scripts/build_portfolio.mjs
+      - run: node scripts/check_portfolio.mjs
       - name: Validate and plan
         run: |
           [[ "$BEFORE_SHA" =~ ^[a-f0-9]{40}$ && "$BEFORE_SHA" != "$AFTER_SHA" ]]
@@ -91,6 +93,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: node scripts/build_portfolio.mjs
+      - run: node scripts/check_portfolio.mjs
       - name: Validate staging plan without credentials
         env:
           WORKERS_DEV_SUBDOMAIN: ${{ vars.STAGING_WORKERS_DEV_SUBDOMAIN }}

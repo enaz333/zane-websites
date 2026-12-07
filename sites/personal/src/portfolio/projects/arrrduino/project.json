@@ -1,0 +1,72 @@
+{
+  "slug": "arrrduino",
+  "title": "ARRR.duino",
+  "description": "A circuit you can understand in AR, then build on the table.",
+  "palette": {
+    "accent": "#35A9B4",
+    "textShade": "#16757F",
+    "middle": "#CDEDF0",
+    "mobileBase": "#35A9B4"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/website-1.png",
+      "alt": "An AR circuit interface connects a virtual Arduino pin to an LED through colored nodes.",
+      "caption": "The node-based AR interface makes connections between circuit components visible.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-2.png",
+      "alt": "The AR circuit interface displays a warning that LED power is too high.",
+      "caption": "The interface gives feedback about an electrical issue in the circuit.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-3.png",
+      "alt": "A photorealistic Arduino and breadboard model displays a wired LED circuit.",
+      "caption": "A circuit is shown as an Arduino-and-breadboard reference for physical assembly.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-4.jpg",
+      "alt": "Captain Duino appears beside an AR explanation of an LED.",
+      "caption": "Captain Duino introduces an electronics concept inside the AR experience.",
+      "fit": "contain",
+      "position": "50% 50%"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Give the simulator an audience.",
+      "text": "I helped reframe the team’s technical idea around beginners learning to design and build a circuit."
+    },
+    {
+      "title": "Make an electrical mistake visible.",
+      "text": "The demo shows circuit behavior and LED failure without damaging a real component."
+    },
+    {
+      "title": "Keep a connection to the workbench.",
+      "text": "A realistic reference assembly could sit beside the learner’s physical electronics."
+    },
+    {
+      "title": "Agree on the learning goal before building.",
+      "text": "A shared design brief helped the team choose which features mattered when the hackathon schedule tightened."
+    }
+  ],
+  "status": "ready",
+  "route": "/arrrduino",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/website-1.png",
+      "assets/web/website-2.png"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "role": "Experience designer"
+}

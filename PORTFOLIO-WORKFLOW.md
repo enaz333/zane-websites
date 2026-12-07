@@ -1,0 +1,115 @@
+# Portfolio editing and publishing
+
+Repository: [enaz333/zane-websites](https://github.com/enaz333/zane-websites). Start from the latest `main`, then read `AGENTS.md` and `sites/personal/AGENTS.md`.
+
+**Rollout status:** the owner-approved 131-file payload in `013c810` is published in [PR #34](https://github.com/enaz333/zane-websites/pull/34); the cost-control follow-up `076b43f` also [passed CI](https://github.com/enaz333/zane-websites/actions/runs/47727205688). Private Standard R2, dedicated owner-only Access, all six encrypted runtime settings and the approved map/PDF/private source archive are configured. This review candidate enables Studio on the next approved release; production is still on the previous version. Owner sign-in passed through Access to the existing origin; authenticated Studio edit/upload/download/publish acceptance remains pending until deployment. See [the rollout checklist](docs/portfolio-rollout.md) and [acceptance evidence](docs/portfolio-acceptance.md). Before the integration PR merges, retrieve source from `codex/portfolio-studio-migration`. Never infer live availability from this document.
+
+## Architecture
+
+`zane-personal` hosts the generated public portfolio and the authenticated `/studio` application. Keeping them in the existing Worker preserves the hostname, Photo Notes service binding and routing. Studio is a manual editor, with no agent execution. Its assets and APIs pass server-side Cloudflare Access JWT signature, issuer, audience, expiry and owner checks. Its runtime configuration is separate from Web App Builder.
+
+Web App Builder remains on `studio.zanegiordano.com` with the existing `zane-studio` Worker, D1 data, authentication and disabled executor. Its visible name changes; its storage and cloud identifiers do not. `/studio` on the personal host belongs to Portfolio Studio. No Builder migration, data import or hostname reassignment is required.
+
+The one new service is a private R2 bucket, `zane-portfolio-private`. It stores saved drafts, recovery snapshots, private upload originals, prepared derivatives, PDF exports and the Cicada archive. There is no public bucket URL, extra draft database or hosted preview service. Public media is available only through the personal Worker's generated allowlist. Drafts, originals and PDFs cannot enter that allowlist.
+
+## Editable source and project paths
+
+All canonical portfolio source lives in `sites/personal/src/portfolio/`:
+
+| Path | Purpose |
+| --- | --- |
+| `site/site-config.json` | Collection order, title, shared expanded-content gap |
+| `site/homepage/opening.json` | Biography, credentials, video/poster/photo references, opening order, desktop/mobile tuning |
+| `site/homepage/` | V7 opening templates, styles, behavior and prepared media |
+| `projects/<slug>/project.json` | Copy, metadata, visibility, palette, gallery/captions, highlights, local tuning and PDF settings |
+| `projects/<slug>/content/editorial.html` | Custom project story shared by inline and standalone views |
+| `projects/<slug>/content/blocks.json` | Reusable editorial blocks, used when `editorialMode` is `blocks` |
+| `projects/<slug>/content/project.css` | Project-local visual rules |
+| `projects/<slug>/content/print-layout.html`, `print.css` | Explicit print exceptions where present |
+| `projects/<slug>/assets/web/` | Approved prepared public media and project-specific components |
+| `design-system/` | Shared V29 card geometry, typography, interactions and print rules |
+| `editorial/` | Writing, layout and approved preference guidance |
+| `media.json` | Logical media paths mapped to approved immutable R2 web objects |
+| `lib/model.mjs`, `render.mjs`, `source.mjs` | Data validation, shared renderer and canonical source loading |
+| `studio-hub/index.html` | Adapted supplied editor; preserve its useful controls |
+
+Individual projects are `roses-of-the-rubble`, `cicadas`, `neighbors-of-the-past`, `social-impact-buildfest`, `arrrduino`, `moonlight-opera`, `presidio`, `tedx` and `photography`. Their public paths are `/<slug>/`; `/presidio` is retained. Photography is a gallery, separate from Photo Notes.
+
+GitHub source is public. Private notes, original media, private project documentation, local history and unapproved PDFs do not belong here. The import audit lists which supplied files were admitted and which classes were excluded. Original private materials remain outside Git; the rollout preserves them and historical recovery in a protected archive. New private cloud originals and recovery snapshots stay in R2.
+
+## A targeted ChatGPT or Codex edit
+
+1. Retrieve the current `main` version of the project's manifest, editorial source, project CSS and relevant shared guidance. Check other recent PRs for concurrent edits. Do not use an old downloaded ZIP as the starting point.
+2. Create a focused branch and edit the project source. For a subtitle, edit `project.json` → `description`. For gallery order or captions, edit `gallery`. `metadata: []` intentionally removes all credentials; do not repopulate legacy role/award text. `highlights` supplies What's cool. Do not invent credits, awards or facts.
+3. Change only the project's content and local layout unless a shared change was explicitly requested. Keep desktop/mobile tuning independent. Source custom HTML is engineering work reviewed through GitHub; the browser editor accepts validated data only.
+4. Validate, inspect desktop/mobile previews and open a PR. Required `Validate Workers` CI must pass. A GitHub-connected ChatGPT conversation can make these source changes and inspect CI without running a local environment.
+5. Merge the reviewed PR. `Publish portfolio only` validates the exact merged main SHA, then waits for the existing protected `cloudflare-production` environment approval. Approve that run in GitHub Actions. Only `zane-personal` is deployed; Club, festivals, Photo Notes and Web App Builder are not redeployed.
+6. Confirm the Actions run succeeds and `https://zanegiordano.com/portfolio-version.json` records that SHA. Verify the affected page and its interactions. See the release summary for the prior Worker version and any rollback result.
+
+The workflow is also manually dispatchable from protected `main` for a deliberate republish. Do not dispatch generic provisioning for a portfolio content edit. GitHub connection capabilities vary: if a chat cannot merge or approve an environment, finish its PR and provide the exact GitHub link for the owner to perform that step. It must never report publication merely because it committed source.
+
+For a GitHub-connected ChatGPT conversation, start with this request (replace the project and change):
+
+> In `enaz333/zane-websites`, read `PORTFOLIO-WORKFLOW.md`, the applicable `AGENTS.md` files and current main source for `projects/cicadas/` under `sites/personal/src/portfolio/`. Make the requested project edit on a focused branch, open a PR and check required CI. Keep the existing public repository, other sites, private drafts and production approval protections intact. Publish only after I approve the reviewed change and protected production deployment. Verify the live revision and affected page before reporting success.
+
+Retrieve the current manifest at `sites/personal/src/portfolio/projects/<slug>/project.json`, then the same project's `content/editorial.html`, `content/project.css` when present, and any referenced shared guidance. Use GitHub's file API with `ref=main` or its current main tree; read through the connector rather than relying on cached conversation text. A caption-only edit normally changes that manifest alone. An editorial paragraph changes `content/editorial.html`. A shared opening edit starts at `site/homepage/opening.json`. Read only the private cloud draft through an authenticated Studio session when the owner explicitly asks to work from that draft; public GitHub source contains the published canonical state.
+
+Local checks for engineering sessions:
+
+```sh
+npm ci
+node scripts/build_portfolio.mjs
+node scripts/check_portfolio.mjs
+python3 scripts/validate.py
+python3 scripts/projects.py validate
+python3 -m unittest discover -s tests -v
+python3 scripts/studio_paths.py --check
+node --test tests/*.test.mjs
+python3 scripts/release_studio.py dry-run
+```
+
+`scripts/preview_portfolio.mjs` is a loopback-only QA fixture with no production credentials or durable cloud behavior. It is not a deployment target or a substitute for production authentication. The system after rollout does not depend on that process or the owner's computer.
+
+## Studio synchronization and recovery
+
+Opening Studio retrieves pinned canonical text from GitHub main, plus the private saved draft. A source fingerprint includes canonical runtime inputs and asset identities. Each editor state also includes the R2 draft ETag. Save validates editable fields, archives a recovery snapshot and conditionally replaces the current draft. Concurrent saves cannot silently overwrite each other. Save does not create a Git commit or change the live portfolio.
+
+If GitHub changes after a draft was saved, Studio shows the latest canonical content and a conflict notice. The old draft remains in Recovery; it is not silently overlaid. Reconcile performs a three-way merge of distinct JSON fields. Competing changes to the same field, gallery or order require deliberate review; the error identifies the fields. Download the prior draft JSON and copy intended values into the latest source, or choose Load GitHub version. History remains private. A draft already applied to main is recognized without reapplying old content.
+
+Deploy requires a saved draft. Unsaved work can first be saved with the browser confirmation. The server validates the stored draft again, constructs changes only in canonical portfolio JSON and new-draft editorial scaffolds, and opens a focused GitHub PR. Review and merge it, then approve the protected release run. The status panel reports PR review, queued/running/waiting workflows, success or failure and links to the actionable GitHub page. Deployment status polling is explicit; refresh it as needed. Main protection and environment approval are retained.
+
+New project folders begin as private drafts. Add their editorial story through GitHub; review a unique memorable path against `docs/routing.md` and existing registry reservations before approving visibility. A generic scaffold is not a finished public page.
+
+## Downloadable previews
+
+Download Preview has Current project and Entire portfolio scopes. It submits the current editing state, including unsaved copy, ordering, galleries and tuning, to the same `lib/render.mjs` used in production. It does not save a draft, commit source, dispatch a workflow or publish media.
+
+A project is a single HTML file with embedded CSS, scripts and prepared images, capped at 16 MiB of embedded media. Larger exports give an actionable error directing the owner to the site ZIP. Entire portfolio exports stream a ZIP of flat HTML pages and supporting assets with relative links. Extract it and double-click `index.html`; npm, Python and a server are unnecessary for ordinary pages. The project-only return link points to the public portfolio because the rest of the site is not in that one file.
+
+The Cicada map requires JavaScript modules and actual HTTP byte-range responses. Local HTML exports replace only that live component with a labelled explanation and a link to the published map. They do not silently show a broken interactive map or publish private imagery. The live site and integrated Studio preview retain the actual component and range-backed archive. Custom components added later must define and test their local-file fallback too.
+
+## Media, components and PDF
+
+Image import keeps the original private. The browser decodes and resizes a JPEG derivative to at most 2400 px; the server validates JPEG structure/dimensions, strips metadata, hashes it and stores it under `draft-media/<project>/<hash>.jpg`. It can be selected in Studio immediately. Only references included in a reviewed publishing PR become public through the generated allowlist. Public requests cannot enumerate the bucket or read unselected uploads. Do not expose originals to make a preview work.
+
+Uploads are limited to a 20 MiB original, a 10 MiB JPEG derivative and a 32 MiB multipart request. Web images are limited to 2400 pixels on either side. Content hashes reuse an existing original globally and an existing derivative within its project; repeated imports skip object writes. These checks apply on the server as well as in the browser.
+
+The public allowlist route sends one-year immutable browser caching headers and caches public responses up to 10 MiB at the edge, including exact map byte ranges. It ignores tracking queries when choosing a cache key and preserves ETags, conditional requests, HEAD and range headers. It never fetches the whole map to warm the cache. Studio pages, APIs, private previews, PDFs and recovery downloads use `private, no-store` and bypass shared cache. Cache failures fall back to R2.
+
+The bucket uses Standard storage, with public development URLs, custom domains and CORS disabled. The existing account billing email notification is enabled at a $1 budget threshold. It is an alert, not a hard cap. Preserve historical recovery and rollback objects; do not add retention deletion or paid services merely to reduce storage. Review bucket metrics and billing if the warning triggers. Cloud video conversion remains deferred.
+
+Repository media under `assets/web/` is already public source. Keep binaries appropriately sized; large approved runtime objects use immutable R2 keys and `media.json`. The Cicada PMTiles file is 37,455,625 bytes, SHA-256 `9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7`. It is intentionally excluded from Git and Workers Static Assets. Same-origin `/portfolio-media/<hash>.pmtiles` supports GET, HEAD and exact 206 ranges; no cross-origin CORS grant is needed. Never rename or replace it in place.
+
+Keep project-specific components with that project. Reference them from reviewed editorial source and register asset copying/rendering in the shared renderer when needed. Keep common geometry and interactions in the design system. The Cicada map retains its 24 inline Chicago records, corrected coordinate, controls and attribution; its original CSV and rebuild tools remain private.
+
+PDF uses the same project content and shared print renderer, with landscape Letter pages and explicit project print overrides. Export current PDF is a separate saved-state action; web-only saves do not overwrite it. Cloud export uses a server-only Browser Run credential; prior PDFs remain in private history. The supplied approved Roses PDF is seeded privately as the current PDF and a separate import history copy. The supplied approved Roses PDF remains untouched. Regenerated current long stories explicitly select `pdf.pagination: "flow"` so their text can paginate instead of being clipped into one fixed page. Further print art direction can be project-local. Do not claim cloud PDF success until the actual account endpoint and rendering are verified; see acceptance evidence.
+
+Cloud MOV/MP4 conversion is not implemented. The current prepared opening video works without conversion. Prepare and review a compatible MP4/poster through the canonical source workflow for now; the editor reports the limitation rather than using a Mac server. This is an explicit remaining feature, not a completed migration capability.
+
+## Undo and protected boundaries
+
+For a source change, revert its focused PR through another reviewed PR and approve the portfolio release. For an urgent outage, use the prior `zane-personal` version recorded in Actions through the existing approved rollback procedure. Release verification failures attempt automatic Worker rollback. A build/validation failure occurs before upload and leaves production alone. A runner cancellation or API outage can still require owner recovery. Worker rollback does not undo Access policies, bucket contents, DNS or external data.
+
+Do not delete the R2 objects needed by previous deployments. Keep recovery history, prior PDFs, existing temporary aliases, migration evidence and historical backups. Original cloud resources remain untouched.
+
+Routine portfolio agents must not modify `.github/workflows`, `projects.json`, Wrangler config, shared routing/authentication, credentials, release scripts, unrelated Workers, Web App Builder data or execution gates. Those are engineering/infrastructure changes needing separate review and owner approval. In particular preserve the case-sensitive `PHOTO_NOTES` service binding, printed Club aliases, `/acl`, `/coachella`, their canonical hosts, and Club functionality.

@@ -1,0 +1,63 @@
+{
+  "slug": "moonlight-opera",
+  "title": "Moonlight Opera",
+  "description": "A live opera in development, using mixed reality as part of its artistic language.",
+  "palette": {
+    "accent": "#747FB9",
+    "textShade": "#454F8B",
+    "middle": "#E0E4F2",
+    "mobileBase": "#747FB9"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/process.svg",
+      "alt": "Process illustration for Moonlight Opera.",
+      "caption": "Concept illustration — production in development.",
+      "fit": "contain"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Opera using the medium.",
+      "text": "The aim is for mixed reality to contribute to what the performance communicates."
+    },
+    {
+      "title": "The music outlasts the headset.",
+      "text": "In the proposed journey, the audience removes its headsets and the live performance continues."
+    },
+    {
+      "title": "The experience connects the disciplines.",
+      "text": "Beatrice leads the opera, an XR developer builds the technology, and I help shape the journey between them."
+    }
+  ],
+  "status": "ready",
+  "route": "/moonlight-opera",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/process.svg"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "role": "Experience designer, creative director & producer",
+  "titleLines": [
+    "Moonlight",
+    "Opera"
+  ],
+  "metadata": [
+    {
+      "label": "Role",
+      "text": "Experience Design & Production",
+      "bold": true,
+      "kind": "role"
+    },
+    {
+      "label": "Stage",
+      "text": "In development",
+      "bold": true,
+      "kind": "custom"
+    }
+  ]
+}

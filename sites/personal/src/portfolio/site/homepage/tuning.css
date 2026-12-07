@@ -1,0 +1,18 @@
+/* Approved V7 defaults; unset tuning variables leave original geometry intact. All overrides are opening-only. */
+.opening-screen .bio-copy{translate:var(--op-bioX,0px) var(--op-bioY,0px)}
+.opening-screen .bio-copy h2{translate:var(--op-titleX,0px) var(--op-titleY,0px);font-size:calc(clamp(34px,4vw,58px) * var(--op-titleScale,1) * var(--op-bioScale,1))}
+.opening-screen .bio-copy p{translate:var(--op-bodyX,0px) var(--op-bodyY,0px);font-size:calc(clamp(15px,1.2vw,18px) * var(--op-bodyScale,1) * var(--op-bioScale,1))}
+.opening-screen .bio-copy p+p{margin-top:var(--op-paragraphGap,10px)}
+.opening-screen .bio-credentials{translate:var(--op-credentialsX,0px) var(--op-credentialsY,0px)}
+.opening-screen .credential-group h3{font-size:calc(10px * var(--op-credentialsScale,1))}
+.opening-screen .credential-group li{font-size:calc(clamp(11px,.89vw,13px) * var(--op-credentialsScale,1))}
+.opening-philosophy{translate:var(--op-philosophyX,0px) var(--op-philosophyY,0px)}
+.philosophy-photo{translate:var(--op-photoX,0px) var(--op-photoY,0px);scale:var(--op-photoScale,1)}
+.opening-philosophy h2{translate:var(--op-phTitleX,0px) var(--op-phTitleY,0px);font-size:calc(clamp(28px,2.7vw,39px) * var(--op-phTitleScale,1))}
+.philosophy-origin{translate:var(--op-phIntroX,0px) var(--op-phIntroY,0px);font-size:calc(clamp(15px,1.2vw,17px) * var(--op-phIntroScale,1))}
+.philosophy-steps{translate:var(--op-stepsX,0px) calc(var(--op-stepsY,0px) + var(--op-phGap,0px));gap:var(--op-stepGap,9px)}
+.philosophy-steps dt{font-size:calc(clamp(19px,1.55vw,23px) * var(--op-stepsScale,1))}
+.philosophy-steps dd{font-size:calc(clamp(14px,1.07vw,16px) * var(--op-stepsScale,1))}
+.philosophy-bridge{translate:var(--op-bridgeX,0px) var(--op-bridgeY,0px);font-size:calc(clamp(16px,1.35vw,19px) * var(--op-bridgeScale,1))}
+@media(min-width:1151px){.opening-screen .bio-copy h2{font-size:calc(clamp(37px,4.3vw,62px) * var(--op-titleScale,1) * var(--op-bioScale,1))}}
+@media(max-width:760px){.opening-screen .bio-copy h2{font-size:calc(40px * var(--op-titleScale,1) * var(--op-bioScale,1))}.opening-screen .bio-copy p{font-size:calc(16px * var(--op-bodyScale,1) * var(--op-bioScale,1))}.opening-screen .credential-group li{font-size:calc(12px * var(--op-credentialsScale,1))}.opening-philosophy h2{font-size:calc(30px * var(--op-phTitleScale,1))}.philosophy-origin{font-size:calc(16px * var(--op-phIntroScale,1))}.philosophy-steps dt{font-size:calc(19px * var(--op-stepsScale,1))}.philosophy-steps dd{font-size:calc(14px * var(--op-stepsScale,1))}.philosophy-bridge{font-size:calc(16px * var(--op-bridgeScale,1))}}

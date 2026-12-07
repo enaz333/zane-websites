@@ -1,0 +1,88 @@
+// Editable data only. Templates, scripts, routes and credentials never come from Studio requests.
+export const tuning = {
+  desktop: { titleScale:[85,115,100], bodyScale:[85,115,100], titleY:[-40,40,0], subtitleY:[-40,40,0], roleY:[-30,30,0], awardY:[-30,30,0] },
+  mobile: { titleScale:[85,115,100], bodyScale:[85,115,100], titleGap:[6,36,17], subtitleGap:[6,40,16], metaGap:[8,60,37], actionsGap:[12,60,30] },
+};
+const base = {};
+for (const g of ['bio','title','body','credentials','philosophy','photo','phTitle','phIntro','steps','bridge']) for (const a of ['X','Y']) base[g+a]=[-70,70,0];
+for (const g of ['bio','title','body','credentials','phTitle','phIntro','steps','photo','bridge']) base[g+'Scale']=[80,120,100];
+Object.assign(base,{paragraphGap:[0,32,10],stepGap:[0,30,9],phGap:[-15,30,0]});
+export const openingTuning = {desktop:base,mobile:Object.fromEntries(Object.entries(base).map(([k,v])=>[k,/[XY]$/.test(k)?[-30,30,0]:v]))};
+export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status'];
+export const clone = x => structuredClone(x);
+export const json = x => JSON.stringify(x,null,2)+'\n';
+export const text = (s,n=3000) => { if(typeof s!=='string'||s.length>n) throw Error('Invalid text or text is too long.'); return s; };
+export const assert = (ok,message) => { if(!ok) throw Error(message); };
+export const safePath = p => typeof p==='string' && /^[a-zA-Z0-9_./-]+$/.test(p) && !p.split('/').some(x=>x==='..'||x==='.'||!x);
+export const validSlug = s => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length<=57 && !['studio','portfolio-media','portfolio-version','admin','api','assets','shared','projects','index','site','pdf','hub','asset','opening-asset','photonotes','photo-notes','acl','coachella','club','buildfest','thanks','cdn-cgi','login','logout','health','healthz','signup','oauth','callback'].includes(s);
+export function metadata(c) { return c.metadata ?? ['role','award'].filter(k=>c[k]).map(k=>({label:k==='role'?'Role':'Award',text:c[k],bold:true,kind:k})); }
+function bounded(values,ranges) {
+  assert(values && typeof values==='object' && !Array.isArray(values),'Invalid layout settings.');
+  for(const [k,v] of Object.entries(values)) assert(ranges[k] && Number.isFinite(v) && v>=ranges[k][0] && v<=ranges[k][1],`Invalid layout setting: ${k}`);
+}
+function devices(values,ranges) { for(const [d,v] of Object.entries(values??{})) { assert(ranges[d],'Invalid device.');bounded(v,ranges[d]); } }
+export function assetExists(source,path) { assert(safePath(path) && source.assets[path],`Missing approved media: ${path}`); }
+export function validateOpening(c,source) {
+  text(c.title,150);assert(['above','below'].includes(c.bioPosition??'below'),'Invalid biography position.');
+  assert(Array.isArray(c.paragraphs)&&c.paragraphs.length>=1&&c.paragraphs.length<=6,'Use 1–6 biography paragraphs.'); c.paragraphs.forEach(x=>text(x));
+  assert(Array.isArray(c.credentials)&&c.credentials.length===2,'Use two credential columns.');
+  for(const col of c.credentials) {
+    assert(Array.isArray(col)&&col.length<=8,'Invalid credential groups.');
+    for(const g of col) { text(g.heading,100);assert(Array.isArray(g.items)&&g.items.length<=30,'Too many credentials.');
+      for(const i of g.items) { text(i.text,400);text(i.url??'',2000); if(i.url) { const u=new URL(i.url);assert(['https:','http:'].includes(u.protocol),'Links must use HTTP or HTTPS.'); } }
+    }
+  }
+  const ph=c.philosophy;for(const k of ['title','intro','bridge','alt']) text(ph[k]);
+  assert(Array.isArray(ph.steps)&&ph.steps.length===4,'Keep four philosophy principles.');for(const step of ph.steps) {text(step.label,60);text(step.text);}
+  for(const p of [c.video,c.poster,ph.photo]) { assert(typeof p==='string'&&p.startsWith('assets/'),'Invalid opening asset.');assetExists(source,'site/homepage/'+p); }
+  devices(c.tuning,openingTuning);return c;
+}
+export function validateProject(c,source,preview=false) {
+  assert(validSlug(c.slug)&&c.route==='/'+c.slug,'Invalid or reserved project route.');
+  assert(['ready','draft','archived'].includes(c.status),'Invalid project visibility.');
+  text(c.title,150);assert(c.title.trim(),'A title is required.');for(const k of ['description','role','award']) if(k in c) text(c[k],1000);
+  if(c.titleLines!=null) {assert(Array.isArray(c.titleLines)&&c.titleLines.length<=3,'Use up to three title lines.');c.titleLines.forEach(x=>text(x,150));}
+  const rows=metadata(c);assert(Array.isArray(rows)&&rows.length<=8,'Use up to eight metadata lines.');
+  for(const row of rows) { assert(row&&Object.keys(row).every(k=>['label','text','bold','kind'].includes(k)),'Invalid metadata.');text(row.label??'',80);text(row.text??'',1000);assert(typeof(row.bold??true)==='boolean'&&['role','award','custom'].includes(row.kind??'custom'),'Invalid metadata style.'); }
+  assert(Array.isArray(c.gallery)&&c.gallery.length<=40,'Use up to 40 gallery images.');
+  for(const i of c.gallery) {
+    assert(i&&Object.keys(i).every(k=>['src','alt','caption','position','fit','mobileSrc'].includes(k)),'Invalid gallery fields.');text(i.alt,1000);assert(i.alt.trim(),'Add alternative text for every image.');
+    for(const k of ['src','mobileSrc']) if(i[k]) {assert(i[k].startsWith('assets/web/'),'Use web derivatives in galleries.');assetExists(source,'projects/'+c.slug+'/'+i[k]);}
+    assert(i.src,'Select a gallery image.');if('caption' in i)text(i.caption,1000);
+    assert(!i.position||/^(?:\d{1,3}% \d{1,3}%|center)$/.test(i.position),'Invalid crop position.');assert(['cover','contain'].includes(i.fit??'cover'),'Invalid image fit.');
+  }
+  assert(Array.isArray(c.highlights)&&c.highlights.length<=8,'Use up to eight highlights.');
+  for(const h of c.highlights) { assert(h&&Object.keys(h).sort().join(',')==='text,title','Invalid highlight.');text(h.title,600);text(h.text,600); }
+  devices(c.cardTuning,tuning);
+  for(const k of ['accent','textShade','middle','mobileBase'])assert(/^#[0-9a-fA-F]{6}$/.test(c.palette[k]),'Invalid project palette.');
+  if(c.displayFont)assert(/^[A-Za-z0-9 ,"'_-]{1,150}$/.test(c.displayFont),'Invalid display font.');
+  if(!preview&&c.status==='ready')assert(c.description.trim()&&c.gallery.length&&c.highlights.length>=3&&c.highlights.every(h=>h.title.trim()&&h.text.trim()),`${c.slug}: complete description, gallery and 3–8 highlights before publishing.`);
+  if(c.status==='ready') {
+    assert(c.pdf?.include&&Array.isArray(c.pdf.coverImages)&&c.pdf.coverImages.length>=1&&c.pdf.coverImages.length<=2,`${c.slug}: prepare an individual PDF cover before approving a new project for publication.`);
+    for(const p of [...c.pdf.coverImages,...Object.keys(c.pdf.assetOverrides??{}),...Object.values(c.pdf.assetOverrides??{})])assetExists(source,'projects/'+c.slug+'/'+p);
+    assert(source.files[`projects/${c.slug}/content/editorial.html`]||source.files[`projects/${c.slug}/content/blocks.json`],`${c.slug}: add the project story before publishing.`);
+  }
+}
+export function model(source) {
+  const site=JSON.parse(source.files['site/site-config.json']);
+  const projects=Object.entries(source.files).filter(([p])=>/^projects\/[^/]+\/project\.json$/.test(p)).map(([,v])=>JSON.parse(v));
+  const opening=JSON.parse(source.files['site/homepage/opening.json']);
+  const ordered=site.projectOrder.map(slug=>projects.find(c=>c.slug===slug));
+  return {site,projects:ordered.every(Boolean)&&ordered.length===projects.length?ordered:projects,opening};
+}
+export function validateModel(m,source,preview=false) {
+  assert(Array.isArray(m.site.projectOrder)&&new Set(m.site.projectOrder).size===m.projects.length&&m.site.projectOrder.length===m.projects.length&&m.projects.every(p=>m.site.projectOrder.includes(p.slug)),'Invalid project order.');
+  const gap=m.site.expandedContentGap??32;assert(Number.isFinite(gap)&&gap>=-240&&gap<=240,'Expanded content gap must be -240–240px.');
+  validateOpening(m.opening,source);for(const c of m.projects) validateProject(c,source,preview);return m;
+}
+export function merge(source,data,preview=false) {
+  const m=model(source);assert(Array.isArray(data.projects)&&data.projects.length===m.projects.length&&new Set(data.projects.map(p=>p.slug)).size===m.projects.length,'Invalid project list.');
+  m.projects=m.projects.map(original=>{const p=data.projects.find(c=>c.slug===original.slug);assert(p,'Missing project.');const c=clone(original);for(const k of editable)if(k in p)c[k]=clone(p[k]);return c;});
+  m.site.projectOrder=clone(data.order);if(data.layout)m.site.expandedContentGap=data.layout.expandedContentGap; if(data.opening)m.opening=clone(data.opening);
+  return validateModel(m,source,preview);
+}
+export function changedFiles(m,source) {
+  const entries={'site/site-config.json':json(m.site),'site/homepage/opening.json':json(m.opening)};
+  for(const c of m.projects)entries[`projects/${c.slug}/project.json`]=json(c);
+  return Object.fromEntries(Object.entries(entries).filter(([p,v])=>v!==source.files[p]));
+}

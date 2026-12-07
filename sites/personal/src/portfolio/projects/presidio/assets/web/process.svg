@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Presidio — change begins with people</title>
+<desc id="desc">Process illustration: an editorial synthesis of listening to people, clarifying their needs, teaching practical mental models and supporting experimentation. A cycle surrounds tools, training and support. This is not an internal company architecture or a measured outcome.</desc>
+<defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7faf9"/><stop offset="1" stop-color="#e9f0f7"/></linearGradient></defs>
+<rect width="1600" height="1100" fill="url(#paper)"/>
+<g fill="#355472" font-family="Arial,Helvetica,sans-serif"><text x="170" y="118" font-size="21" letter-spacing="3">PROCESS ILLUSTRATION / PRESIDIO</text></g>
+<g fill="#20374b" font-family="Georgia,'Times New Roman',serif" font-size="86" letter-spacing="-3"><text x="165" y="226">Change begins</text><text x="165" y="316">with people.</text></g>
+<g fill="#4b6580" font-family="Arial,Helvetica,sans-serif" font-size="27"><text x="1050" y="245">AI transformation</text><text x="1050" y="282">as a human practice.</text></g>
+<path d="M170 365H1430" stroke="#bacbdc" stroke-width="1.5"/>
+<g fill="none" stroke="#618dc4">
+ <circle cx="800" cy="712" r="220" stroke-width="2" opacity=".30"/>
+ <circle cx="800" cy="712" r="190" stroke-width="1" opacity=".22"/>
+ <path d="M800 492A220 220 0 0 1 1020 712M1020 712A220 220 0 0 1 800 932M800 932A220 220 0 0 1 580 712M580 712A220 220 0 0 1 800 492" stroke-width="3" stroke-dasharray="180 165" stroke-linecap="round"/>
+</g>
+<g fill="#f7faf9" stroke="#618dc4" stroke-width="2"><circle cx="644.4" cy="556.4" r="9"/><circle cx="955.6" cy="556.4" r="9"/><circle cx="955.6" cy="867.6" r="9"/><circle cx="644.4" cy="867.6" r="9"/></g>
+<g stroke="#9fb7d0" stroke-width="1.5" fill="none"><path d="M632 551L595 520H370"/><path d="M968 551L1005 520H1230"/><path d="M968 872L1005 903H1230"/><path d="M632 872L595 903H370"/></g>
+<g fill="#20374b" font-family="Georgia,'Times New Roman',serif" font-size="49" letter-spacing="-1"><text x="260" y="484">Listen.</text><text x="1080" y="484">Clarify.</text><text x="1080" y="969">Teach.</text><text x="260" y="969">Support.</text></g>
+<g fill="#4b6580" font-family="Arial,Helvetica,sans-serif" font-size="26"><text x="260" y="561">Understand the work.</text><text x="1080" y="561">Frame a useful question.</text><text x="1080" y="1013">Build a mental model.</text><text x="260" y="1013">Help someone try.</text></g>
+<g text-anchor="middle" fill="#355472" font-family="Georgia,'Times New Roman',serif" font-size="43"><text x="800" y="674">Tools.</text><text x="800" y="730">Training.</text><text x="800" y="786">Support.</text></g>
+<text x="800" y="1052" text-anchor="middle" fill="#57728e" font-family="Arial,Helvetica,sans-serif" font-size="23" letter-spacing=".5">Listen again as people learn.</text>
+</svg>

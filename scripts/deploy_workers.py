@@ -140,6 +140,29 @@ def verify_legacy():
     candidate(club, personal, "https://acl.zanegiordano.com", "https://coachella.zanegiordano.com")
 
 
+def verify_portfolio_runtime(api, account, *, deployed=False):
+    settings = api.request(f"/accounts/{account}/workers/scripts/zane-personal/settings")
+    raw = settings.get("bindings") if isinstance(settings, dict) else None
+    if not isinstance(raw, list) or any(not isinstance(binding, dict)
+            or not isinstance(binding.get("name"), str) for binding in raw):
+        raise ValueError("Portfolio Studio runtime settings could not be verified")
+    bindings = {binding["name"]: binding for binding in raw}
+    required = {"PORTFOLIO_ACCESS_TEAM_ORIGIN", "PORTFOLIO_ACCESS_AUD",
+                "PORTFOLIO_OWNER_EMAIL", "PORTFOLIO_GITHUB_TOKEN"}
+    if any(bindings.get(name, {}).get("type") != "secret_text" for name in required):
+        raise ValueError("Portfolio Studio requires its four encrypted core runtime settings")
+    if deployed:
+        if bindings.get("PORTFOLIO_STUDIO_ENABLED", {}).get("text") != "true":
+            raise ValueError("Portfolio Studio activation was not retained")
+        bucket = bindings.get("PORTFOLIO_DATA", {})
+        photo_notes = bindings.get("PHOTO_NOTES", {})
+        if (bucket.get("type") != "r2_bucket"
+                or bucket.get("bucket_name") != "zane-portfolio-private"
+                or photo_notes.get("type") != "service"
+                or photo_notes.get("service") != "zane-photo-notes"):
+            raise ValueError("Personal Worker private storage or Photo Notes binding was not retained")
+
+
 def publish(projects, selected, *, provision=False):
     if not selected:
         return
@@ -148,6 +171,9 @@ def publish(projects, selected, *, provision=False):
     if not re.fullmatch(r"[a-f0-9]{32}", account) or not token:
         raise ValueError("Configure the Cloudflare account ID and Worker deploy token")
     worker_api = Cloudflare(token)
+    portfolio_release = "personal" in selected and os.environ.get("VERIFY_PORTFOLIO_RELEASE") == "true"
+    if portfolio_release:
+        verify_portfolio_runtime(worker_api, account)
     for slug in sorted(required_dependencies(projects, selected)):
         worker_api.request(f"/accounts/{account}/workers/scripts/zane-{slug}/settings")
 
@@ -202,6 +228,8 @@ def publish(projects, selected, *, provision=False):
             subprocess.run(["npx", "--no-install", "wrangler", "deploy", "--config", str(config_path(slug))],
                            cwd=ROOT, env=env, check=True, timeout=180)
             record(f"Published {slug}: {active_version(worker_api, account, slug)}")
+            if slug == "personal" and portfolio_release:
+                verify_portfolio_runtime(worker_api, account, deployed=True)
             if provision and slug in domains:
                 attach_domain(domain_api, account, zone, domains[slug], f"zane-{slug}")
                 if slug in new_domains:
@@ -219,6 +247,10 @@ def publish(projects, selected, *, provision=False):
             check_project_routes(projects, "https://zanegiordano.com")
         if selected.intersection({"club", "personal", "photo-notes", "acl", "coachella"}):
             verify_legacy()
+        if portfolio_release:
+            # Keep new portfolio checks inside the existing rollback boundary.
+            from check_portfolio_live import verify
+            verify()
     except (ValueError, OSError, subprocess.SubprocessError):
         for slug in reversed(attempted):
             if before[slug] is None:

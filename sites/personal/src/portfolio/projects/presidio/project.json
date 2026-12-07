@@ -1,0 +1,56 @@
+{
+  "slug": "presidio",
+  "title": "Presidio AI Transformation",
+  "description": "Helping people understand AI well enough to see what they could do with it.",
+  "palette": {
+    "accent": "#618DC4",
+    "textShade": "#365B8C",
+    "middle": "#DFE9F6",
+    "mobileBase": "#618DC4"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/process.svg",
+      "alt": "Process illustration for From Vision to Execution.",
+      "caption": "An illustration of the cycle from listening to practical support.",
+      "fit": "contain"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Start with why.",
+      "text": "Foundational learning explains capabilities and limits before asking people to follow product instructions."
+    },
+    {
+      "title": "The medium follows the need.",
+      "text": "The useful intervention might be a workshop, a resource, a prototype or a conversation."
+    },
+    {
+      "title": "Capability needs support.",
+      "text": "Tools, training and human help are treated as connected parts of adopting a new way of working."
+    }
+  ],
+  "status": "ready",
+  "route": "/presidio",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/process.svg"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "titleLines": [
+    "Presidio AI",
+    "Transformation"
+  ],
+  "metadata": [
+    {
+      "label": "Context",
+      "text": "Presidio · ongoing practice",
+      "bold": true,
+      "kind": "custom"
+    }
+  ]
+}

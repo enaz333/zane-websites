@@ -1,0 +1,63 @@
+{
+  "slug": "photography",
+  "title": "Photography",
+  "description": "A selection of photographs by Zane Giordano.",
+  "palette": {
+    "accent": "#C2A270",
+    "textShade": "#806134",
+    "middle": "#EFE7D5",
+    "mobileBase": "#C2A270"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/website-1.jpg",
+      "alt": "A climber stands on a narrow rock peak against an open sky.",
+      "caption": "Photograph by Zane Giordano, from his existing portfolio.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-2.jpg",
+      "alt": "A bullring audience overlooks people and horses in an arena.",
+      "caption": "Photograph by Zane Giordano, from his existing portfolio.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-3.jpg",
+      "alt": "A person stands silhouetted on a rock above the surf at sunset.",
+      "caption": "Photograph by Zane Giordano, from his existing portfolio.",
+      "fit": "contain",
+      "position": "50% 50%"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "A reason to look closely.",
+      "text": "Carrying a camera gives my wandering a purpose."
+    },
+    {
+      "title": "Moments worth keeping.",
+      "text": "A selection of photographs from life with friends and while traveling."
+    },
+    {
+      "title": "A personal practice.",
+      "text": "Taking, editing and sharing photographs is part of how I pay attention."
+    }
+  ],
+  "status": "ready",
+  "route": "/photography",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/website-1.jpg",
+      "assets/web/website-2.jpg"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "metadata": [],
+  "titleLines": [],
+  "editorialMode": "gallery"
+}

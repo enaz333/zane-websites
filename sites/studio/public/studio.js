@@ -33,7 +33,7 @@ async function loadProjects() {
     projectsReady = true;
     syncProject();
   } catch {
-    notice.textContent = 'Could not load websites. Reload Studio to try again.';
+    notice.textContent = 'Could not load websites. Reload Web App Builder to try again.';
   }
 }
 

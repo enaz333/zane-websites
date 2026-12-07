@@ -24,7 +24,7 @@ RESERVED_PATHS = RESERVED - {"acl", "coachella"} | {
     "health", "healthz", "login", "logout", "oauth", "callback", "signup", "cdn-cgi",
 }
 CONFIG_FIELDS = {"name", "main", "compatibility_date", "workers_dev", "preview_urls",
-                 "assets", "vars", "services"}
+                 "assets", "vars", "services", "r2_buckets"}
 
 
 def unique_keys(pairs):
@@ -137,6 +137,9 @@ def check_config(root, slug, entry):
     config = parse(path.read_text())
     if not isinstance(config, dict) or config.keys() - CONFIG_FIELDS:
         raise ValueError(f"{slug}: unsupported Wrangler config fields (routing is managed separately)")
+    if "r2_buckets" in config and (slug != "personal" or config["r2_buckets"] != [
+            {"binding": "PORTFOLIO_DATA", "bucket_name": "zane-portfolio-private"}]):
+        raise ValueError(f"{slug}: only the dedicated private portfolio bucket is allowed")
     if (config.get("name") != f"zane-{slug}" or config.get("workers_dev") is not False
             or config.get("preview_urls") is not False
             or config.get("assets", {}).get("directory") != "./public"):

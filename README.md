@@ -6,10 +6,14 @@ Returning after a break? Start with the [current release and Studio status](docs
 
 For an everyday edit, describe the page and desired change. Edit its files in `sites/<project>/public/`, preview locally, run the checks below and open a PR. Shared request handling lives in `workers/`. The [project map](docs/projects.md) identifies each site and its public URL.
 
+For the new personal portfolio, follow [PORTFOLIO-WORKFLOW.md](PORTFOLIO-WORKFLOW.md). Its canonical editable source is `sites/personal/src/portfolio/`; public HTML is generated. The [rollout checklist](docs/portfolio-rollout.md) records the initial owner approvals still needed. Web App Builder remains the separate private app on its existing hostname.
+
 Use Python 3.12 and Node.js 22.
 
 ```sh
 npm ci
+node scripts/build_portfolio.mjs
+node scripts/check_portfolio.mjs
 python3 scripts/validate.py
 python3 scripts/projects.py validate
 python3 -m unittest discover -s tests -v

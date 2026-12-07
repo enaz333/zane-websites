@@ -1,0 +1,64 @@
+{
+  "slug": "tedx",
+  "title": "TEDx Events",
+  "description": "A shared theme carried through stages, graphics and the time between talks.",
+  "palette": {
+    "accent": "#CC554F",
+    "textShade": "#96312D",
+    "middle": "#F3DEDA",
+    "mobileBase": "#CC554F"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/website-1.jpg",
+      "alt": "Audience members face the red-lit Discomfort Zone TEDxYouth at Austin stage.",
+      "caption": "The Discomfort Zone stage and its event identity.",
+      "fit": "cover",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-2.jpg",
+      "alt": "A TEDxYouth at Austin wayfinding sign directs attendees to xLabs.",
+      "caption": "A wayfinding sign guides attendees toward the xLabs experience.",
+      "fit": "cover",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-3.jpg",
+      "alt": "A speaker stands in front of the Full Circle TEDxYouth at Austin set.",
+      "caption": "The Full Circle stage combines physical set pieces with a graphic backdrop.",
+      "fit": "cover",
+      "position": "50% 50%"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "The theme gave everyone a reference.",
+      "text": "Agreeing what the event should say guided decisions across identity, stage design and audience experience."
+    },
+    {
+      "title": "An intermission became an experience.",
+      "text": "X Labs turned the lunch break into a chance to reflect, meet people and learn a skill."
+    },
+    {
+      "title": "A logo could be visual poetry.",
+      "text": "Iterating on a mark taught me to communicate a substantial idea with very little visual material."
+    }
+  ],
+  "status": "ready",
+  "route": "/tedx",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/website-1.jpg",
+      "assets/web/website-2.jpg"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "role": "Creative Director",
+  "titleLines": [
+    "TEDx Events"
+  ]
+}

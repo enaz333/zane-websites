@@ -11,4 +11,7 @@
 
 ## Design and content
 
+- For the personal portfolio, read [PORTFOLIO-WORKFLOW.md](PORTFOLIO-WORKFLOW.md) and edit canonical source in `sites/personal/src/portfolio/`, following its nested instructions. Run `node scripts/build_portfolio.mjs`; personal `public/` HTML and the media allowlist are generated output. Keep each project self-contained and use the one shared renderer for website, Studio preview, HTML download and print.
+- Portfolio Save is private R2 draft storage. Deploy creates a focused source PR and retains main protection plus the existing production environment approval. Routine portfolio releases deploy only `zane-personal`; infrastructure, Access, credentials and other Workers need separate owner approval. Studio remains disabled until the initial rollout is approved.
+
 - Before visual or content changes, read [the Brand Kit](design/BRAND.md) and the relevant project AGENTS.md. Follow approved guidance and preserve project-specific conventions. Treat observations and proposed standards as reference until the owner approves them.

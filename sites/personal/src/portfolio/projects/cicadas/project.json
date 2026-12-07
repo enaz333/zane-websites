@@ -1,7 +1,7 @@
 {
   "slug": "cicadas",
-  "title": "Cicadas",
-  "description": "From collecting cicada shells to telling the story of Diego Miró-Rivera’s paintings.",
+  "title": "Cicada Art",
+  "description": "Collecting 100,000 cicada shells to make art and using data to tell the story. ",
   "palette": {
     "accent": "#B89A75",
     "textShade": "#80603F",
@@ -61,5 +61,6 @@
   },
   "legacyPaths": [],
   "displayFont": "Georgia, Times New Roman, serif",
-  "role": "Creative Producer & Experience Designer"
+  "role": "Creative Producer & Experience Designer",
+  "titleLines": []
 }

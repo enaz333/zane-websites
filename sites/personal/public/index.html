@@ -265,10 +265,10 @@ html{overflow-anchor:none}
 [data-editorial="cicadas"] .cj-process img,[data-editorial="cicadas"] .cj-process video{aspect-ratio:3/4;object-fit:cover}
 [data-editorial="cicadas"] .cj-process .cj-tub-cart img{object-position:50% 55%}
 [data-editorial="cicadas"] .cj-sorting img{object-position:50% 78%}
-[data-editorial="cicadas"] .cj-loop-frame{position:relative}
-[data-editorial="cicadas"] .cj-loop-toggle{position:absolute;right:7px;bottom:7px;border:1px solid #ffffff80;background:#241c13d9;color:#fff;padding:5px 9px;font:12px/1.2 Arial,sans-serif;cursor:pointer}
-[data-editorial="cicadas"] .cj-loop-toggle[hidden]{display:none}
-[data-editorial="cicadas"] .cj-loop-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[data-editorial="cicadas"] .cj-loop-open{display:block;cursor:zoom-in}
+[data-editorial="cicadas"] .cj-process figcaption,[data-editorial="cicadas"] .cj-lineage figcaption{text-align:center}
+[data-editorial="cicadas"] .cj-paintings figcaption{text-align:center}
+[data-editorial="cicadas"] .cj-paintings p{margin-inline:auto}
 [data-editorial="cicadas"] .cj-paintings{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 42px;align-items:start}
 [data-editorial="cicadas"] .cj-paintings img{height:440px;object-fit:contain;background:#eee8dc}
 [data-editorial="cicadas"] .cj-paintings h3{margin:16px 0 5px;color:#332b21}
@@ -282,10 +282,10 @@ html{overflow-anchor:none}
 
 [data-editorial="cicadas"] .cj-field-grid figure:nth-child(3) img{object-position:50% 20%}
 [data-editorial="cicadas"] .cj-field-grid figure:nth-child(4) img{object-fit:contain;background:#eee8dc}
-[data-editorial="cicadas"] .cj-tree-intro{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:48px;align-items:start}
+[data-editorial="cicadas"] .cj-tree-intro{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}
 [data-editorial="cicadas"] .cj-words-detail{padding-top:5px}
-[data-editorial="cicadas"] .cj-words-crop{width:240px;max-width:100%;aspect-ratio:3/2;overflow:hidden}
-[data-editorial="cicadas"] .cj-words-crop img{width:233%;max-width:none;transform:translate(-28.3%,-20.5%)}
+[data-editorial="cicadas"] .cj-words-crop{width:300px;max-width:100%;aspect-ratio:1;overflow:hidden}
+[data-editorial="cicadas"] .cj-words-crop img{width:183%;max-width:none;transform:translate(-29.3%,0)}
 [data-editorial="cicadas"] .cj-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#765d3f;margin:0 0 12px}
 [data-editorial="cicadas"] .cj-lineage{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;padding:0;margin:32px 0 44px}
 [data-editorial="cicadas"] .cj-lineage li{position:relative;min-width:0}
@@ -295,7 +295,8 @@ html{overflow-anchor:none}
 [data-editorial="cicadas"] .cj-lineage img{aspect-ratio:1.5;object-fit:cover}
 [data-editorial="cicadas"] .cj-lid-window{aspect-ratio:1.5;overflow:hidden}
 [data-editorial="cicadas"] .cj-lid-window img{width:160%;max-width:none;height:auto;aspect-ratio:auto;transform:translate(-30%,-37%)}
-[data-editorial="cicadas"] .cj-lineage img.cj-static-map{aspect-ratio:1;object-fit:cover;object-position:50% 0%}
+[data-editorial="cicadas"] .cj-map-window{display:block;position:relative;aspect-ratio:1.5;overflow:hidden}
+[data-editorial="cicadas"] .cj-map-window img.cj-static-map{position:absolute;left:50%;top:0;width:auto;height:116%;max-width:none;aspect-ratio:auto;object-fit:contain;transform:translate(-50%,-8%)}
 [data-editorial="cicadas"] .cj-map-section{scroll-margin-top:125px}
 [data-editorial="cicadas"] .cj-map-heading{max-width:900px;text-align:center;margin:0 auto 32px}
 [data-editorial="cicadas"] .cj-map-heading h3{font-size:clamp(25px,3vw,38px);line-height:1.18}
@@ -321,8 +322,8 @@ html{overflow-anchor:none}
 [data-editorial="cicadas"] .cj-show-gallery img{height:auto;aspect-ratio:3/4;object-fit:contain}
 [data-editorial="cicadas"] .cj-show-gallery figure:last-child{grid-column:1/-1}
 [data-editorial="cicadas"] .cj-show-gallery figure:last-child video{height:auto;aspect-ratio:16/9}
-[data-editorial="cicadas"] .cj-words-detail{max-width:240px;margin:0 auto 12px}
-[data-editorial="cicadas"] .cj-lineage img.cj-static-map{aspect-ratio:1}
+[data-editorial="cicadas"] .cj-words-detail{max-width:300px;margin:0 auto 12px}
+
 [data-editorial="cicadas"] .cj-lineage li+li::before{top:-35px}
 [data-editorial="cicadas"] .cj-map-heading p{text-align:left}
 [data-editorial="cicadas"] .cj-paintings{grid-template-columns:1fr;gap:28px}
@@ -332,6 +333,13 @@ html{overflow-anchor:none}
 [data-editorial="cicadas"] .photography-grid{gap:7px}
 [data-editorial="cicadas"] .photography-grid figure{flex-basis:calc(var(--photo-ratio)*90px);max-width:calc(var(--photo-ratio)*170px)}
 }
+
+.cj-video-dialog{border:0;margin:auto;padding:52px 20px 20px;width:100vw;height:100dvh;max-width:none;max-height:none;background:#101514;color:white}
+.cj-video-dialog[open]{display:grid;place-items:center}
+.cj-video-dialog video{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.cj-video-close{position:absolute;right:10px;top:6px;min-width:44px;min-height:44px;border:0;background:none;color:#fff;font:32px/1 Arial,sans-serif;cursor:pointer}
+.cj-video-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:761px) and (max-width:1000px){[data-editorial="cicadas"] .cj-tree-intro{grid-template-columns:minmax(0,1fr) 240px;gap:24px}}
 
 [data-project="neighbors-of-the-past"]{--gallery-surface:#DFEDF7}[data-editorial="neighbors-of-the-past"] .np-question{max-width:1000px;padding-bottom:30px}[data-editorial="neighbors-of-the-past"] .np-question h2{font:normal clamp(35px,4.7vw,64px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:18px 0 0}[data-editorial="neighbors-of-the-past"] .np-start{display:grid;grid-template-columns:80px minmax(0,760px);gap:28px;align-items:start;border-top:1px solid #3f719c55;padding-top:32px;margin-bottom:38px}[data-editorial="neighbors-of-the-past"] .np-dot{width:35px;height:35px;border:8px solid #d6eafc;background:#2177ca;border-radius:50%;box-shadow:0 0 0 1px #2177ca55;margin:8px 0 0 8px}[data-editorial="neighbors-of-the-past"] .np-start h3{font-size:30px;letter-spacing:-.025em;margin:0 0 17px}[data-editorial="neighbors-of-the-past"] .np-start p{font-size:18px;line-height:1.65;margin:0 0 18px}[data-editorial="neighbors-of-the-past"] .np-map{margin:0 auto 48px;max-width:970px}[data-editorial="neighbors-of-the-past"] .np-map img{width:100%;display:block;max-height:580px;object-fit:contain}[data-editorial="neighbors-of-the-past"] .np-route{display:grid;grid-template-columns:1fr 1.1fr;gap:55px;align-items:start}[data-editorial="neighbors-of-the-past"] .np-route ol{list-style:none;margin:22px 0 0;padding:0;border-left:1px solid #3f719c66}[data-editorial="neighbors-of-the-past"] .np-route li{position:relative;padding:0 0 24px 25px}[data-editorial="neighbors-of-the-past"] .np-route li:before{content:'';position:absolute;top:8px;left:-4px;width:7px;height:7px;border-radius:50%;background:#3f719c}[data-editorial="neighbors-of-the-past"] .np-route h3{font-size:21px;line-height:1.25;margin:0 0 9px;letter-spacing:-.02em}[data-editorial="neighbors-of-the-past"] .np-route li p{font-size:16px;line-height:1.6;margin:0}[data-editorial="neighbors-of-the-past"] .np-route figure{margin:0}[data-editorial="neighbors-of-the-past"] .np-route figure img{display:block;width:100%}[data-editorial="neighbors-of-the-past"] .np-takeaway{max-width:850px;border-top:1px solid #3f719c55;margin:45px 0 0;padding-top:28px;font:normal clamp(22px,2.6vw,32px)/1.45 Georgia,serif;letter-spacing:-.025em}@media(max-width:760px){[data-editorial="neighbors-of-the-past"] .np-question h2 br{display:none}[data-editorial="neighbors-of-the-past"] .np-start{grid-template-columns:35px minmax(0,1fr);gap:20px;padding-top:25px;margin-bottom:25px}[data-editorial="neighbors-of-the-past"] .np-dot{margin-left:0;width:28px;height:28px;border-width:6px}[data-editorial="neighbors-of-the-past"] .np-start h3{font-size:27px}[data-editorial="neighbors-of-the-past"] .np-start p{font-size:17px}[data-editorial="neighbors-of-the-past"] .np-map{margin-bottom:30px}[data-editorial="neighbors-of-the-past"] .np-route{grid-template-columns:1fr;gap:20px}[data-editorial="neighbors-of-the-past"] .np-route li:last-child{padding-bottom:0}[data-editorial="neighbors-of-the-past"] .np-takeaway{margin-top:30px;padding-top:23px}}
 
@@ -493,7 +501,7 @@ html{overflow-anchor:none}
 </div>
 <p class="roses-coda">We needed certain moments to be shared. Between them, guests needed room to feel like members of the rebellion. The balance between those two things became part of the storytelling itself.</p>
 </div></section>
-<div class="collapse-dock"><button type="button" class="collapse-pill" data-collapse-project>↑  Collapse overview</button></div><div class="collapse-end" aria-hidden="true"></div></div></section></div><div class="project-shelf" data-project="cicadas" id="cicadas" style="--shelf-accent:#B89A75;--project-strong:#80603F;--shelf-mobile:#B89A75"><portfolio-card heading-level="2" mobile-variant="b"><script type="application/json">{"slug":"cicadas","title":"Cicada Art","description":"Collecting 100,000 cicada shells to make art and using data to tell the story. ","palette":{"accent":"#B89A75","textShade":"#80603F","middle":"#F1E7D4","mobileBase":"#B89A75"},"gallery":[{"src":"/cicadas/assets/web/story/co-emergence.jpg","alt":"A woman stands before the sweeping cicada-shell patterns of Co-Emergence.","caption":"Encountering the scale of Co-Emergence.","fit":"contain","position":"50% 50%"},{"src":"/cicadas/assets/web/story/populous-visitor.jpg","alt":"A cicada-shell artwork displayed on a wheeled stand beside tall windows.","caption":"A cicada-shell artwork is displayed beside the exhibition’s windows.","fit":"contain","position":"50% 50%"},{"src":"/cicadas/assets/web/story/ballroom.jpg","alt":"Stacked containers and artworks in a sunlit exhibition space.","caption":"Visitors explore an exhibition of containers and cicada-shell artworks.","fit":"contain","position":"50% 50%"}],"highlights":[{"title":"We collected first. The artwork came later.","text":"The emergence was a short window of opportunity. We followed it before the final paintings were defined."},{"title":"A tub label became a way to credit a tree.","text":"I turned collection locations into a digital record, an interactive map and a printed list of tree collaborators."},{"title":"The records helped make the work, too.","text":"Diego could return to groups of shells with the qualities he wanted for a composition."},{"title":"The story needed someone to carry it into the room.","text":"My photographs, video and gallery conversations connected the finished paintings with the field and studio process."}],"status":"ready","route":"/cicadas","pdf":{"include":true,"coverImages":["assets/web/website-1.jpg","assets/web/website-2.jpg"],"pagination":"flow"},"legacyPaths":[],"displayFont":"Georgia, Times New Roman, serif","role":"Creative Producer & Experience Designer","titleLines":[],"photography":{"featured":["assets/web/story/co-emergence.jpg","assets/web/story/populous-visitor.jpg","assets/web/story/ballroom.jpg"],"showCaptions":false},"metadata":[{"label":"Role","text":"Creative Producer & Experience Designer","bold":true,"kind":"role"},{"label":"Note","text":"All documentation was done by me.","bold":true,"kind":"custom"}],"href":"/cicadas"}</script></portfolio-card><section aria-hidden="true" aria-label="Cicada Art project details" class="inline-details project" id="cicadas-details" inert style="--start:#80603F;--blue:#B89A75;--middle:#F1E7D4;--end:#F7FAF9;--ink:#12363A;"><div class="inline-details-inner"><section class="project-page ed-story" id="cicadas-overview" data-editorial="cicadas"><div class="ed-inner">
+<div class="collapse-dock"><button type="button" class="collapse-pill" data-collapse-project>↑  Collapse overview</button></div><div class="collapse-end" aria-hidden="true"></div></div></section></div><div class="project-shelf" data-project="cicadas" id="cicadas" style="--shelf-accent:#B89A75;--project-strong:#80603F;--shelf-mobile:#B89A75"><portfolio-card heading-level="2" mobile-variant="b"><script type="application/json">{"slug":"cicadas","title":"Cicada Art","description":"Collecting 100,000 cicada shells to make art and using data to tell the story. ","palette":{"accent":"#B89A75","textShade":"#80603F","middle":"#F1E7D4","mobileBase":"#B89A75"},"gallery":[{"src":"/cicadas/assets/web/story/co-emergence.jpg","alt":"A woman stands before the sweeping cicada-shell patterns of Co-Emergence.","caption":"Encountering the scale of Co-Emergence.","fit":"cover","position":"50% 50%"},{"src":"/cicadas/assets/web/story/populous-visitor.jpg","alt":"A cicada-shell artwork displayed on a wheeled stand beside tall windows.","caption":"A cicada-shell artwork is displayed beside the exhibition’s windows.","fit":"cover","position":"65% 50%"},{"src":"/cicadas/assets/web/story/ballroom.jpg","alt":"Stacked containers and artworks in a sunlit exhibition space.","caption":"Visitors explore an exhibition of containers and cicada-shell artworks.","fit":"contain","position":"50% 50%"},{"src":"/cicadas/assets/web/story/team-haul.jpg","alt":"Zane and two friends stand beside the full stack of tubs collected in Chicago.","caption":"The three of us with the collection.","fit":"cover","position":"50% 50%"}],"highlights":[{"title":"We collected first. The artwork came later.","text":"The emergence was a short window of opportunity. We followed it before the final paintings were defined."},{"title":"A tub label became a way to credit a tree.","text":"I turned collection locations into a digital record, an interactive map and a printed list of tree collaborators."},{"title":"The records helped make the work, too.","text":"Diego could return to groups of shells with the qualities he wanted for a composition."},{"title":"The story needed someone to carry it into the room.","text":"My photographs, video and gallery conversations connected the finished paintings with the field and studio process."}],"status":"ready","route":"/cicadas","pdf":{"include":true,"coverImages":["assets/web/website-1.jpg","assets/web/website-2.jpg"],"pagination":"flow"},"legacyPaths":[],"displayFont":"Georgia, Times New Roman, serif","role":"Creative Producer & Experience Designer","titleLines":[],"photography":{"featured":["assets/web/story/co-emergence.jpg","assets/web/story/populous-visitor.jpg","assets/web/story/ballroom.jpg","assets/web/story/team-haul.jpg"],"showCaptions":false},"metadata":[{"label":"Role","text":"Creative Producer & Experience Designer","bold":true,"kind":"role"},{"label":"Note","text":"All documentation was done by me.","bold":true,"kind":"custom"}],"href":"/cicadas"}</script></portfolio-card><section aria-hidden="true" aria-label="Cicada Art project details" class="inline-details project" id="cicadas-details" inert style="--start:#80603F;--blue:#B89A75;--middle:#F1E7D4;--end:#F7FAF9;--ink:#12363A;"><div class="inline-details-inner"><section class="project-page ed-story" id="cicadas-overview" data-editorial="cicadas"><div class="ed-inner">
 <header class="cj-heading"><h2>From the trees to the gallery.</h2><p>A collaboration with artist <a href="https://diegomirorivera.com/cicada-paintings-1" target="_blank" rel="noopener noreferrer">Diego Miró-Rivera</a>. I supported the collection and art-making, designed the exhibition, and led the data story. Explore it in four chapters.</p></header>
 <cicada-chapters>
 <details class="cj-chapter">
@@ -526,7 +534,7 @@ html{overflow-anchor:none}
 <figure><a href="/cicadas/assets/web/story/coffee-burlap.jpg" data-photo-open data-caption="Coffee-dyed burlap drying outside." aria-label="Enlarge photograph: coffee-dyed burlap"><img src="/cicadas/assets/web/story/coffee-burlap.jpg" alt="Long lengths of dyed burlap hang outdoors." loading="lazy"></a><figcaption>Coffee gave the burlap its color.</figcaption></figure>
 <figure><a href="/cicadas/assets/web/story/frames.jpg" data-photo-open data-caption="Building the custom frames." aria-label="Enlarge photograph: frame preparation"><img src="/cicadas/assets/web/story/frames.jpg" alt="A wooden frame and burlap are prepared on an outdoor work surface." loading="lazy"></a><figcaption>Custom frames for a 17:13 aspect ratio (the cicadas’ “magic ratio”).</figcaption></figure>
 <figure class="cj-sorting"><a href="/cicadas/assets/web/story/placement-trays.jpg" data-photo-open data-caption="Upright shells, ready for placement." aria-label="Enlarge photograph: prepared shells"><img src="/cicadas/assets/web/story/placement-trays.jpg" alt="Rows of upright cicada shells sit on a tray beside Diego working on a painting." loading="lazy"></a><figcaption>Sorted and upright, ready for placement.</figcaption></figure>
-<figure class="cj-placement"><div class="cj-loop-frame"><video loop muted playsinline controls preload="none" data-cj-loop poster="/cicadas/assets/web/story/placement-poster.jpg" aria-label="Silent loop showing Diego placing a cicada shell on burlap"><source src="/cicadas/assets/web/story/placement-loop.mp4" type="video/mp4"></video><button type="button" class="cj-loop-toggle" hidden>Play</button></div><figcaption>Diego placed them one by one.</figcaption></figure>
+<figure class="cj-placement"><a class="cj-loop-open" href="/cicadas/assets/web/story/placement-loop.mp4" aria-label="Open placement video at full size"><video loop muted playsinline preload="none" data-cj-loop poster="/cicadas/assets/web/story/placement-poster.jpg" aria-label="Silent loop showing Diego placing a cicada shell on burlap"><source src="/cicadas/assets/web/story/placement-loop.mp4" type="video/mp4"></video></a><figcaption>Diego placed them one by one.</figcaption></figure>
 </div>
 <div class="cj-paintings" data-photo-gallery>
 <figure><a href="/cicadas/assets/web/story/populous-front.jpg" data-photo-open data-caption="Populous, by Diego Miró-Rivera." aria-label="Enlarge photograph: Populous"><img src="/cicadas/assets/web/story/populous-front.jpg" alt="A straight-on view of Populous, showing the complete cicada-shell composition." loading="lazy"></a><figcaption><h3>Populous</h3><p>Cicadas arranged in vortex and anti-vortex patterns. Diego placed the shells for 23 continuous hours.</p></figcaption></figure>
@@ -548,12 +556,12 @@ html{overflow-anchor:none}
 <div class="cj-body">
 <div class="cj-tree-intro">
 <div class="cj-copy"><h3>The trees were collaborators, too.</h3><p>For years underground, the cicadas fed on tree roots to grow the very shells we collected. Diego wanted to credit those trees. I led the work of turning that idea into a data story: I wrote the tub labels, collected and sorted the location records, digitized the catalog, and built the interactive map.</p><p>Each tub’s label used <a href="https://what3words.com/" target="_blank" rel="noopener noreferrer">what3words</a>: three words identifying a precise collection location. That kept the material connected to the trees it came from.</p></div>
-<figure class="cj-words-detail"><div class="cj-words-crop"><img src="/cicadas/assets/web/story/what3words-detail.jpg" alt="A what3words screenshot identifies a tree location as stuck.parks.terms on a square grid." loading="lazy"></div><figcaption>Three words. One collection location.</figcaption></figure>
+<figure class="cj-words-detail"><div class="cj-words-crop"><img src="/cicadas/assets/web/story/what3words-detail.jpg" alt="A what3words screenshot identifies a tree location as stuck.parks.terms on a square grid." loading="lazy"></div><figcaption>Each what3words address marks a single tree.</figcaption></figure>
 </div>
 <ol class="cj-lineage" data-photo-gallery>
 <li><h3><span>01</span>Label</h3><figure><a class="cj-lid-window" href="/cicadas/assets/web/story/tub-lids-detail.jpg" data-photo-open data-caption="The handwritten what3words locations on the tub lids." aria-label="Enlarge photograph: handwritten tub labels"><img src="/cicadas/assets/web/story/tub-lids-detail.jpg" alt="A close view of tub lids labeled with three-word collection locations." loading="lazy"></a><figcaption>Write the collection location on each tub.</figcaption></figure></li>
 <li><h3><span>02</span>Digitize</h3><figure><a href="/cicadas/assets/web/story/catalog-detail.jpg" data-photo-open aria-label="Enlarge the collection catalog" data-caption="A crop of the actual collection catalog."><img class="cj-catalog" src="/cicadas/assets/web/story/catalog-detail.jpg" alt="Spreadsheet excerpt matching tub numbers to three-word collection locations." loading="lazy"></a><figcaption>Sort the labels into a searchable catalog.</figcaption></figure></li>
-<li><h3><span>03</span>Map</h3><figure><a href="/cicadas/assets/web/story/collection-map.jpg" data-photo-open aria-label="Enlarge the collection map" data-caption="The collection locations around Chicago, with a closer look at individual trees."><img class="cj-static-map" src="/cicadas/assets/web/story/collection-map.jpg" alt="Map of Chicago collection sites with a magnified view of individual tree locations." loading="lazy"></a><figcaption>Give visitors a way back to the source.</figcaption></figure></li>
+<li><h3><span>03</span>Map</h3><figure><a class="cj-map-window" href="/cicadas/assets/web/story/collection-map.jpg" data-photo-open aria-label="Enlarge the collection map" data-caption="The collection locations around Chicago, with a closer look at individual trees."><img class="cj-static-map" src="/cicadas/assets/web/story/collection-map.jpg" alt="Map of Chicago collection sites with a magnified view of individual tree locations." loading="lazy"></a><figcaption>Give visitors a way back to the source.</figcaption></figure></li>
 </ol>
 <section class="cj-map-section" id="cicadas-tree-map">
 <header class="cj-map-heading"><h3>This interactive map shows all of the trees that collaborated on Populous.</h3><p><strong>More than just credit.</strong> Shells from different trees varied in color, size, and texture. A trained eye can spot those shifts in the painting, tracing the boundaries between groups from different trees. The catalog also helped Diego find the right tub when a section called for particular qualities.</p></header>
@@ -566,8 +574,8 @@ html{overflow-anchor:none}
 </details>
 </cicada-chapters>
 </div></section>
-<script>// Native details and video controls work without JavaScript. Enhancement keeps
-// sticky headings in view and runs the silent process loop only while visible.
+<script>// Native details and a direct video link work without JavaScript. Enhancement
+// keeps sticky headings in view and enlarges the silent placement loop on click.
 if (!customElements.get('cicada-chapters')) customElements.define('cicada-chapters', class extends HTMLElement {
   connectedCallback() {
     this.cleanup?.();
@@ -577,42 +585,71 @@ if (!customElements.get('cicada-chapters')) customElements.define('cicada-chapte
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const loops = [...this.querySelectorAll('[data-cj-loop]')];
     const visible = new WeakMap();
+    let activeViewer;
     const syncLoops = () => {
       for (const video of loops) {
-        const allowed = visible.get(video) && video.closest('details')?.open && !shelf?.inert && !document.hidden && !video.userPaused && (!reduced.matches || video.userRequested);
+        const allowed = visible.get(video) && video.closest('details')?.open && !shelf?.inert && !document.hidden && !reduced.matches && !activeViewer;
         if (allowed) video.play().catch(() => {});
         else video.pause();
       }
     };
-    for (const video of loops) {
-      video.muted = true;
-      video.controls = false;
-      const button = video.parentElement.querySelector('.cj-loop-toggle');
-      button.hidden = false;
-      const label = () => {
-        button.textContent = video.paused ? 'Play' : 'Pause';
-        button.setAttribute('aria-label', video.paused ? 'Play placement loop' : 'Pause placement loop');
-      };
-      on(video, 'play', label);
-      on(video, 'pause', label);
-      on(button, 'click', () => {
-        video.userPaused = !video.paused;
-        video.userRequested = true;
-        syncLoops();
-      });
-      label();
-    }
+    const closeViewer = () => {
+      if (!activeViewer) return;
+      const {dialog, video, opener, overflow} = activeViewer;
+      activeViewer = null;
+      video.pause();
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      document.body.style.overflow = overflow;
+      if (opener.isConnected) opener.focus({preventScroll:true});
+      syncLoops();
+    };
+    const openViewer = (video, opener) => {
+      closeViewer();
+      const dialog = document.createElement('dialog');
+      dialog.className = 'cj-video-dialog';
+      dialog.setAttribute('aria-label', 'Cicada placement video');
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'cj-video-close';
+      close.textContent = '×';
+      close.setAttribute('aria-label', 'Close video viewer');
+      const full = document.createElement('video');
+      full.src = video.currentSrc || video.querySelector('source').src;
+      full.poster = video.poster;
+      full.muted = true;
+      full.loop = true;
+      full.playsInline = true;
+      full.setAttribute('aria-label', 'Diego placing a cicada shell on burlap');
+      const position = video.currentTime;
+      full.addEventListener('loadedmetadata', () => { full.currentTime = Math.min(position, Math.max(0, full.duration - .05)); }, {once:true});
+      dialog.append(close, full);
+      activeViewer = {dialog, video:full, opener, overflow:document.body.style.overflow};
+      document.body.append(dialog);
+      on(close, 'click', closeViewer);
+      on(dialog, 'close', () => { if (activeViewer?.dialog === dialog) closeViewer(); }, {once:true});
+      on(dialog, 'click', event => { if (event.target === dialog) closeViewer(); });
+      dialog.showModal();
+      document.body.style.overflow = 'hidden';
+      syncLoops();
+      full.play().catch(() => {});
+      close.focus();
+    };
+    loops.forEach(video => { video.muted = true; video.controls = false; });
     const visibility = new IntersectionObserver(entries => {
       for (const entry of entries) visible.set(entry.target, entry.isIntersecting);
       syncLoops();
     });
     loops.forEach(video => visibility.observe(video));
     on(document, 'visibilitychange', syncLoops);
-    on(reduced, 'change', () => {
-      loops.forEach(video => { video.userRequested = false; });
-      syncLoops();
-    });
+    on(reduced, 'change', syncLoops);
     on(this, 'click', event => {
+      const opener = event.target.closest('.cj-loop-open');
+      if (opener && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        openViewer(opener.querySelector('video'), opener);
+        return;
+      }
       const summary = event.target.closest('summary');
       if (!summary || !this.contains(summary)) return;
       const chapter = summary.parentElement;
@@ -637,6 +674,7 @@ if (!customElements.get('cicada-chapters')) customElements.define('cicada-chapte
       shelfObserver.observe(shelf, {attributes:true,attributeFilter:['inert']});
     }
     this.cleanup = () => {
+      closeViewer();
       controller.abort();
       visibility.disconnect();
       shelfObserver?.disconnect();

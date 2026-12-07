@@ -13,21 +13,28 @@
       "src": "assets/web/story/co-emergence.jpg",
       "alt": "A woman stands before the sweeping cicada-shell patterns of Co-Emergence.",
       "caption": "Encountering the scale of Co-Emergence.",
-      "fit": "contain",
+      "fit": "cover",
       "position": "50% 50%"
     },
     {
       "src": "assets/web/story/populous-visitor.jpg",
       "alt": "A cicada-shell artwork displayed on a wheeled stand beside tall windows.",
       "caption": "A cicada-shell artwork is displayed beside the exhibition’s windows.",
-      "fit": "contain",
-      "position": "50% 50%"
+      "fit": "cover",
+      "position": "65% 50%"
     },
     {
       "src": "assets/web/story/ballroom.jpg",
       "alt": "Stacked containers and artworks in a sunlit exhibition space.",
       "caption": "Visitors explore an exhibition of containers and cicada-shell artworks.",
       "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/team-haul.jpg",
+      "alt": "Zane and two friends stand beside the full stack of tubs collected in Chicago.",
+      "caption": "The three of us with the collection.",
+      "fit": "cover",
       "position": "50% 50%"
     },
     {
@@ -207,7 +214,8 @@
     "featured": [
       "assets/web/story/co-emergence.jpg",
       "assets/web/story/populous-visitor.jpg",
-      "assets/web/story/ballroom.jpg"
+      "assets/web/story/ballroom.jpg",
+      "assets/web/story/team-haul.jpg"
     ],
     "showCaptions": false
   },

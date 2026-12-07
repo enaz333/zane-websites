@@ -17,3 +17,5 @@ Living creative guidance, not a replacement for the executable design system. Ke
 **Roses of the Rubble:** The existing editorial layout guide notes that actor/audience interaction better conveys participatory theater than a crowd photo that could suggest a party. This illustrates imagery as evidence rather than decoration. The poster-led color palette and composition belong to Roses, not every project.
 
 **Homepage Studio micro-tuning:** [PR #46](https://github.com/enaz333/zane-websites/pull/46) moved the bio below. [PR #55](https://github.com/enaz333/zane-websites/pull/55) changed desktop `philosophyY` to 27 and `bridgeY` to 54 while retaining existing bio and credentials X offsets. These are local settings and evidence of deliberate relative positioning; don't repeat the offsets on other pages or infer a universal preference for more space from one edit. Review future comparable tweaks for patterns.
+
+See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major choices and detailed refinements, with source evidence and project scope.

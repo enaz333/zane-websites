@@ -22,6 +22,8 @@ Living, portfolio-only guidance. The owner approved agent-maintained learning fr
 
 ### While iterating
 
+- Track both major and minor owner decisions: story architecture, contribution framing and the purpose of each medium, alongside deliberate wording, image order/crops, caption alignment, hierarchy and interaction refinements. A small adjustment is not less important because it changes few characters or pixels.
+- For an extended iteration, keep a concise project decision record with the choice, its reason/scope and implementation evidence; link it from the relevant guides. [Cicada Art](CICADAS.md) is the first example. Consolidate reusable lessons into the four guides; do not turn the record into a transcript or a universal layout template.
 - Keep track of significant owner instructions, reasons, corrections and decisions in the current working context. Where available, retain references to the starting source revision and final version. If a first draft was never committed, use the actual draft in your context; never reconstruct a fictional before/after or assert the author from a diff alone.
 - Use the freshest guide and the current request to inform the next version. Do not interrupt the owner to classify or approve lessons. Don't create an additional Studio UI, keystroke logger, automation, AI service or database.
 - Store only distilled non-sensitive portfolio preferences and short examples already public or explicitly cleared for public Git. Never commit private conversations, unapproved copy, raw notes, personal data, private assets or credentials, including in PRs or commit messages.

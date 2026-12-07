@@ -11,7 +11,8 @@ export function renderer(source, options={}) {
   const media=options.media??(path=>{if(!source.assets[path])throw Error('Missing media: '+path);return source.assets[path].url;});
   const projectURL=(c,p)=>media(`projects/${c.slug}/${p}`);
   const css=name=>read('design-system/styles/'+name+'.css');
-  const component=()=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card'))).replace('__TEXT_FORMATTER__',inlineText.toString());
+  // Emit original source; serializing a bundled function can leak Worker-only helpers into browser code.
+  const component=()=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card'))).replace('__TEXT_FORMATTER__',()=>read('design-system/components/inline-text.mjs').replace('export function inlineText','function inlineText'));
   const shelfJS=()=>read('design-system/components/project-shelf.js');
   const localCSS=(c,print=false)=>optional(`projects/${c.slug}/content/project.css`)+(print?'\n'+optional(`projects/${c.slug}/content/print.css`)+(c.displayFont?'\n.cover-copy .poster-title{font-family:'+c.displayFont+'}':''):'');
   const palette=c=>{const p=c.palette;return `--start:${c.slug==='roses-of-the-rubble'?(p.start??p.accent):(p.textShade??p.accent)};--blue:${p.accent};--middle:${p.middle};--end:${p.end??surface};--ink:#12363A;`;};

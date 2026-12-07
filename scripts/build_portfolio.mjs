@@ -12,7 +12,7 @@ export async function loadLocal() {
   await walk(portfolioRoot);const media=JSON.parse(files['media.json']);for(const [p,a]of Object.entries(media)){validateCloudMedia(p,a);assets[p]={...a,url:publicMediaURL(a)};}
   const source={files,assets,revision:await digest(JSON.stringify(entries.sort())),commit:'local'};validateModel(model(source),source);return source;
 }
-export async function build(output=path.join(root,'sites/personal/public'),revision=process.env.GITHUB_SHA??'local') {
+export async function build(output=path.join(root,'sites/personal/public'),revision=process.env.PORTFOLIO_BUILD_SHA??process.env.GITHUB_SHA??'local') {
   const source=await loadLocal(),pages=renderWebsite(source);await mkdir(output,{recursive:true});
   for(const [p,html] of Object.entries(pages)){const dest=path.join(output,p);await mkdir(path.dirname(dest),{recursive:true});await writeFile(dest,html);}
   const utility=(title,message)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Zane Giordano</title><style>body{margin:0;padding:10vw 6vw;background:#F7FAF9;color:#12363A;font:18px/1.6 Arial,Helvetica,sans-serif}main{max-width:42rem;margin:auto}a{color:inherit}</style></head><body><main><h1>${title}</h1><p>${message}</p><a href="/">Back to portfolio</a></main></body></html>`;

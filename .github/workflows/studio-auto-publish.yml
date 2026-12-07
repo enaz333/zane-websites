@@ -49,6 +49,7 @@ jobs:
     environment: portfolio-studio-production
     env:
       WRANGLER_SEND_METRICS: 'false'
+      PORTFOLIO_BUILD_SHA: ${{ needs.content.outputs.sha }}
     steps:
       - name: Require owner-configured automatic publishing
         env:
@@ -67,11 +68,13 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: node scripts/build_portfolio.mjs
-        env:
-          GITHUB_SHA: ${{ needs.content.outputs.sha }}
       - run: node scripts/check_portfolio.mjs
       - run: python3 scripts/validate.py
       - run: npx --no-install wrangler deploy --dry-run -c sites/personal/wrangler.json --outdir /tmp/portfolio-worker
+      - name: Verify built source revision before upload
+        run: |
+          test "$(git rev-parse HEAD)" = "$PORTFOLIO_BUILD_SHA"
+          node -e "if(require('./sites/personal/public/portfolio-version.json').commit !== process.env.PORTFOLIO_BUILD_SHA) throw Error('Built revision does not match merged source')"
       - name: Publish portfolio with live verification and rollback
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

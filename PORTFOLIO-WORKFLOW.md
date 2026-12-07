@@ -82,6 +82,14 @@ Eligible changes include existing project copy, metadata, galleries/captions, hi
 
 The original production environment retains owner review for engineering releases. The automatic path uses a separate main-only environment and its own production credential; no staging credential is reused. Configuration and rollout are described in [Studio automatic publishing](docs/studio-auto-publishing.md). The one-time setup and live automatic-publishing acceptance have passed. Refresh an older Studio browser tab once to load the Publish control and automatic status updates.
 
+## Studio text, galleries and project colors
+
+Click card or opening text in the preview to open an editor at that text. Enter preserves a visible line break; select text and use Bold/Italic (or Cmd/Ctrl+B/I). The stored strings use `**bold**` and `*italic*`; arbitrary HTML remains escaped. Sidebar text fields share those values. Custom story HTML remains an engineering edit.
+
+Each project’s Gallery tab uses the same photo library: star photos into an independently ordered featured slideshow, reorder either view, import prepared images, adjust captions/crops/mobile sources, and undo library changes. Show project gallery hides only the public gallery; it retains the library and slideshow. Galleries start collapsed with one Gallery heading. Photography stays open. Automatic slideshow fitting fills landscape images and preserves portraits against a transparent background; Fill frame crops every image, while Natural proportions keeps every image uncropped.
+
+The Color tab offers coordinated presets, a color picker and a six-digit hex field. It updates the project’s existing desktop/mobile gradient values together. Restore loaded color returns to the palette from the current canonical/recovered source. These are validated project manifest fields and use the same private snapshot, recovery and automatic content publishing path as other Studio edits. Engineering changes to the renderer/editor still need the protected production release approval.
+
 ## Studio synchronization and recovery
 
 Studio opens pinned canonical GitHub main source. Ordinary adjustments remain in the current browser session; navigation/reload warns about unpublished work. The primary actions are **Reset**, **Download Preview** and **Publish**. Reset confirms before discarding browser adjustments and retrieves current GitHub source. Download Preview includes the working state without saving or publishing. Publish validates and prepares the private snapshot internally, then queues the existing checked publication in one request; no separate Save or extra Publish confirmation is required. Projects, Opening, Photography and compatible MP4 replacement share this path.

@@ -1,5 +1,6 @@
 // Shared production, Studio, HTML download and PDF renderer. Ported from the supplied Python renderer.
-import {metadata,model,validateModel} from './model.mjs';
+import {inlineText} from './text.mjs';
+import {gallerySettings,metadata,model,validateModel} from './model.mjs';
 export const esc = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;'}[c]));
 const surface='#F7FAF9';
 const treeFiles=['assets/web/tree-map/cicada-tree-map.js','assets/web/tree-map/chicago-naip.pmtiles'];
@@ -10,17 +11,16 @@ export function renderer(source, options={}) {
   const media=options.media??(path=>{if(!source.assets[path])throw Error('Missing media: '+path);return source.assets[path].url;});
   const projectURL=(c,p)=>media(`projects/${c.slug}/${p}`);
   const css=name=>read('design-system/styles/'+name+'.css');
-  const component=()=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card')));
+  const component=()=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card'))).replace('__TEXT_FORMATTER__',inlineText.toString());
   const shelfJS=()=>read('design-system/components/project-shelf.js');
   const localCSS=(c,print=false)=>optional(`projects/${c.slug}/content/project.css`)+(print?'\n'+optional(`projects/${c.slug}/content/print.css`)+(c.displayFont?'\n.cover-copy .poster-title{font-family:'+c.displayFont+'}':''):'');
   const palette=c=>{const p=c.palette;return `--start:${c.slug==='roses-of-the-rubble'?(p.start??p.accent):(p.textShade??p.accent)};--blue:${p.accent};--middle:${p.middle};--end:${p.end??surface};--ink:#12363A;`;};
   const rewrite=(markup,c,print=false)=>markup.replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(projectURL(c,print?(c.pdf?.assetOverrides?.[path]??path):path))}"`);
   function card(c,href=null,standalone=false) {
     c=structuredClone(c);delete c.href;if(href)c.href=href;
-    if(c.photography){
-      c.gallery=c.photography.featured.map(src=>c.gallery.find(i=>i.src===src)).filter(Boolean);
-      if(c.slug==='photography'&&!c.photography.showCaptions)c.gallery.forEach(i=>delete i.caption);
-    }
+    c.photography=gallerySettings(c);
+    c.gallery=c.photography.featured.map(src=>c.gallery.find(i=>i.src===src)).filter(Boolean);
+    if(c.slug==='photography'&&!c.photography.showCaptions)c.gallery.forEach(i=>delete i.caption);
     for(const image of c.gallery)for(const k of ['src','mobileSrc','thumbSrc'])if(image[k])image[k]=projectURL(c,image[k]);
     return `<portfolio-card heading-level="${standalone?1:2}" mobile-variant="b"${standalone?' project-page':''}><script type="application/json">${JSON.stringify(c).replaceAll('<','\\u003c')}</script></portfolio-card>`;
   }
@@ -32,17 +32,21 @@ export function renderer(source, options={}) {
     };
     return pages.map((group,i)=>`<section class="project-page overview" id="${i===0?'project-overview':'editorial-page-'+(i+1)}"><div class="content">${group.blocks.map(block).join('')}</div></section>`).join('');
   }
-  const photoGrid=(images,showCaptions)=>`<div class="photography-grid" data-photo-gallery>${images.map(i=>`<figure style="--photo-ratio:${i.width&&i.height?i.width/i.height:1.5}"><a href="${esc(i.src)}" data-photo-open${showCaptions&&i.caption?` data-caption="${esc(i.caption)}"`:''} aria-label="Enlarge photograph: ${esc(i.alt)}"><img src="${esc(i.thumbSrc||i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async"${i.width&&i.height?` width="${i.width}" height="${i.height}"`:''}></a>${showCaptions&&i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div>`;
+  const photoGrid=(images,showCaptions)=>`<div class="photography-grid" data-photo-gallery>${images.map(i=>`<figure style="--photo-ratio:${i.width&&i.height?i.width/i.height:1.5}"><a href="${esc(i.src)}" data-photo-open${showCaptions&&i.caption?` data-caption="${esc(i.caption)}"`:''} aria-label="Enlarge photograph: ${esc(i.alt)}"><img src="${esc(i.thumbSrc||i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async"${i.width&&i.height?` width="${i.width}" height="${i.height}"`:''}></a>${showCaptions&&i.caption?`<figcaption>${inlineText(i.caption)}</figcaption>`:''}</figure>`).join('')}</div>`;
   function editorial(c,print=false) {
     const p=`projects/${c.slug}/content/`;
     let markup=print&&c.pdf?.editorialOverride?read(p+'print-layout.html'):(c.editorialMode==='blocks'||!source.files[p+'editorial.html']?blocks(c):read(p+'editorial.html'));
-    if(c.editorialMode==='gallery'&&c.slug==='photography'&&c.photography&&!print)markup=`<section class="project-page ed-story" id="project-overview" data-editorial="photography"><div class="ed-inner"><h2>Full Gallery</h2>${photoGrid(c.gallery,c.photography.showCaptions)}</div></section>`;
-    else if(c.editorialMode==='gallery'&&!(print&&c.slug==='photography'&&c.photography))markup=`<section class="project-page ed-story" id="project-overview" data-editorial="${esc(c.slug)}"><div class="ed-inner"><p class="ed-kicker">Photography</p><h2>A few moments worth keeping.</h2><div class="photography-grid">${c.gallery.map(i=>`<figure><img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy">${i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div></div></section>`;
-    if(c.slug==='cicadas'&&c.photography&&!print) {
-      const images=c.gallery.filter(i=>!c.photography.featured.includes(i.src));
-      markup=markup.replace('<div data-documentation-gallery></div>',photoGrid(images,c.photography.showCaptions));
-      markup+='<script>'+read('design-system/components/cicada-chapters.js')+'</script>';
-    }
+    if(!print) {
+      const settings=gallerySettings(c);
+      const grid=photoGrid(c.gallery,settings.showCaptions);
+      const gallery=settings.galleryEnabled&&c.gallery.length?`<section class="project-page ed-story project-gallery"><div class="ed-inner">${c.slug==='photography'?`<h2>Full Gallery</h2>${grid}`:`<details class="project-gallery-disclosure"><summary>Gallery</summary>${grid}</details>`}</div></section>`:'';
+      if(c.slug==='photography'&&c.editorialMode==='gallery')markup=gallery;
+      else if(c.slug==='cicadas') {
+        // Keep the existing chapter and viewer, with no secondary heading.
+        markup=markup.replace(/<details class="cj-chapter" data-project-gallery>[\s\S]*?<\/details>/,settings.galleryEnabled?`<details class="cj-chapter" data-project-gallery><summary><span class="cj-number">04</span><span class="cj-chapter-title">Gallery</span><span class="cj-state" aria-hidden="true"></span></summary><div class="cj-body">${grid}</div></details>`:'');
+        markup+='<script>'+read('design-system/components/cicada-chapters.js')+'</script>';
+      } else markup+=gallery;
+    } else if(c.editorialMode==='gallery'&&!(c.slug==='photography'&&c.photography))markup=`<section class="project-page ed-story" id="project-overview" data-editorial="${esc(c.slug)}"><div class="ed-inner"><p class="ed-kicker">Photography</p><h2>A few moments worth keeping.</h2><div class="photography-grid">${c.gallery.map(i=>`<figure><img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy">${i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div></div></section>`;
     if(c.slug==='cicadas'&&markup.match(treeTag)) {
       if(print)markup=markup.replace(treeTag,'');
       else if(options.offline)markup=markup.replace(treeTag,`<aside class="map-download-fallback" style="padding:24px;border:1px solid currentColor"><strong>Populous - Interactive Tree Map</strong><p>The interactive imagery requires an HTTP server with byte-range support. Local HTML previews preserve this space; the map is available on the published website after deployment.</p><a href="https://zanegiordano.com/cicadas/#project-overview" target="_blank" rel="noopener">Open the published map</a></aside>`);
@@ -59,12 +63,12 @@ export function renderer(source, options={}) {
     const slug=c.slug,p=c.palette;let overview=editorial(c);
     const ids=new Map([...overview.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],`${slug}-${m[1]}`]));ids.set('project-overview',`${slug}-overview`);
     overview=overview.replace(/\bid="([^"]+)"/g,(_,id)=>`id="${ids.get(id)??id}"`).replace(/\bhref="#([^"]+)"/g,(_,id)=>`href="#${ids.get(id)??id}"`);
-    return `<div class="project-shelf" data-project="${esc(slug)}" id="${esc(slug)}"${slug==='roses-of-the-rubble'?' data-rose-field':''} style="--shelf-accent:${p.accent};--project-strong:${p.textShade};--shelf-mobile:${p.mobileBase}">${card(c,options.links?.(c.route)??c.route)}<section aria-hidden="true" aria-label="${esc(c.title)} project details" class="inline-details project" id="${esc(slug)}-details" inert style="${palette(c)}"><div class="inline-details-inner">${overview}<div class="collapse-dock"><button type="button" class="collapse-pill" data-collapse-project>↑  Collapse overview</button></div><div class="collapse-end" aria-hidden="true"></div></div></section></div>`;
+    return `<div class="project-shelf" data-project="${esc(slug)}" id="${esc(slug)}"${slug==='roses-of-the-rubble'&&!p.custom?' data-rose-field':''} style="--shelf-accent:${p.accent};--project-strong:${p.textShade};--shelf-mobile:${p.mobileBase}">${card(c,options.links?.(c.route)??c.route)}<section aria-hidden="true" aria-label="${esc(c.title)} project details" class="inline-details project" id="${esc(slug)}-details" inert style="${palette(c)}"><div class="inline-details-inner">${overview}<div class="collapse-dock"><button type="button" class="collapse-pill" data-collapse-project>↑  Collapse overview</button></div><div class="collapse-end" aria-hidden="true"></div></div></section></div>`;
   }
   function opening(c) {
     const ph=c.philosophy;
-    const credentials=c.credentials.map(col=>'<div class="credential-column">'+col.map(g=>`<section class="credential-group"><h3>${esc(g.heading)}</h3><ul>${g.items.filter(i=>i.text).map(i=>'<li>'+(i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.text)}</a>`:esc(i.text))+'</li>').join('')}</ul></section>`).join('')+'</div>').join('');
-    const values={TITLE:esc(c.title),PARAGRAPHS:c.paragraphs.map(p=>`<p>${esc(p)}</p>`).join(''),CREDENTIALS:credentials,VIDEO:esc(c.video),POSTER:esc(c.poster),PHOTO:esc(ph.photo),PHOTO_ALT:esc(ph.alt),PH_TITLE:esc(ph.title),PH_INTRO:esc(ph.intro),STEPS:ph.steps.map(x=>`<div><dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd></div>`).join(''),BRIDGE:esc(ph.bridge)};
+    const credentials=c.credentials.map(col=>'<div class="credential-column">'+col.map(g=>`<section class="credential-group"><h3>${inlineText(g.heading)}</h3><ul>${g.items.filter(i=>i.text).map(i=>'<li>'+(i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${inlineText(i.text)}</a>`:inlineText(i.text))+'</li>').join('')}</ul></section>`).join('')+'</div>').join('');
+    const values={TITLE:inlineText(c.title),PARAGRAPHS:c.paragraphs.map(p=>`<p>${inlineText(p)}</p>`).join(''),CREDENTIALS:credentials,VIDEO:esc(c.video),POSTER:esc(c.poster),PHOTO:esc(ph.photo),PHOTO_ALT:esc(ph.alt),PH_TITLE:inlineText(ph.title),PH_INTRO:inlineText(ph.intro),STEPS:ph.steps.map(x=>`<div><dt>${inlineText(x.label)}</dt><dd>${inlineText(x.text)}</dd></div>`).join(''),BRIDGE:inlineText(ph.bridge)};
     let template=read('site/homepage/opening.html');
     if(c.bioPosition==='above') {const start=template.indexOf('<section aria-label="Opening video"'),bio=template.indexOf('<section aria-labelledby="about-heading"'),end=template.indexOf('</section></div>',bio)+10;template=(template.slice(0,start)+template.slice(bio,end)+template.slice(start,bio)+template.slice(end)).replace('class="opening-screen"','class="opening-screen bio-first"');}
     const markup=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>values[k]).replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(media('site/homepage/'+path))}"`);
@@ -75,13 +79,13 @@ export function renderer(source, options={}) {
   function page(title,styles,body,scripts='') {return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${styles}</style></head><body>${body}${scripts?'<script>'+scripts+'</script>':''}</body></html>`;}
   function standalone(c) {
     const href=options.links?.('/')??'/';const ret=`<a href="${href}#${esc(c.slug)}">← Return to projects</a>`;
-    return page(c.title,css('detail')+localCSS(c),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component());
+    return page(c.title,css('detail')+css('gallery')+localCSS(c),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'&&!c.palette.custom?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component());
   }
   function home(m,{section='full',includeDrafts=false,selected=null}={}) {
     const active=m.site.projectOrder.map(slug=>m.projects.find(c=>c.slug===slug)).filter(c=>c.status==='ready'||includeDrafts&&c.status==='draft');
     const [intro,introCSS]=section==='projects'||selected?['','']:opening(m.opening);
     const body=selected?shelf(m.projects.find(c=>c.slug===selected)):`<main class="home" id="home">${intro}${section==='opening'?'':read('site/homepage/work-heading.html')+active.map(shelf).join('')+read('site/homepage/footer.html')}</main>`;
-    return page(m.site.title,css('home')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS());
+    return page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS());
   }
   function print(c) {
     const cover=c.pdf.coverImages;const meta=metadata(c).filter(row=>row.text).map(row=>(row.label?(row.bold!==false?`<strong>${esc(row.label)}:</strong> `:esc(row.label)+': '):'')+esc(row.text)).join('<br>');

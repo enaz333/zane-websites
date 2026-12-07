@@ -40,13 +40,15 @@ test('canonical startup preserves existing unpublished work and skips all PDF re
 test('one Publish snapshots all editors and preserves PDF settings without a manual Save',async()=>{
  const env=await fixture(),s=await state(env),edit=payload(s),photo=edit.projects.find(p=>p.slug==='photography');
  photo.gallery.reverse();photo.photography.featured.reverse();photo.photography.showCaptions=!photo.photography.showCaptions;
- edit.opening.title+=' published';edit.projects[0].description+=' Updated.';
+ edit.opening.title+=' published';edit.projects[0].description+='\n**Updated** with *emphasis*.';
+ const project=edit.projects[0];project.photography={featured:project.gallery.slice(0,2).map(i=>i.src),showCaptions:true,galleryEnabled:false,slideshowFit:'natural'};project.palette={...project.palette,accent:'#759B83',custom:true};
  const pdf=s.projects.map(p=>p.pdf),waits=[];
  await mockPublishing(async calls=>{
   const r=await handler(req('/api/publish',edit),env,{waitUntil:p=>waits.push(p)});assert.equal(r.status,200,await r.clone().text());const published=await r.json();assert.equal(published.pr,123);assert.equal(waits.length,1);await Promise.all(waits);
   assert.deepEqual(published.editor.projects.map(p=>p.pdf),pdf);
   const tree=calls.find(c=>c.url.endsWith('/git/trees')).body.tree;
   const savedPhoto=JSON.parse(tree.find(f=>f.path.endsWith('/photography/project.json')).content);assert.deepEqual(savedPhoto.photography,photo.photography);assert.deepEqual(savedPhoto.gallery,photo.gallery);
+  const savedProject=JSON.parse(tree.find(f=>f.path.endsWith('/'+project.slug+'/project.json')).content);assert.deepEqual(savedProject.photography,project.photography);assert.deepEqual(savedProject.palette,project.palette);assert.equal(savedProject.description,project.description);
   assert(tree.some(f=>f.path.endsWith('/opening.json')&&JSON.parse(f.content).title===edit.opening.title));
   assert(env.PORTFOLIO_DATA.objects.has('drafts/current.json'));assert(env.PORTFOLIO_DATA.objects.has('deployments/latest.json'));
   const closedBrowser=await state(env);assert.equal(closedBrowser.opening.title,s.opening.title);assert(closedBrowser.recovery);

@@ -219,6 +219,10 @@ def publish(projects, selected, *, provision=False):
             check_project_routes(projects, "https://zanegiordano.com")
         if selected.intersection({"club", "personal", "photo-notes", "acl", "coachella"}):
             verify_legacy()
+        if "personal" in selected and os.environ.get("VERIFY_PORTFOLIO_RELEASE") == "true":
+            # Keep new portfolio checks inside the existing rollback boundary.
+            from check_portfolio_live import verify
+            verify()
     except (ValueError, OSError, subprocess.SubprocessError):
         for slug in reversed(attempted):
             if before[slug] is None:

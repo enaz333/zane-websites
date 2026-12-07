@@ -1,0 +1,83 @@
+name: Publish portfolio only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sites/personal/src/**'
+      - 'sites/personal/wrangler.json'
+      - 'workers/personal.mjs'
+      - 'workers/portfolio-*.mjs'
+      - 'workers/studio-auth.mjs'
+      - 'scripts/build_portfolio.mjs'
+      - '.github/workflows/portfolio-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: node scripts/build_portfolio.mjs
+      - run: node scripts/check_portfolio.mjs
+      - run: python3 scripts/validate.py
+      - run: python3 scripts/projects.py validate
+      - run: node --test tests/*.test.mjs
+      - run: python3 -m unittest discover -s tests -v
+      - name: Bundle without publishing credentials
+        run: npx --no-install wrangler deploy --dry-run -c sites/personal/wrangler.json --outdir /tmp/portfolio-worker
+
+  publish:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    environment: cloudflare-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Require existing owner-approved production setup
+        env:
+          ENABLED: ${{ vars.WORKERS_PUBLISH_ENABLED }}
+        run: test "$ENABLED" = true
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: node scripts/build_portfolio.mjs
+      - run: node scripts/check_portfolio.mjs
+      - name: Publish only the personal Worker with existing version capture and rollback
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VERIFY_PORTFOLIO_RELEASE: 'true'
+          EXPECTED_PORTFOLIO_SHA: ${{ github.sha }}
+        run: python3 scripts/deploy_workers.py --project personal --apply

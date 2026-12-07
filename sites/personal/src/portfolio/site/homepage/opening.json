@@ -1,0 +1,115 @@
+{
+  "title": "Hi, I'm Zane.",
+  "paragraphs": [
+    "A futurist, experience designer, tech strategist, creative producer, and community builder proudly based out of Austin, TX.",
+    "My work is about creating agency. I help people and organizations understand how they can confidently participate in the future."
+  ],
+  "credentials": [
+    [
+      {
+        "heading": "Education",
+        "items": [
+          {
+            "text": "Texas Immersive Institute - Fellowship",
+            "url": ""
+          },
+          {
+            "text": "UT Austin - BS, Arts and Entertainment Technologies",
+            "url": ""
+          },
+          {
+            "text": "Univ. of Houston - Strategic Foresight Certificate",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "heading": "Speaking",
+        "items": [
+          {
+            "text": "Augmented World Expo (AWE) - 2026",
+            "url": ""
+          },
+          {
+            "text": "Presidio Exchange - 2026",
+            "url": ""
+          },
+          {
+            "text": "HATCH Arcosanti - 2025",
+            "url": ""
+          },
+          {
+            "text": "Infinity Festival - 2024",
+            "url": ""
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "heading": "Awards",
+        "items": [
+          {
+            "text": "MIT Reality Hack Grand Prize - 2022",
+            "url": ""
+          },
+          {
+            "text": "Yugo BAFTA Student Awards - Immersive Shortlist - 2023",
+            "url": ""
+          },
+          {
+            "text": "HATCH Europe - Young Innovators Scholarship",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "heading": "Published photography",
+        "items": [
+          {
+            "text": "Texas Monthly",
+            "url": "https://www.texasmonthly.com/travel/austin-artist-cicada-apocalypse-exhibit/"
+          },
+          {
+            "text": "WPLN / Nashville Public Radio",
+            "url": ""
+          }
+        ]
+      }
+    ]
+  ],
+  "philosophy": {
+    "title": "Wonder. Thank. Do. Repeat.",
+    "intro": "These four words were plastered on the front door of my childhood home. I saw them every day and they define how I choose to move through the world.",
+    "steps": [
+      {
+        "label": "Wonder.",
+        "text": "Follow your curiosities. Ask good questions, listen closely to what the world needs, and imagine how it could be different."
+      },
+      {
+        "label": "Thank.",
+        "text": "Thank the world for its inspiration. Appreciate the people, opportunities, and coincidences that give you the ability to create impact."
+      },
+      {
+        "label": "Do.",
+        "text": "Work hard and make the thing. Don't let the opportunity to change the world go to waste."
+      },
+      {
+        "label": "Repeat.",
+        "text": "Execution is never perfect. Reflect on what you learned. Appreciate the impact you had and celebrate the people who helped you. Then begin the cycle again."
+      }
+    ],
+    "bridge": "This philosophy has made its way into every one of the projects you'll see below.",
+    "photo": "assets/childhood-wall.jpg",
+    "alt": "Wonder, Thank, Do, Repeat displayed on the wall by the front door of my childhood home."
+  },
+  "video": "assets/intro.mp4",
+  "poster": "assets/intro-poster.jpg",
+  "tuning": {
+    "desktop": {
+      "bioX": -40,
+      "credentialsX": 8
+    }
+  },
+  "bioPosition": "below"
+}

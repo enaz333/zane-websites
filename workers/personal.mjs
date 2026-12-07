@@ -1,11 +1,37 @@
 import { isPhotoNotesAlias, photoNotesPath, redirect, redirectPublicHttp, serveAssets } from './routing.mjs';
-import { addProjectDirectory, projectRedirect } from './project-directory.mjs';
+import { projectRedirect } from './project-directory.mjs';
+import studio from './portfolio-studio.mjs';
+import { rangedObject } from './portfolio-storage.mjs';
+import portfolioMedia from '../sites/personal/src/portfolio-media.json' with { type: 'json' };
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const httpsRedirect = redirectPublicHttp(url);
     if (httpsRedirect) return httpsRedirect;
+    // Assets may decode escaped paths. Classify private paths before forwarding any spelling to Assets.
+    let guardedPath = url.pathname;
+    try {
+      for (let i = 0; i < 4; i++) {
+        const decoded = decodeURIComponent(guardedPath).replaceAll('\\', '/');
+        guardedPath = new URL('https://guard.invalid' + decoded).pathname;
+        if (decoded === guardedPath && !guardedPath.includes('%')) break;
+      }
+    } catch { return new Response('Invalid path.', { status: 400 }); }
+    if (guardedPath.includes('%')) return new Response('Invalid path.', { status: 400 });
+    // Private assets are fetched internally by the authenticated handler only.
+    if (guardedPath === '/__studio' || guardedPath.startsWith('/__studio/')) {
+      return new Response('Not found.', { status: 404 });
+    }
+    if (guardedPath === '/studio' || guardedPath.startsWith('/studio/')) {
+      if (env.PORTFOLIO_STUDIO_ENABLED !== 'true') return new Response('Not found.', { status: 404 });
+      return studio(request, env);
+    }
+    if (url.pathname.startsWith('/portfolio-media/')) {
+      const media = portfolioMedia[url.pathname];
+      if (!media || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found.', { status: 404 });
+      return rangedObject(request, env.PORTFOLIO_DATA, media.key, media.type);
+    }
     if (isPhotoNotesAlias(url.pathname)) {
       return redirect(url, photoNotesPath);
     }
@@ -33,11 +59,7 @@ export default {
         if (found.ok) return redirect(url, url.pathname + '/');
       }
     }
-    const homepage = url.pathname === '/' || url.pathname === '/index.html';
     const response = await serveAssets(request, env.ASSETS, url);
-    if (homepage && request.method === 'GET' && response.ok) {
-      return addProjectDirectory(response);
-    }
     return response;
   },
 };

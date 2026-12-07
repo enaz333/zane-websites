@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Moonlight Opera — one performance, two ways of seeing</title>
+<desc id="desc">Concept illustration for a project in development. A proposed live opera audience journey begins with mixed reality, then continues without headsets in the same physical space. The abstract lines represent a continuing performance, not a finished scene, venue, technical system, schedule or audience result.</desc>
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7faf9"/><stop offset="1" stop-color="#e9ebf6"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#cdd3eb" stop-opacity=".65"/><stop offset="1" stop-color="#cdd3eb" stop-opacity="0"/></radialGradient>
+ <linearGradient id="voice" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#747fb9" stop-opacity=".25"/><stop offset=".25" stop-color="#747fb9" stop-opacity=".8"/><stop offset=".75" stop-color="#747fb9" stop-opacity=".8"/><stop offset="1" stop-color="#747fb9" stop-opacity=".25"/></linearGradient>
+</defs>
+<rect width="1600" height="1100" fill="url(#paper)"/>
+<text x="170" y="118" fill="#525d89" font-family="Arial,Helvetica,sans-serif" font-size="20" letter-spacing="2.5">CONCEPT ILLUSTRATION / PROJECT IN DEVELOPMENT</text>
+<g fill="#2c3454" font-family="Georgia,'Times New Roman',serif" font-size="80" letter-spacing="-2.8"><text x="165" y="226">One performance.</text><text x="165" y="316">Two ways of seeing.</text></g>
+<text x="170" y="375" fill="#626c91" font-family="Arial,Helvetica,sans-serif" font-size="25">Opera, mixed reality and the whole audience journey.</text>
+<path d="M170 418H1430" stroke="#c1c7de" stroke-width="1.5"/>
+<ellipse cx="800" cy="690" rx="610" ry="240" fill="url(#moon)"/>
+<g fill="none" stroke="#747fb9">
+ <circle cx="520" cy="658" r="137" stroke-width="1.5" opacity=".4"/>
+ <ellipse cx="520" cy="658" rx="176" ry="137" stroke-width="1.2" opacity=".28"/>
+ <ellipse cx="520" cy="658" rx="102" ry="137" stroke-width="1.2" opacity=".35"/>
+ <circle cx="1080" cy="658" r="137" stroke-width="1.5" opacity=".4"/>
+ <path d="M943 658H1217" stroke-width="1" opacity=".25"/>
+ <path d="M800 492V823" stroke-width="1" stroke-dasharray="3 8" opacity=".4"/>
+</g>
+<g fill="none" stroke="url(#voice)" stroke-width="2">
+ <path d="M220 650C320 650 325 595 410 595S500 706 585 706S685 600 785 600S880 700 975 700S1075 607 1170 607S1285 650 1380 650"/>
+ <path d="M220 663C320 663 325 608 410 608S500 719 585 719S685 613 785 613S880 713 975 713S1075 620 1170 620S1285 663 1380 663"/>
+ <path d="M220 676C320 676 325 621 410 621S500 732 585 732S685 626 785 626S880 726 975 726S1075 633 1170 633S1285 676 1380 676"/>
+ <path d="M220 689C320 689 325 634 410 634S500 745 585 745S685 639 785 639S880 739 975 739S1075 646 1170 646S1285 689 1380 689"/>
+</g>
+<g text-anchor="middle" fill="#2c3454" font-family="Georgia,'Times New Roman',serif" font-size="39" letter-spacing="-.7"><text x="520" y="874">With mixed reality</text><text x="1080" y="874">Without headsets</text></g>
+<g text-anchor="middle" fill="#626c91" font-family="Arial,Helvetica,sans-serif" font-size="25"><text x="520" y="917">A live operatic encounter.</text><text x="1080" y="917">Continue in the same space.</text></g>
+<path d="M170 963H1430" stroke="#c1c7de" stroke-width="1.5"/>
+<text x="800" y="1014" text-anchor="middle" fill="#2c3454" font-family="Georgia,'Times New Roman',serif" font-size="36" font-style="italic">The performance continues.</text>
+<text x="800" y="1060" text-anchor="middle" fill="#626c91" font-family="Arial,Helvetica,sans-serif" font-size="21">A proposed audience journey, rather than a visualization of the finished production.</text>
+</svg>

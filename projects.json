@@ -45,7 +45,11 @@
     "watch": [
       "workers/personal.mjs",
       "workers/project-directory.mjs",
-      "workers/routing.mjs"
+      "workers/routing.mjs",
+      "workers/portfolio-studio.mjs",
+      "workers/portfolio-storage.mjs",
+      "workers/portfolio-zip.mjs",
+      "workers/studio-auth.mjs"
     ],
     "short_path": "/",
     "canonical_url": "https://zanegiordano.com/"

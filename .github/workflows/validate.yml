@@ -28,6 +28,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: node scripts/build_portfolio.mjs
+      - run: node scripts/check_portfolio.mjs
       - run: python3 scripts/validate.py
       - run: python3 scripts/projects.py validate
       - run: python3 -m unittest discover -s tests -v

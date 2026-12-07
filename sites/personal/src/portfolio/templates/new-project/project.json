@@ -1,0 +1,22 @@
+{
+  "slug": "replace-me",
+  "title": "Project title",
+  "description": "",
+  "role": "",
+  "award": "",
+  "context": "",
+  "palette": {
+    "accent": "#6C74B8",
+    "textShade": "#464B8A",
+    "mobileBase": "#6C74B8",
+    "middle": "#E2E5F3"
+  },
+  "gallery": [],
+  "highlights": [],
+  "status": "draft",
+  "pdf": {
+    "coverImages": [],
+    "include": false
+  },
+  "editorialMode": "blocks"
+}

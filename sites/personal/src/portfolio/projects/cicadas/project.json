@@ -1,0 +1,65 @@
+{
+  "slug": "cicadas",
+  "title": "Cicadas",
+  "description": "From collecting cicada shells to telling the story of Diego Miró-Rivera’s paintings.",
+  "palette": {
+    "accent": "#B89A75",
+    "textShade": "#80603F",
+    "middle": "#F1E7D4",
+    "mobileBase": "#B89A75"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/website-1.jpg",
+      "alt": "A visitor stands before a large cicada-shell painting.",
+      "caption": "A visitor encounters the scale and texture of a cicada-shell painting.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-2.jpg",
+      "alt": "A cicada-shell artwork displayed on a wheeled stand beside tall windows.",
+      "caption": "A cicada-shell artwork is displayed beside the exhibition’s windows.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/website-3.jpg",
+      "alt": "Stacked containers and artworks in a sunlit exhibition space.",
+      "caption": "Visitors explore an exhibition of containers and cicada-shell artworks.",
+      "fit": "contain",
+      "position": "50% 50%"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "We collected first. The artwork came later.",
+      "text": "The emergence was a short window of opportunity. We followed it before the final paintings were defined."
+    },
+    {
+      "title": "A tub label became a way to credit a tree.",
+      "text": "I turned collection locations into a digital record, an interactive map and a printed list of tree collaborators."
+    },
+    {
+      "title": "The records helped make the work, too.",
+      "text": "Diego could return to groups of shells with the qualities he wanted for a composition."
+    },
+    {
+      "title": "The story needed someone to carry it into the room.",
+      "text": "My photographs, video and gallery conversations connected the finished paintings with the field and studio process."
+    }
+  ],
+  "status": "ready",
+  "route": "/cicadas",
+  "pdf": {
+    "include": true,
+    "coverImages": [
+      "assets/web/website-1.jpg",
+      "assets/web/website-2.jpg"
+    ],
+    "pagination": "flow"
+  },
+  "legacyPaths": [],
+  "displayFont": "Georgia, Times New Roman, serif",
+  "role": "Creative Producer & Experience Designer"
+}

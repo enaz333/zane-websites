@@ -1,0 +1,94 @@
+
+/* Opening section only: project styles and scripts remain untouched. */
+.opening-screen{--about-min:148px;display:flex;flex-direction:column;min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);background:#f7faf9;}
+.opening-screen .intro{min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#10242d;flex:none;}
+.opening-screen .opening-video{display:block;border:0;border-radius:0;width:min(100%,calc(max(180px,100vh - 60px - var(--about-min)) * 16 / 9));width:min(100%,calc(max(180px,100svh - 60px - var(--about-min)) * 16 / 9));aspect-ratio:16/9;height:auto;object-fit:contain;background:#10242d;}
+.opening-screen .about{min-height:var(--about-min);flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:5%;align-content:center;align-items:center;padding:24px 7%;background:#f7faf9;color:#10242d;}
+.opening-screen .about h2{font-size:clamp(26px,3vw,43px);line-height:1.05;margin:8px 0 0;letter-spacing:-.045em;}
+.opening-screen .about p{font-size:clamp(15px,1.25vw,19px);line-height:1.55;margin:0;max-width:65ch;}
+@media(max-width:760px){.opening-screen{min-height:calc(100svh - 60px);--about-min:0px}.opening-screen .opening-video{width:100%;}.opening-screen .about{grid-template-columns:1fr;gap:20px;padding:32px 7%;align-content:center;}.opening-screen .about h2{font-size:36px;}.opening-screen .about p{font-size:17px;}}
+@media(max-height:540px) and (min-width:761px){.opening-screen{--about-min:116px}.opening-screen .about{padding:16px 7%;}.opening-screen .about h2{font-size:27px;}.opening-screen .about p{font-size:15px;}}
+
+
+/* Opening v4. No shared project styling changes. */
+.opening-screen{--about-min:248px;}
+.opening-screen .opening-video{width:min(100%,calc(max(180px,100svh - 60px - var(--about-min)) * 16 / 9));aspect-ratio:16/9;height:auto;object-fit:contain;border-radius:0;}
+.opening-screen .opening-bio{grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:5%;align-items:start;align-content:center;padding:21px 8.5%;color:#111;}
+.opening-screen .bio-copy h2,.opening-philosophy h2{font-size:clamp(28px,2.7vw,39px);font-weight:700;letter-spacing:-.045em;line-height:1.06;margin:0 0 13px;color:#111;}
+.opening-screen .bio-copy p{font-size:clamp(15px,1.25vw,18px);line-height:1.48;max-width:52ch;margin:0;color:#111;font-weight:400;}
+.opening-screen .bio-copy p+p{margin-top:13px;}
+.bio-credentials{border-left:1px solid #d1d9d7;padding-left:5%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;color:#111;}
+.credential-column{display:grid;gap:13px;min-width:0;}
+.credential-group h3{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:#111;margin:0 0 5px;}
+.credential-group ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;}
+.credential-group li{font-size:clamp(11px,.91vw,13px);line-height:1.32;color:#111;overflow-wrap:break-word;}
+.credential-group a{text-decoration:underline;text-underline-offset:2px;color:inherit;}
+.opening-philosophy{display:grid;grid-template-columns:minmax(0,.71fr) minmax(0,1.29fr);gap:5%;align-items:center;padding:34px 8.5% 16px;background:#f7faf9;color:#111;}
+.philosophy-photo{margin:0;align-self:center;}
+.philosophy-photo img{display:block;width:100%;height:auto;}
+.philosophy-origin{font-size:clamp(15px,1.2vw,17px);line-height:1.48;margin:0 0 17px;max-width:66ch;}
+.philosophy-steps{display:grid;gap:9px;margin:0;}
+.philosophy-steps>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:baseline;}
+.philosophy-steps dt{font-size:15px;font-weight:700;line-height:1.35;}
+.philosophy-steps dd{font-size:clamp(14px,1.07vw,16px);line-height:1.45;margin:0;}
+.philosophy-bridge{margin:0;padding:24px 8.5% 26px;text-align:center;font-size:clamp(16px,1.35vw,19px);line-height:1.5;letter-spacing:-.015em;background:#f7faf9;color:#111;}
+@media(max-width:1050px) and (min-width:761px){.opening-screen{--about-min:290px}.opening-screen .opening-bio{padding:20px 6%;gap:4%}.bio-credentials{padding-left:4%;column-gap:14px}.opening-philosophy{padding-inline:6%}}
+@media(max-width:760px){.opening-screen{--about-min:0px;min-height:0}.opening-screen .opening-video{width:100%;height:auto;aspect-ratio:16/9;}.opening-screen .opening-bio{grid-template-columns:1fr;gap:23px;padding:24px 7% 26px;}.opening-screen .bio-copy h2,.opening-philosophy h2{font-size:30px;margin-bottom:12px;}.opening-screen .bio-copy p{font-size:16px;max-width:none;}.bio-credentials{padding:18px 0 0;border-left:0;border-top:1px solid #d1d9d7;column-gap:16px;}.credential-group li{font-size:12px;line-height:1.4;}.opening-philosophy{grid-template-columns:1fr;gap:20px;padding:24px 7% 12px;}.philosophy-photo{width:100%;max-width:420px;}.philosophy-origin{font-size:16px;}.philosophy-steps>div{grid-template-columns:65px 1fr;gap:9px;}.philosophy-steps dt{font-size:15px;}.philosophy-steps dd{font-size:14px;}.philosophy-bridge{padding:22px 7% 25px;font-size:16px;}}
+@media(max-width:350px){.bio-credentials{grid-template-columns:1fr;row-gap:13px;}}
+
+
+/* 20:9 reference video; viewport-fit on shorter desktop displays. */
+.opening-screen{--about-min:252px;min-height:100vh;min-height:100svh;position:relative;}
+.opening-screen .intro{width:100%;overflow:hidden;}
+.opening-screen .opening-video{width:100%;max-width:none;height:min(45vw,max(180px,calc(100vh - var(--about-min))));height:min(45vw,max(180px,calc(100svh - var(--about-min))));aspect-ratio:auto;object-fit:cover;object-position:center;}
+.opening-screen .opening-bio{grid-template-columns:minmax(0,.99fr) minmax(0,1.01fr);gap:4%;padding:18px 7% 30px;align-items:center;}
+.opening-screen .bio-copy h2{font-size:clamp(34px,4vw,58px);margin-bottom:12px;font-weight:750;line-height:1.04;}
+.opening-screen .bio-copy p{max-width:58ch;font-size:clamp(15px,1.2vw,18px);line-height:1.42;}
+.opening-screen .bio-copy p+p{margin-top:10px;}
+.opening-screen .bio-credentials{column-gap:18px;padding-left:4%;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);}
+.opening-screen .credential-group li{font-size:clamp(11px,.89vw,13px);line-height:1.32;}
+.opening-screen .credential-column{gap:12px;}
+.philosophy-steps>div{grid-template-columns:100px minmax(0,1fr);gap:13px;}
+.philosophy-steps dt{font-size:clamp(19px,1.55vw,23px);font-weight:750;letter-spacing:-.035em;line-height:1.25;}
+.opening-scroll-hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;display:grid;place-items:center;width:36px;height:28px;padding:0;background:none;border:0;color:#111;cursor:pointer;opacity:.66;transition:opacity .22s ease;}
+.opening-scroll-hint svg{width:20px;height:20px;animation:opening-nudge 2.2s ease-in-out infinite;}
+.opening-scroll-hint.is-gone{opacity:0;pointer-events:none;visibility:hidden;}
+@keyframes opening-nudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.opening-scroll-hint svg{animation:none}.opening-scroll-hint{transition:none}}
+@media(min-width:761px) and (max-width:1150px){.opening-screen{--about-min:295px}.opening-screen .opening-bio{padding:18px 6% 30px;gap:3.5%}.opening-screen .bio-credentials{column-gap:12px;}}
+@media(max-width:760px){.opening-screen{min-height:0;--about-min:0px}.opening-screen .opening-video{width:100%;height:auto;aspect-ratio:20/9;object-fit:cover}.opening-screen .opening-bio{grid-template-columns:1fr;gap:23px;padding:24px 7% 34px;}.opening-screen .bio-copy h2{font-size:40px}.opening-screen .bio-copy p{font-size:16px;max-width:none}.opening-screen .bio-credentials{padding:18px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}.opening-screen .credential-group li{font-size:12px}.philosophy-steps>div{grid-template-columns:78px minmax(0,1fr);gap:9px}.philosophy-steps dt{font-size:19px}.opening-scroll-hint{position:fixed;bottom:10px;filter:drop-shadow(0 0 3px #fff);}}
+@media(max-width:350px){.opening-screen .bio-credentials{grid-template-columns:1fr}}
+
+
+/* Only the introduction changes. Desktop project cards remain untouched. */
+.opening-screen .intro{position:relative;}
+.opening-video-toggle{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;background:transparent;border:0;padding:0;cursor:pointer;color:white;}
+.opening-video-toggle svg{width:46px;height:46px;opacity:0;transition:opacity .18s ease;pointer-events:none;}
+.opening-video-toggle.paused svg,.opening-video-toggle:focus-visible svg{opacity:1;}
+.opening-video-toggle:focus-visible{outline:2px solid white;outline-offset:-5px;}
+.opening-philosophy h2,.philosophy-origin{transform:translateY(-5px);}
+.philosophy-origin{margin-bottom:22px;}
+@media(min-width:1151px){
+.opening-screen .opening-bio{padding-left:9%;padding-right:4.5%;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:2.6%;}
+.opening-screen .bio-credentials{padding-left:3%;grid-template-columns:minmax(0,.99fr) minmax(0,1.01fr);column-gap:16px;}
+}
+@media(max-width:760px){.opening-video-toggle svg{width:38px;height:38px}.opening-philosophy h2,.philosophy-origin{transform:none}.philosophy-origin{margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){.opening-video-toggle svg{transition:none}}
+
+
+/* Introduction only; preserve the existing shared project system. */
+.opening-screen .credential-group h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
+.philosophy-steps>div{align-items:start;}
+.philosophy-steps dt{line-height:1.18;}
+.philosophy-steps dd{padding-top:2px;}
+@media(min-width:761px){.opening-philosophy h2,.philosophy-origin{transform:translateY(-8px);}.philosophy-origin{margin-bottom:25px;}}
+@media(min-width:1151px){
+.opening-screen .opening-bio{padding-left:10.5%;padding-right:2.8%;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:2.6%;}
+.opening-screen .bio-copy h2{font-size:clamp(37px,4.3vw,62px);}
+.opening-screen .bio-credentials{padding-left:2.7%;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);column-gap:16px;}
+}
+@media(max-width:760px){.philosophy-steps dd{padding-top:1px;}}
+
+
+/* Owner-selectable DOM order; retain full-width reel proportions. */
+.opening-screen.bio-first{min-height:0}.opening-screen.bio-first .opening-bio{flex:none}.opening-screen.bio-first .opening-video{height:auto;aspect-ratio:20/9;width:100%;object-fit:cover}

@@ -44,3 +44,25 @@ __pycache__/
 *.zip
 !sites/club/public/buildfest/BuildFest_Support_Plugin.zip
 !sites/*/public/*/sample-exportify/Exportify_Test.zip
+
+# Portfolio output and private authoring inputs
+sites/personal/src/portfolio/projects/*/previews/
+sites/personal/src/portfolio/projects/*/assets/originals/
+sites/personal/src/portfolio/projects/*/content/source-notes.md
+sites/personal/src/portfolio/projects/*/project-notes.md
+sites/personal/src/portfolio/.studio-history/
+sites/personal/public/__studio/
+sites/personal/public/shared/
+sites/personal/public/portfolio-version.json
+sites/personal/public/roses-of-the-rubble/
+sites/personal/public/cicadas/
+sites/personal/public/neighbors-of-the-past/
+sites/personal/public/social-impact-buildfest/
+sites/personal/public/arrrduino/
+sites/personal/public/moonlight-opera/
+sites/personal/public/presidio/
+sites/personal/public/tedx/
+sites/personal/public/photography/
+
+# Local review downloads
+/output/

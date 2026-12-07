@@ -80,18 +80,15 @@ def main():
     coachella = (ROOT / 'sites/coachella/public/coachella/index.html').read_text()
     check('../acl/' not in coachella, 'Coachella still borrows ACL assets')
     personal = Markup((ROOT / 'sites/personal/public/index.html').read_text())
-    inputs = {a.get('name'): a for t, a in personal.tags if t == 'input'}
     forms = [a for t, a in personal.tags if t == 'form']
-    check(len(forms) == 1 and forms[0].get('method') == 'POST' and 'data-netlify' not in forms[0] and forms[0].get('action') == '/thanks/', 'Form configuration incorrect')
-    check(inputs['email'].get('type') == 'email' and 'required' in inputs['email'], 'Email validation missing')
-    check(inputs['consent'].get('value') == 'yes' and 'required' in inputs['consent'] and 'checked' not in inputs['consent'], 'Consent is not explicit opt-in')
-    check(inputs['consent_version'].get('value') == 'v1' and 'bot-field' in inputs, 'Consent version/honeypot missing')
-    check(all('disabled' in inputs[name] for name in ('email', 'consent'))
-          and all('disabled' in a for t, a in personal.tags if t == 'button' and a.get('type') == 'submit'),
-          'Signup must remain paused until a backend is configured')
-    project_links = {a.get('href') for t, a in personal.tags if t == 'a'}
-    for required in ('https://coolstrangersclub.com/', '/PhotoNotes', '/acl', '/coachella'):
-        check(required in project_links, f'Missing migrated project link: {required}')
+    check(not forms, 'Portfolio must not collect subscribers without an approved backend')
+    personal_text = (ROOT / 'sites/personal/public/index.html').read_text()
+    check('<portfolio-card ' in personal_text and 'opening-screen' in personal_text,
+          'Build the canonical Portfolio Studio source before validation')
+    # Essential applications remain routing contracts; they are no longer the portfolio's directory.
+    worker = (ROOT / 'workers/personal.mjs').read_text()
+    check('env.PHOTO_NOTES.fetch(request)' in worker and 'projectRedirect(url' in worker,
+          'Essential application routing was removed')
     print(f'{checks} checks; {len(errors)} failures')
     for error in errors:
         print('FAIL:', error)

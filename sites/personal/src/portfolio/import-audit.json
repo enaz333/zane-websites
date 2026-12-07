@@ -1,0 +1,553 @@
+{
+  "source": "Owner-supplied Portfolio Studio, December 6, 2026",
+  "excluded": [
+    "assets/originals",
+    "source-notes.md",
+    "project-notes.md",
+    "revision-log.md",
+    ".studio-history",
+    "design-system/reference",
+    "dist",
+    "previews",
+    "unreferenced derivatives",
+    "editorial/REVISION-LOG.md"
+  ],
+  "files": [
+    {
+      "path": "design-system/styles/home.css",
+      "sha256": "c45e70e3aff4442740a683de33672d07f9a3ea89ef501508ba91c1f0383e8e76",
+      "bytes": 29841,
+      "currentSha256": "c45e70e3aff4442740a683de33672d07f9a3ea89ef501508ba91c1f0383e8e76"
+    },
+    {
+      "path": "design-system/styles/card.css",
+      "sha256": "329ee08db85ac399571d178aac76f35dad874bd63b28322dc1ede437988ea3bc",
+      "bytes": 42486,
+      "currentSha256": "329ee08db85ac399571d178aac76f35dad874bd63b28322dc1ede437988ea3bc"
+    },
+    {
+      "path": "design-system/styles/detail.css",
+      "sha256": "cda7a14d595466d23bf0f349ae520c3eee349289573498fb42f28e8e913c97c2",
+      "bytes": 14407,
+      "currentSha256": "cda7a14d595466d23bf0f349ae520c3eee349289573498fb42f28e8e913c97c2"
+    },
+    {
+      "path": "design-system/styles/print.css",
+      "sha256": "2c13d74bd7aa4c759eaaac70924d5b4991f1684072ad0d70dbcb5cf93945be15",
+      "bytes": 16261,
+      "currentSha256": "24ca011659a45ba57dc695cf034fec15fbbe260f4c6e2d74173de698df6c2fe0"
+    },
+    {
+      "path": "design-system/components/project-shelf.js",
+      "sha256": "bce27322749c96f414998b6302f1cfdb6cd86865fa32362b0583e28b489560b6",
+      "bytes": 5823,
+      "currentSha256": "bce27322749c96f414998b6302f1cfdb6cd86865fa32362b0583e28b489560b6"
+    },
+    {
+      "path": "design-system/components/portfolio-card.js",
+      "sha256": "f5ffb4706e2d4df621f1657d5af8f0d66801a7ec4d5bd15da69aa2c735a15a5a",
+      "bytes": 12706,
+      "currentSha256": "f5ffb4706e2d4df621f1657d5af8f0d66801a7ec4d5bd15da69aa2c735a15a5a"
+    },
+    {
+      "path": "editorial/LAYOUT-GUIDE.md",
+      "sha256": "608858a04354c05922bfda6ae0296c8444f7e1ade3b0eaf80ae51917e761faf0",
+      "bytes": 3126,
+      "currentSha256": "608858a04354c05922bfda6ae0296c8444f7e1ade3b0eaf80ae51917e761faf0"
+    },
+    {
+      "path": "templates/new-project/editorial.html",
+      "sha256": "2acf14ba6971f9d8aebffbc9393c47674b81077a95c845950974a405163002e2",
+      "bytes": 351,
+      "currentSha256": "2acf14ba6971f9d8aebffbc9393c47674b81077a95c845950974a405163002e2"
+    },
+    {
+      "path": "templates/new-project/project.json",
+      "sha256": "0c02cdba27e55cd363059203074edf4445255c9fb357c50970d61d9e904d0f59",
+      "bytes": 395,
+      "currentSha256": "0c02cdba27e55cd363059203074edf4445255c9fb357c50970d61d9e904d0f59"
+    },
+    {
+      "path": "templates/new-project/blocks.json",
+      "sha256": "d0b43899b26aeb4041ebbb5a7b7e40c3a93738e76b2827133de6daddb75e2a1e",
+      "bytes": 182,
+      "currentSha256": "d0b43899b26aeb4041ebbb5a7b7e40c3a93738e76b2827133de6daddb75e2a1e"
+    },
+    {
+      "path": "templates/new-project/MANIFEST-GUIDE.md",
+      "sha256": "99a37b8561e94d0a38c578648c7a154d498e1108f616b97c1ee60771bf761635",
+      "bytes": 5726,
+      "currentSha256": "99a37b8561e94d0a38c578648c7a154d498e1108f616b97c1ee60771bf761635"
+    },
+    {
+      "path": "design-system/tokens.json",
+      "sha256": "c3c6f5d30bf1beac56b18aeaa331bd22763996b570a7d81d979282288f07e84c",
+      "bytes": 1122,
+      "currentSha256": "c3c6f5d30bf1beac56b18aeaa331bd22763996b570a7d81d979282288f07e84c"
+    },
+    {
+      "path": "site/site-config.json",
+      "sha256": "847432e75283d5d93939d0622d650a0d1c8136a0773b60332e4ec1ea3a3c3333",
+      "bytes": 373,
+      "currentSha256": "847432e75283d5d93939d0622d650a0d1c8136a0773b60332e4ec1ea3a3c3333"
+    },
+    {
+      "path": "site/homepage/opening.json",
+      "sha256": "08dda33e2590a69b94d9bb3374eea1b766a0d56eced7761e23ec2f88300fb852",
+      "bytes": 3454,
+      "currentSha256": "08dda33e2590a69b94d9bb3374eea1b766a0d56eced7761e23ec2f88300fb852"
+    },
+    {
+      "path": "site/homepage/opening.html",
+      "sha256": "7401a63deb77b73bf97bed06196e18d79f26f54aebbda1bf81968d03d54f490a",
+      "bytes": 1589,
+      "currentSha256": "7401a63deb77b73bf97bed06196e18d79f26f54aebbda1bf81968d03d54f490a"
+    },
+    {
+      "path": "site/homepage/opening.css",
+      "sha256": "e54cd802da75a6a146229d8e6e46a4efa0e1499ce7052e7af757eefa520fd98d",
+      "bytes": 10293,
+      "currentSha256": "e54cd802da75a6a146229d8e6e46a4efa0e1499ce7052e7af757eefa520fd98d"
+    },
+    {
+      "path": "site/homepage/tuning.css",
+      "sha256": "c6a13f115facfba7d06c5ccc1b84fefe575ee9f4b020af148c1a70eb81ff9501",
+      "bytes": 2588,
+      "currentSha256": "c6a13f115facfba7d06c5ccc1b84fefe575ee9f4b020af148c1a70eb81ff9501"
+    },
+    {
+      "path": "site/homepage/opening.js",
+      "sha256": "cc79d2b7e80973bc4eb8cb6813b8a017cdb3b8bfcc60e84fed5836de3e80466f",
+      "bytes": 902,
+      "currentSha256": "cc79d2b7e80973bc4eb8cb6813b8a017cdb3b8bfcc60e84fed5836de3e80466f"
+    },
+    {
+      "path": "site/homepage/work-heading.html",
+      "sha256": "872c7f4b467df2e319fa88f6a72e4b748ea6c59bfe3fa9b58977e6f3d30d7847",
+      "bytes": 51,
+      "currentSha256": "872c7f4b467df2e319fa88f6a72e4b748ea6c59bfe3fa9b58977e6f3d30d7847"
+    },
+    {
+      "path": "site/homepage/footer.html",
+      "sha256": "aded83ec2b847faa39e80c3cf7bbc83bc4fade029c0f0c074be746ca194cff2d",
+      "bytes": 88,
+      "currentSha256": "da0526bd2d5c27800f6a0263fc13ea48671d74464f2b40b141d52f11a896dc29"
+    },
+    {
+      "path": "studio-hub/index.html",
+      "sha256": "d6bd4deeb95e9947ce7a1a298a3f8dfea498b0de235ddb3b8d8cd598a0909de0",
+      "bytes": 40007,
+      "currentSha256": "c125473eac3ea2fc7f914da5df1fa5f932c69e2b9cd7479aee76500ac0908600"
+    },
+    {
+      "path": "site/homepage/assets/intro.mp4",
+      "sha256": "15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4",
+      "bytes": 8944610,
+      "currentSha256": "15fe9b0d1ffbf9c016dc655948625db9bb532fbcd192c83539f27ca81192b5f4"
+    },
+    {
+      "path": "site/homepage/assets/intro-poster.jpg",
+      "sha256": "a612766c5d339e4857dd3c49180e3e0f5be18e60394e07cfd45e81366069e0aa",
+      "bytes": 60986,
+      "currentSha256": "4d6b1e1426583c29f7200f6bc4edc43263ec6493d7ddfc138d71b0a4800f50df"
+    },
+    {
+      "path": "site/homepage/assets/childhood-wall.jpg",
+      "sha256": "fcfd597ed8baf81d29013e46785fa215bca520cf6fba63335bb2079dff311b02",
+      "bytes": 113543,
+      "currentSha256": "fcfd597ed8baf81d29013e46785fa215bca520cf6fba63335bb2079dff311b02"
+    },
+    {
+      "path": "projects/arrrduino/project.json",
+      "sha256": "a4e6f10254cd1576873c6874edc8dd7af41e545aa6b72775857c759991b1c3f7",
+      "bytes": 2467,
+      "currentSha256": "75d793af923f920227c3bd31750c1e0ad04eca482a7886ee57ce1c110717b522"
+    },
+    {
+      "path": "projects/arrrduino/content/editorial.html",
+      "sha256": "41bb3d8aeaa85db0ac5faa1ff9ef7780fd6ec121e33deefd441ca1ff6c774717",
+      "bytes": 2748,
+      "currentSha256": "41bb3d8aeaa85db0ac5faa1ff9ef7780fd6ec121e33deefd441ca1ff6c774717"
+    },
+    {
+      "path": "projects/arrrduino/content/project.css",
+      "sha256": "e1c552ab171dcf8dcfd1b20d4aaa41e070f882a8b33dad1aab0e4565046ceb12",
+      "bytes": 2636,
+      "currentSha256": "e1c552ab171dcf8dcfd1b20d4aaa41e070f882a8b33dad1aab0e4565046ceb12"
+    },
+    {
+      "path": "projects/arrrduino/assets/web/website-1.png",
+      "sha256": "7d8bc7cf1cc5ef57e9239f9ab6eec7714c31c62768c58b97f53b3970773e2b53",
+      "bytes": 1950329,
+      "currentSha256": "b6f99b684d9965c3068c62f3fe7215e84800f47e890db8d6e7ce13c4b7d42c7a"
+    },
+    {
+      "path": "projects/arrrduino/assets/web/website-2.png",
+      "sha256": "d724df17be447e780295e9b15d82891e19392139fa35fa70986efb809f8d1bbc",
+      "bytes": 2547801,
+      "currentSha256": "e467da746b9b9b4cebfffa9d046a71535f93c6248cce18e9af62e00d2c00f64a"
+    },
+    {
+      "path": "projects/arrrduino/assets/web/website-3.png",
+      "sha256": "231e52f88d06cabef6ed527cd9385218dbedab9d94a8b5c631119ea12324f906",
+      "bytes": 1327269,
+      "currentSha256": "50d84c18fdbda72302210989526a28ade7d6d66f0bf73ba83bcb11509a11c033"
+    },
+    {
+      "path": "projects/arrrduino/assets/web/website-4.jpg",
+      "sha256": "2f16007197dce9208ca94315d891e333e9a38db7d2f7b18884864039abe48301",
+      "bytes": 287680,
+      "currentSha256": "3bed6a57677375416f8a44a52be373b3360aa873e396d5519be265b55fa58d32"
+    },
+    {
+      "path": "projects/cicadas/project.json",
+      "sha256": "a34a56efbedb57e0ad7c66285f66e98367a4e978923efbfd006a8888a2983b43",
+      "bytes": 2240,
+      "currentSha256": "2b01b9e280dc81da9c89cef6aec313938f866417709c9e2c663ed7a40726e91a"
+    },
+    {
+      "path": "projects/cicadas/content/editorial.html",
+      "sha256": "b2a30fbe2b1c62fd9232b1792d06949e45930582cbbb38936a7bba8fd9f4946d",
+      "bytes": 2832,
+      "currentSha256": "b2a30fbe2b1c62fd9232b1792d06949e45930582cbbb38936a7bba8fd9f4946d"
+    },
+    {
+      "path": "projects/cicadas/content/project.css",
+      "sha256": "b228a818591382921c794f20dd49a1d7186472bdca975958de128ed326c7c334",
+      "bytes": 2672,
+      "currentSha256": "b228a818591382921c794f20dd49a1d7186472bdca975958de128ed326c7c334"
+    },
+    {
+      "path": "projects/cicadas/assets/web/tree-map/cicada-tree-map.js",
+      "sha256": "d44ac2a1339e6370de6a3833f9f93496590b45f35640b81258ca9dd443fe3bcc",
+      "bytes": 26638,
+      "currentSha256": "d44ac2a1339e6370de6a3833f9f93496590b45f35640b81258ca9dd443fe3bcc"
+    },
+    {
+      "path": "projects/cicadas/assets/web/website-1.jpg",
+      "sha256": "d57881ea433a6eb9c2b5302f9dde9ccd8a5f867560f4845efc8a5c7a4cc71b75",
+      "bytes": 636847,
+      "currentSha256": "827ff1a55161ac5c7232b076bd5b7eea17328288af3aec85045bada1110f714a"
+    },
+    {
+      "path": "projects/cicadas/assets/web/website-2.jpg",
+      "sha256": "13d33eff268e626afe06bb21848807cf6d58fcb41fb33ddbe0e40bbe6041b95e",
+      "bytes": 837883,
+      "currentSha256": "4649dd9d22e0977f2b597166c62b3932394d2ff3776549c2ebf7f4e88144178a"
+    },
+    {
+      "path": "projects/cicadas/assets/web/website-3.jpg",
+      "sha256": "74d0842ef779b3591a40e4f7266a236fa88a7494f80d1e2c46bc041362f39993",
+      "bytes": 566334,
+      "currentSha256": "1587d35f51b5ad27f03bf623f4a19fe97439f2fd2f2bb2012c1f2d863a400f90"
+    },
+    {
+      "path": "projects/moonlight-opera/project.json",
+      "sha256": "81beddb5105415d209f38d2760bb276ab9926b5b1024e013941c39f28259abff",
+      "bytes": 1651,
+      "currentSha256": "282d9fc117ca5e5cc5b22c4b722db0bc733f0445333ff8fbae5af1c1c1ff9b2e"
+    },
+    {
+      "path": "projects/moonlight-opera/content/editorial.html",
+      "sha256": "2ee5de42ce510ad890af93a828c585cbfb83ce1765978ad6d4ff790c49215da0",
+      "bytes": 1588,
+      "currentSha256": "2ee5de42ce510ad890af93a828c585cbfb83ce1765978ad6d4ff790c49215da0"
+    },
+    {
+      "path": "projects/moonlight-opera/content/project.css",
+      "sha256": "c45cb6c2e5c9e8dfac233adfb2212d4dfd74a603598dc88073291a4419835538",
+      "bytes": 1647,
+      "currentSha256": "c45cb6c2e5c9e8dfac233adfb2212d4dfd74a603598dc88073291a4419835538"
+    },
+    {
+      "path": "projects/moonlight-opera/assets/web/process.svg",
+      "sha256": "7c84c1e08c5604d797dd95d0870013c6087e50661f767a196690d5cf4ba8ca42",
+      "bytes": 3782,
+      "currentSha256": "7c84c1e08c5604d797dd95d0870013c6087e50661f767a196690d5cf4ba8ca42"
+    },
+    {
+      "path": "projects/neighbors-of-the-past/project.json",
+      "sha256": "6a1f0556d81a2e1f71ead472472d4d472a2c4f853dbaca4827d63cbbdf3ebaff",
+      "bytes": 2249,
+      "currentSha256": "4a5a87168b2a7a5607605cf078fe579d661e6335e39d6f06200ad2126228cf08"
+    },
+    {
+      "path": "projects/neighbors-of-the-past/content/editorial.html",
+      "sha256": "6012897d909ef81daf7663135b9e13050108291a1a4eadabf9d07ac5fe762ad6",
+      "bytes": 1954,
+      "currentSha256": "6012897d909ef81daf7663135b9e13050108291a1a4eadabf9d07ac5fe762ad6"
+    },
+    {
+      "path": "projects/neighbors-of-the-past/content/project.css",
+      "sha256": "b710e2976ead791c9ba87910d1a1cda2bb326a85e291139a03d5f6f05bd1e785",
+      "bytes": 2990,
+      "currentSha256": "b710e2976ead791c9ba87910d1a1cda2bb326a85e291139a03d5f6f05bd1e785"
+    },
+    {
+      "path": "projects/neighbors-of-the-past/assets/web/website-1.jpg",
+      "sha256": "4e1281491f3e9decbb131b3eafa633fa018fca17a4cbd598a88ce5854dec7891",
+      "bytes": 222228,
+      "currentSha256": "faba1116200bcb0b8df9db5dd16235cac1b9b285ac84203a52a549c7cd5e9c2c"
+    },
+    {
+      "path": "projects/neighbors-of-the-past/assets/web/website-2.jpg",
+      "sha256": "0758ff6e81b32e3266c6c2fd38e3f41edf1fe97668c4fd7086cee9957368db1b",
+      "bytes": 264397,
+      "currentSha256": "b3549986f6f715954faa21a58194fe9c977784a61859a85202d2ae48e4fa50f4"
+    },
+    {
+      "path": "projects/neighbors-of-the-past/assets/web/website-3.jpg",
+      "sha256": "6599fe746c71d1e298eaeebbf83733727d3eb3989f866e14390cc21a141277a3",
+      "bytes": 240341,
+      "currentSha256": "a90bceba0c4fd7148e43520c4357b08ea971107e3877ce70fd926d1f976529e6"
+    },
+    {
+      "path": "projects/photography/project.json",
+      "sha256": "c8dea6804c5c1e91313956f888264e3567289b65b769b93dc12a277869fc314c",
+      "bytes": 1793,
+      "currentSha256": "b1ed8232eac90cf5f64775a606e81139689f00229616d1137af685817f2af8c4"
+    },
+    {
+      "path": "projects/photography/content/editorial.html",
+      "sha256": "e34acfa03bc31625821d42a84aeb06492badd37ee4e746d70f22c46e5c8361ca",
+      "bytes": 644,
+      "currentSha256": "e34acfa03bc31625821d42a84aeb06492badd37ee4e746d70f22c46e5c8361ca"
+    },
+    {
+      "path": "projects/photography/content/project.css",
+      "sha256": "5e5888acce98b1f37088b98b12751e7d2c229cabffc3ea4e69218401ca925877",
+      "bytes": 354,
+      "currentSha256": "5e5888acce98b1f37088b98b12751e7d2c229cabffc3ea4e69218401ca925877"
+    },
+    {
+      "path": "projects/photography/assets/web/website-1.jpg",
+      "sha256": "3e68c82c7bf9b53908791ad5882466a37ca616c6efb60dadccfcb2203f67a2d1",
+      "bytes": 459587,
+      "currentSha256": "1e3a028de6b0371f3223f6a0a3e2c0670a45ec9ccb606591a19af7a32936d6c0"
+    },
+    {
+      "path": "projects/photography/assets/web/website-2.jpg",
+      "sha256": "1a5ccf9e359608ac068fcdb5e3b89c32fc7d28c5ac60510be3e24cfb2325201d",
+      "bytes": 1593599,
+      "currentSha256": "a0cb841ffcf2340e949bfc350f2093bbf3786c343dad65ee98eb69fb0add150e"
+    },
+    {
+      "path": "projects/photography/assets/web/website-3.jpg",
+      "sha256": "9f001955b3e8c983fb2af27ff6bb1d64ff476e779ff9bb72e9c23374e76343c0",
+      "bytes": 593454,
+      "currentSha256": "b8444d2cdfabe85950d294818d9bf4b48944d601ad69498e4015b72476a08fd7"
+    },
+    {
+      "path": "projects/presidio/project.json",
+      "sha256": "f17e01878506a62e03a9b2209b731c0930f835e33907a1bc1a63e7d06387995f",
+      "bytes": 1485,
+      "currentSha256": "2b2d89cf6e86a445cf884ee76feec0c1bceb51637839e4d6373f96a2763c4cf8"
+    },
+    {
+      "path": "projects/presidio/content/editorial.html",
+      "sha256": "87acb738945cc897971aad3cfec16d49c050f8c541baa7cdfbd722ee26f61480",
+      "bytes": 1637,
+      "currentSha256": "87acb738945cc897971aad3cfec16d49c050f8c541baa7cdfbd722ee26f61480"
+    },
+    {
+      "path": "projects/presidio/content/project.css",
+      "sha256": "4dd6c4d2e7061576d64947d51f89d369c3e0bf013a4449c47d5a5d303b2cd6ef",
+      "bytes": 1670,
+      "currentSha256": "4dd6c4d2e7061576d64947d51f89d369c3e0bf013a4449c47d5a5d303b2cd6ef"
+    },
+    {
+      "path": "projects/presidio/assets/web/process.svg",
+      "sha256": "9bc1c1cdf6ca48d5ca11477d56ea76d4d9bd59923145fb15e235e372f7ddcf1f",
+      "bytes": 2979,
+      "currentSha256": "9bc1c1cdf6ca48d5ca11477d56ea76d4d9bd59923145fb15e235e372f7ddcf1f"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/project.json",
+      "sha256": "25a12b005afcef511f70866f8859525a506aef68bc5b46e23497eab111c369f7",
+      "bytes": 3210,
+      "currentSha256": "2c501ec3e39663446de14936765150c0bb2ddeaff31110e5f1464269652dfc36"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/content/editorial.html",
+      "sha256": "018363bb93b2d1b10bdc28e58f892cfc11b78a4fb17e514f62172295c1f1ec55",
+      "bytes": 2062,
+      "currentSha256": "018363bb93b2d1b10bdc28e58f892cfc11b78a4fb17e514f62172295c1f1ec55"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/content/project.css",
+      "sha256": "c560b873d13dc1e051910c490f88591f0caf2e51d7b51a1de45fad445fb2db3c",
+      "bytes": 1335,
+      "currentSha256": "c560b873d13dc1e051910c490f88591f0caf2e51d7b51a1de45fad445fb2db3c"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/actor-editorial.jpg",
+      "sha256": "630524cd7aba606a98f3fbe3bec33946fe1879dd1d070a9f2259916a19fe42d5",
+      "bytes": 59367,
+      "currentSha256": "630524cd7aba606a98f3fbe3bec33946fe1879dd1d070a9f2259916a19fe42d5"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/actor.jpg",
+      "sha256": "630524cd7aba606a98f3fbe3bec33946fe1879dd1d070a9f2259916a19fe42d5",
+      "bytes": 59367,
+      "currentSha256": "630524cd7aba606a98f3fbe3bec33946fe1879dd1d070a9f2259916a19fe42d5"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/automaton-detail.jpg",
+      "sha256": "e1f367da1638ee49f4f792b39719d902d6d5bc0ac2462d073027946cb37c3639",
+      "bytes": 87305,
+      "currentSha256": "e1f367da1638ee49f4f792b39719d902d6d5bc0ac2462d073027946cb37c3639"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/automaton.jpg",
+      "sha256": "e1f367da1638ee49f4f792b39719d902d6d5bc0ac2462d073027946cb37c3639",
+      "bytes": 87305,
+      "currentSha256": "e1f367da1638ee49f4f792b39719d902d6d5bc0ac2462d073027946cb37c3639"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/flowers.jpg",
+      "sha256": "94271237c704639207a67dc3e81fa4481c581965c14318ea094c7e3722b12c1e",
+      "bytes": 72044,
+      "currentSha256": "94271237c704639207a67dc3e81fa4481c581965c14318ea094c7e3722b12c1e"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/hero-mobile.jpg",
+      "sha256": "505b1d0b060fa5616ce3813843ba3904c48df565ad7901ea6721dc51f88d3952",
+      "bytes": 124563,
+      "currentSha256": "505b1d0b060fa5616ce3813843ba3904c48df565ad7901ea6721dc51f88d3952"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/hero.jpg",
+      "sha256": "0a6623c24aecd45d368df87659cc09f929a42700774a62e896fff417326932da",
+      "bytes": 444154,
+      "currentSha256": "0a6623c24aecd45d368df87659cc09f929a42700774a62e896fff417326932da"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/print-actor.jpg",
+      "sha256": "630524cd7aba606a98f3fbe3bec33946fe1879dd1d070a9f2259916a19fe42d5",
+      "bytes": 59367,
+      "currentSha256": "630524cd7aba606a98f3fbe3bec33946fe1879dd1d070a9f2259916a19fe42d5"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/print-automaton-detail.jpg",
+      "sha256": "14a4a21964321060bbd4b6f43a439098d4a9e6452b517092466b1b1b43079113",
+      "bytes": 33475,
+      "currentSha256": "14a4a21964321060bbd4b6f43a439098d4a9e6452b517092466b1b1b43079113"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/print-hero.jpg",
+      "sha256": "0a6623c24aecd45d368df87659cc09f929a42700774a62e896fff417326932da",
+      "bytes": 444154,
+      "currentSha256": "0a6623c24aecd45d368df87659cc09f929a42700774a62e896fff417326932da"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/puzzles-editorial.jpg",
+      "sha256": "18c389bf3256b1bbbd0d1973cf7f4fc516ade603fd72d55cd1256f6341f06913",
+      "bytes": 83600,
+      "currentSha256": "18c389bf3256b1bbbd0d1973cf7f4fc516ade603fd72d55cd1256f6341f06913"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/puzzles.jpg",
+      "sha256": "18c389bf3256b1bbbd0d1973cf7f4fc516ade603fd72d55cd1256f6341f06913",
+      "bytes": 83600,
+      "currentSha256": "18c389bf3256b1bbbd0d1973cf7f4fc516ade603fd72d55cd1256f6341f06913"
+    },
+    {
+      "path": "projects/roses-of-the-rubble/assets/web/virtual.jpg",
+      "sha256": "0cbe4883388ca0b573ad0d91dd7ab5865d73aa362bc353a5ae7f173d28a67b0f",
+      "bytes": 56116,
+      "currentSha256": "0cbe4883388ca0b573ad0d91dd7ab5865d73aa362bc353a5ae7f173d28a67b0f"
+    },
+    {
+      "path": "projects/social-impact-buildfest/project.json",
+      "sha256": "79bb6c62b357ae6762bb37d215d9eafe53f072d2cb1606207c06310e08155da0",
+      "bytes": 2578,
+      "currentSha256": "ee28702ff7bcb3c52f4a474f3de1629f5f2d7eee914ea00df084cd265eab9e8e"
+    },
+    {
+      "path": "projects/social-impact-buildfest/content/editorial.html",
+      "sha256": "5320e6136d2f4a547c8d421d3c9f042f68049b746d2d538bd4fa26146ee6db1a",
+      "bytes": 2926,
+      "currentSha256": "5320e6136d2f4a547c8d421d3c9f042f68049b746d2d538bd4fa26146ee6db1a"
+    },
+    {
+      "path": "projects/social-impact-buildfest/content/project.css",
+      "sha256": "6d7bf6b2773f5d174a7f21530a0a47ad49c66b459eabc33ee6b22be03a181fa2",
+      "bytes": 3481,
+      "currentSha256": "6d7bf6b2773f5d174a7f21530a0a47ad49c66b459eabc33ee6b22be03a181fa2"
+    },
+    {
+      "path": "projects/social-impact-buildfest/assets/web/website-1.jpg",
+      "sha256": "a4a691fed3111e806d5d636a350637a57a7303da8b132f2a3b36d964a71cedb4",
+      "bytes": 589341,
+      "currentSha256": "77322ae12bdf63e1ce9a92108c27b804519b628e3ff83f0a9683c6da7abcebe9"
+    },
+    {
+      "path": "projects/social-impact-buildfest/assets/web/website-2.jpg",
+      "sha256": "93c75b486abea6e5513e886eda63227c54e5eac49752e632057e713717c9af68",
+      "bytes": 426170,
+      "currentSha256": "93c75b486abea6e5513e886eda63227c54e5eac49752e632057e713717c9af68"
+    },
+    {
+      "path": "projects/social-impact-buildfest/assets/web/website-3.jpeg",
+      "sha256": "f8fe71621ae3f702fa130e89b76ff1f0b0a1862bbaf9ae0d5d4ed3dee7afce8b",
+      "bytes": 668533,
+      "currentSha256": "38c1e8988958f339db5d8be7a0ae4c063b13d8ffc22087ba8fe081eca00f170c"
+    },
+    {
+      "path": "projects/social-impact-buildfest/assets/web/website-4.jpeg",
+      "sha256": "5f41f38102dd4b68540947525d9b0574d0387a103562d41e6a0c2e90cae1c76b",
+      "bytes": 723824,
+      "currentSha256": "532a76a9064192d6e5143a3e16868427bb528e7efa12597a575525577706d7e0"
+    },
+    {
+      "path": "projects/tedx/project.json",
+      "sha256": "bf8394c5b57d0a9d1057efec0248fa631fd86b429337948010f463eb6f78908d",
+      "bytes": 1989,
+      "currentSha256": "45346570dbec1060d5d4326df04c94794f60e1c9c10efc83735a3157eefda595"
+    },
+    {
+      "path": "projects/tedx/content/editorial.html",
+      "sha256": "6f460b88666336182e7cec0b6a4125b27be5b247204a5f795efe669371cfc00e",
+      "bytes": 2055,
+      "currentSha256": "6f460b88666336182e7cec0b6a4125b27be5b247204a5f795efe669371cfc00e"
+    },
+    {
+      "path": "projects/tedx/content/project.css",
+      "sha256": "9f13d0704fae762bf54c4c64980c13238161483b61453ed9ab207544bb985e9f",
+      "bytes": 2014,
+      "currentSha256": "9f13d0704fae762bf54c4c64980c13238161483b61453ed9ab207544bb985e9f"
+    },
+    {
+      "path": "projects/tedx/assets/web/website-1.jpg",
+      "sha256": "dc02e5d95564fd79af9ae39d1cf72e9e2151d2d61997a6a16b1649c69db574aa",
+      "bytes": 406315,
+      "currentSha256": "ea0d8495634254a5432d662ea195345a730469854555632bd6aae66c65c5f202"
+    },
+    {
+      "path": "projects/tedx/assets/web/website-2.jpg",
+      "sha256": "4fcf9aad3d92aa6d6750e86113c5c56d56008241ec35dba780bf88d20716d7f1",
+      "bytes": 40787,
+      "currentSha256": "cb7aa9eba64b7768922ecd29f489daf128c2cd2a22522214669b1b313ddf3da6"
+    },
+    {
+      "path": "projects/tedx/assets/web/website-3.jpg",
+      "sha256": "722cf0b5c5195260b3a90bd6dc4933498fc96dcd16b55d9c5c1ea95f9f9b264e",
+      "bytes": 188196,
+      "currentSha256": "e2c02dd66cfad7a8532612a8f3d6bd974ef90cdd7b8c14916406eaa8277f9431"
+    }
+  ],
+  "note": "Hashes identify imported supplied versions. The editor adapter and footer were subsequently changed. Legacy Python renderers remain in the owner-supplied archive; lib/render.mjs is authoritative here.",
+  "sanitization": {
+    "preparedImagesWithMetadataRemoved": 20,
+    "pixelDataReencoded": false,
+    "originalsModified": false
+  },
+  "publicDocumentationCleanup": {
+    "files": [
+      "design-system/DESIGN-SYSTEM.md",
+      "editorial/PREFERENCES.md",
+      "editorial/WRITING-GUIDE.md"
+    ],
+    "policy": "Retain technical design and writing conventions; exclude private feedback history, candidate/retired preference logs and application-planning references. Original supplied documents remain outside public Git."
+  }
+}

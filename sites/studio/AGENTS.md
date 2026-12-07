@@ -1,4 +1,6 @@
-# Zane Studio
+# Web App Builder
+
+This is the existing agentic builder, historically named Zane Studio. Keep its `zane-studio` Worker, private hostname, D1 data, Access configuration and disabled execution gates. Portfolio Studio is a separate manual editor under the personal Worker's `/studio`; do not combine the backends.
 
 Read [Studio architecture](../../docs/studio.md), [Security](../../SECURITY.md), and the [Brand Kit](../../design/BRAND.md).
 Keep browser assets in public/, Worker code under workers/, and D1 migrations outside public/.

@@ -1,0 +1,1 @@
+[data-editorial="photography"] .photography-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}[data-editorial="photography"] figure{margin:0}[data-editorial="photography"] img{display:block;width:100%;height:auto}@media(max-width:760px){[data-editorial="photography"] .photography-grid{grid-template-columns:1fr}}

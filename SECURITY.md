@@ -12,7 +12,7 @@ If a credential enters Git, revoke or rotate it promptly and review where it was
 
 ## Publishing
 
-Pull requests run validation with read-only access. Production publishes a pinned commit from protected main and uses the cloudflare-production environment. Keep Cloudflare tokens in that environment with the narrowest account and zone scope. Review the commit and changes to the registry, workflows, and deploy scripts before approving an environment run.
+Pull requests run validation with read-only access. Production publishes a pinned commit from protected main. Engineering releases use the owner-reviewed cloudflare-production environment. The owner-approved exception for constrained Studio content uses portfolio-studio-production after independent diff validation and required CI; see [Studio automatic publishing](docs/studio-auto-publishing.md). Keep Cloudflare tokens in that environment with the narrowest account and zone scope. Review the commit and changes to the registry, workflows, and deploy scripts before approving an environment run.
 
 Keep production publishing disabled until Cloudflare staging verification is complete and the owner authorizes it. Keep subscriber collection disabled until its replacement backend and consent handling are verified. See [publishing setup](docs/publishing.md) for the approval flow.
 

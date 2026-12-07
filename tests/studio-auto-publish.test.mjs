@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadLocal} from '../scripts/build_portfolio.mjs';
+import {eligible} from '../scripts/studio_auto_publish.mjs';
+const base=await loadLocal(),prefix='sites/personal/src/portfolio/';
+function change(path,edit){const after=structuredClone(base);const c=JSON.parse(after.files[path]);edit(c);after.files[path]=JSON.stringify(c);return after;}
+const project='projects/roses-of-the-rubble/project.json';
+test('existing Studio copy and opening positioning are eligible',()=>{
+ assert(eligible(base,change(project,c=>c.description='A revised public description.'),[prefix+project]));
+ assert(eligible(base,change('site/homepage/opening.json',c=>c.bioPosition=c.bioPosition==='above'?'below':'above'),[prefix+'site/homepage/opening.json']));
+});
+test('code, routes, private namespaces and unselected media require manual review',()=>{
+ assert.throws(()=>eligible(base,base,['workers/personal.mjs']));
+ assert.throws(()=>eligible(base,base,[prefix+'projects/cicadas/assets/web/tree-map/cicada-tree-map.js']));
+ assert.throws(()=>eligible(base,change(project,c=>c.route='/different'),[prefix+project]));
+ assert.throws(()=>eligible(base,change(project,c=>c.pdf.pagination='unsafe'),[prefix+project]));
+ assert.throws(()=>eligible(base,change('media.json',c=>c.private={key:'private/originals/x'}),[prefix+'media.json']));
+ const hash='a'.repeat(64),key=`projects/roses-of-the-rubble/assets/web/import-${hash}.jpg`;
+ assert.throws(()=>eligible(base,change('media.json',c=>c[key]={key:`draft-media/roses-of-the-rubble/${hash}.jpg`,sha256:hash,type:'image/jpeg',size:1024}),[prefix+'media.json']));
+});
+test('unknown fields, invalid content and new project files are rejected',()=>{
+ assert.throws(()=>eligible(base,change(project,c=>c.script='arbitrary'),[prefix+project]));
+ assert.throws(()=>eligible(base,change(project,c=>c.description=''),[prefix+project]));
+ assert.throws(()=>eligible(base,base,[prefix+'projects/new-project/project.json']));
+ assert.throws(()=>eligible(base,change('site/site-config.json',c=>c.title='unreviewed'),[prefix+'site/site-config.json']));
+});
+
+test('selected valid upload can publish; originals and changed archive cannot',()=>{
+ const after=structuredClone(base),hash='b'.repeat(64),rel=`assets/web/import-${hash}.jpg`,path='projects/roses-of-the-rubble/'+rel;
+ const media=JSON.parse(after.files['media.json']);media[path]={key:`draft-media/roses-of-the-rubble/${hash}.jpg`,sha256:hash,type:'image/jpeg',size:1024};
+ after.files['media.json']=JSON.stringify(media);after.assets[path]=media[path];
+ const c=JSON.parse(after.files[project]);c.gallery.push({src:rel,alt:'Public prepared image'});after.files[project]=JSON.stringify(c);
+ assert(eligible(base,after,[prefix+project,prefix+'media.json']));
+ media[path].key='private/originals/'+hash;after.files['media.json']=JSON.stringify(media);
+ assert.throws(()=>eligible(base,after,[prefix+project,prefix+'media.json']));
+ const changed=change('media.json',m=>Object.values(m)[0].size++);
+ assert.throws(()=>eligible(base,changed,[prefix+'media.json']));
+});

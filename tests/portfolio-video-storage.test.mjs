@@ -17,7 +17,9 @@ const request=(path,data)=>new Request(origin+'/studio'+path,data===undefined?{}
 async function fixture(){const s=await loadLocal();s.commit='a'.repeat(40);return {PORTFOLIO_DATA:new MemoryBucket(),PORTFOLIO_FIXTURE_SOURCE:s,PORTFOLIO_FIXTURE_HISTORY:{[s.commit]:structuredClone(s)}};}
 const state=async env=>(await handler(request('/api/state'),env)).json();
 const payload=s=>({revision:s.revision,order:s.order,projects:s.projects,opening:s.opening,layout:s.layout});
-const video=await readFile(portfolioRoot+'/site/homepage/assets/intro.mp4');
+// A harmless free box makes this a new upload even after the original clip is published in R2.
+const fixtureTag=Buffer.concat([Buffer.alloc(8),Buffer.from('studio-test')]);fixtureTag.writeUInt32BE(fixtureTag.length,0);fixtureTag.write('free',4);
+const video=Buffer.concat([await readFile(portfolioRoot+'/site/homepage/assets/intro.mp4'),fixtureTag]);
 const hash=await digest(video);
 const upload=(env,revision,bytes=video,checksum=hash)=>handler(new Request(origin+'/studio/api/import-video',{method:'POST',headers:{Origin:origin,'X-Portfolio-Studio':'1','Content-Type':'video/mp4','X-Portfolio-Revision':revision,'X-Portfolio-SHA256':checksum},body:bytes}),env);
 

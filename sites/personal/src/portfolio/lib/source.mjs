@@ -24,7 +24,25 @@ export async function github(env,path,method='GET',body) {
   return response.status===204?null:response.json();
 }
 export async function head(env) {return (await github(env,'/git/ref/heads/main')).object.sha;}
-function decode64(value) {const bytes=Uint8Array.from(atob(value.replace(/\s/g,'')),c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+async function textBlobs(env,entries) {
+  const files={};
+  // Bounded GraphQL batches avoid one external request per canonical file.
+  for(let start=0;start<entries.length;start+=80) {
+    const batch=entries.slice(start,start+80);
+    const fields=batch.map((x,i)=>`f${i}:object(oid:${JSON.stringify(x.sha)}){... on Blob{oid byteSize isBinary isTruncated text}}`).join(' ');
+    const query=`query{repository(owner:"enaz333",name:"zane-websites"){${fields}}}`;
+    const response=await fetch('https://api.github.com/graphql',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+env.PORTFOLIO_GITHUB_TOKEN,Accept:'application/vnd.github+json','User-Agent':'Portfolio-Studio','Content-Type':'application/json'},body:JSON.stringify({query})});
+    if(!response.ok)throw Error(`GitHub source batch failed (${response.status}). Check the server connection.`);
+    const result=await response.json();
+    if(result.errors?.length||!result.data?.repository)throw Error('GitHub source batch could not be read completely.');
+    for(const [i,x]of batch.entries()) {
+      const blob=result.data.repository['f'+i];
+      if(!blob||blob.oid!==x.sha||blob.byteSize!==x.size||blob.isBinary||blob.isTruncated||typeof blob.text!=='string'||new TextEncoder().encode(blob.text).length!==x.size)throw Error('GitHub source blob was missing, truncated or changed.');
+      files[x.path]=blob.text;
+    }
+  }
+  return files;
+}
 export async function loadSource(env,commit=undefined) {
   if(env.PORTFOLIO_FIXTURE_SOURCE)return env.PORTFOLIO_FIXTURE_HISTORY?.[commit]??env.PORTFOLIO_FIXTURE_SOURCE;
   commit??=await head(env);
@@ -33,10 +51,10 @@ export async function loadSource(env,commit=undefined) {
   if(cached)return cached.json();
   const tree=await github(env,'/git/trees/'+commit+'?recursive=1');
   if(tree.truncated)throw Error('GitHub source inventory is incomplete.');
-  const files={},assets={},entries=tree.tree.filter(x=>x.type==='blob'&&x.mode==='100644'&&x.path.startsWith(prefix)).map(x=>({...x,path:x.path.slice(prefix.length)}));
+  const assets={},entries=tree.tree.filter(x=>x.type==='blob'&&x.mode==='100644'&&x.path.startsWith(prefix)).map(x=>({...x,path:x.path.slice(prefix.length)}));
   const textEntries=entries.filter(x=>sourceTextPath(x.path));
-  if(textEntries.length>300||textEntries.some(x=>x.size>1024*1024))throw Error('Portfolio source exceeds safe limits.');
-  for(let i=0;i<textEntries.length;i+=8)await Promise.all(textEntries.slice(i,i+8).map(async x=>{const b=await github(env,'/git/blobs/'+x.sha);if(b.encoding!=='base64')throw Error('Unexpected source encoding.');files[x.path]=decode64(b.content);}));
+  if(textEntries.length>300||textEntries.some(x=>x.size>1024*1024)||textEntries.reduce((n,x)=>n+x.size,0)>8*1024*1024)throw Error('Portfolio source exceeds safe limits.');
+  const files=await textBlobs(env,textEntries);
   for(const x of entries.filter(x=>sourceAssetPath(x.path)))assets[x.path]={blob:x.sha,size:x.size,path:x.path,url:'/'+x.path.replace(/^projects\//,'').replace(/^site\/homepage\//,'shared/homepage/')};
   const media=JSON.parse(files['media.json']??'{}');
   for(const [path,a] of Object.entries(media)) {validateCloudMedia(path,a);assets[path]={...a,url:publicMediaURL(a)};}

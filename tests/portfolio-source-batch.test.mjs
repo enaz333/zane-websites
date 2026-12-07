@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {loadLocal} from '../scripts/build_portfolio.mjs';
+import {loadSource,prefix} from '../sites/personal/src/portfolio/lib/source.mjs';
+const fixture=await loadLocal(),commit='c'.repeat(40);
+function sourceAPI(transform=x=>x) {
+ const blobs=new Map(),tree=[];
+ for(const [p,text]of Object.entries(fixture.files)) {
+  const size=Buffer.byteLength(text),sha=createHash('sha1').update('blob '+size+'\0').update(text).digest('hex');
+  tree.push({path:prefix+p,type:'blob',mode:'100644',sha,size});blobs.set(sha,{oid:sha,byteSize:size,isBinary:false,isTruncated:false,text});
+ }
+ for(const [p,a]of Object.entries(fixture.assets))if(!a.key)tree.push({path:prefix+p,type:'blob',mode:'100644',sha:a.sha256.slice(0,40),size:a.size});
+ let requests=0,batches=0;
+ const fetcher=async(url,init)=>{
+  assert(++requests<=5,'Cold source loading exceeded its external request budget');
+  if(url.endsWith('/git/ref/heads/main'))return Response.json({object:{sha:commit}});
+  if(url.includes('/git/trees/'))return Response.json({tree,truncated:false});
+  assert.equal(url,'https://api.github.com/graphql');batches++;
+  const data={};for(const m of JSON.parse(init.body).query.matchAll(/(f\d+):object\(oid:"([a-f0-9]{40})"\)/g))data[m[1]]=transform({...blobs.get(m[2])});
+  return Response.json({data:{repository:data}});
+ };
+ return {fetcher,counts:()=>({requests,batches})};
+}
+test('a fresh revision retrieves all 46 text files in one pinned batch and caches it',async()=>{
+ const api=sourceAPI(),original=globalThis.fetch,cache=new Map();globalThis.fetch=api.fetcher;
+ const env={PORTFOLIO_GITHUB_TOKEN:'synthetic-test-only',PORTFOLIO_DATA:{get:async k=>cache.has(k)?{json:async()=>JSON.parse(cache.get(k))}:null,put:async(k,v)=>cache.set(k,v)}};
+ try{
+  const source=await loadSource(env);assert.deepEqual(source.files,fixture.files);assert.equal(source.commit,commit);assert.deepEqual(api.counts(),{requests:3,batches:1});
+  assert.deepEqual((await loadSource(env)).files,fixture.files);assert.deepEqual(api.counts(),{requests:4,batches:1});
+ }finally{globalThis.fetch=original;}
+});
+test('incomplete, binary, changed or truncated source batches fail closed',async()=>{
+ const original=globalThis.fetch;
+ try{for(const transform of [b=>({...b,isTruncated:true}),b=>({...b,isBinary:true}),b=>({...b,oid:'d'.repeat(40)}),b=>({...b,text:b.text+'!'}),()=>null]) {
+  const api=sourceAPI(transform);globalThis.fetch=api.fetcher;
+  await assert.rejects(loadSource({PORTFOLIO_GITHUB_TOKEN:'synthetic-test-only'},commit),/source blob/);
+ }}finally{globalThis.fetch=original;}
+});

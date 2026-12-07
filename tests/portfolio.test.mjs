@@ -162,6 +162,8 @@ test('Photography renders the complete library separately from the featured orde
   assert.deepEqual(card.gallery.map(x=>x.src),p.photography.featured.map(x=>'/photography/'+x));
   assert.equal((html.match(/data-photo-open aria-label=/g)||[]).length,p.gallery.length);
   assert.match(html,/<h2>Full Gallery<\/h2>/);
+  assert.doesNotMatch(r.editorial(p),/photo-thoughts|What makes it cool\?/);
+  assert.deepEqual(card.highlights,p.highlights);
   assert.equal((r.editorial(p).match(/<figcaption>/g)||[]).length,0);
   const old=p.gallery.map(x=>x.src);p.photography.featured.reverse();
   assert.deepEqual(p.gallery.map(x=>x.src),old);

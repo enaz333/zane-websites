@@ -3,7 +3,7 @@ import {json,model,validateModel,safePath} from './model.mjs';
 export const prefix='sites/personal/src/portfolio/';
 export const repo='enaz333/zane-websites';
 export function sourceTextPath(p) {
-  return /^(?:site\/site-config\.json|site\/homepage\/(?:opening\.(?:json|html|css|js)|tuning\.css|work-heading\.html|footer\.html)|design-system\/(?:styles\/[^/]+\.css|components\/[^/]+\.js)|projects\/[a-z0-9-]+\/(?:project\.json|content\/[^/]+\.(?:html|css|json))|templates\/new-project\/(?:project\.json|editorial\.html|blocks\.json)|media\.json)$/.test(p);
+  return p==='design-system/components/inline-text.mjs' || /^(?:site\/site-config\.json|site\/homepage\/(?:opening\.(?:json|html|css|js)|tuning\.css|work-heading\.html|footer\.html)|design-system\/(?:styles\/[^/]+\.css|components\/[^/]+\.js)|projects\/[a-z0-9-]+\/(?:project\.json|content\/[^/]+\.(?:html|css|json))|templates\/new-project\/(?:project\.json|editorial\.html|blocks\.json)|media\.json)$/.test(p);
 }
 export function sourceAssetPath(p) {return safePath(p)&&/^(?:projects\/[a-z0-9-]+\/assets\/web\/|site\/homepage\/assets\/)/.test(p)&&/\.(?:jpg|jpeg|png|webp|gif|avif|svg|mp4|js)$/.test(p);}
 export const publicMediaURL = a => '/portfolio-media/'+a.sha256+(a.type==='application/octet-stream'?'.pmtiles':a.type==='image/jpeg'?'.jpg':a.type==='video/mp4'?'.mp4':'.bin');

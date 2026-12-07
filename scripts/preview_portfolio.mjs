@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadLocal,portfolioRoot,root} from './build_portfolio.mjs';
 import {mediaType} from '../sites/personal/src/portfolio/lib/source.mjs';
-import {studioHandler} from '../workers/portfolio-studio.mjs';
+import {build as bundle} from 'esbuild';
 import {rangedObject} from '../workers/portfolio-storage.mjs';
 export class LocalBucket {
   objects=new Map();sequence=0;
@@ -22,7 +22,11 @@ export async function startPreview(port=8877) {
   const map=source.assets['projects/cicadas/assets/web/tree-map/chicago-naip.pmtiles'];
   if(process.env.PORTFOLIO_TEST_ARCHIVE)await bucket.put(map.key,await readFile(process.env.PORTFOLIO_TEST_ARCHIVE));
   const env={PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},ASSETS:{fetch:async()=>new Response(await readFile(path.join(portfolioRoot,'studio-hub/index.html')),{headers:{'Content-Type':'text/html'}})}};
-  const studio=studioHandler(async()=> 'synthetic-loopback-owner');
+  // Match Wrangler's default keepNames transform; unbundled previews can hide
+  // production-only errors in JavaScript emitted by the Worker. This remains
+  // a local synthetic fixture, never a deployable authentication bypass.
+  const compiled=await bundle({stdin:{contents:"import {studioHandler} from './workers/portfolio-studio.mjs';export default studioHandler(async()=> 'synthetic-loopback-owner');",resolveDir:root,sourcefile:'loopback-studio.mjs'},bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',keepNames:true});
+  const studio=(await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'))).default;
   const server=createServer(async(req,res)=>{
     try {
       if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) {res.writeHead(403);res.end();return;}

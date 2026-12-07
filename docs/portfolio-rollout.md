@@ -1,6 +1,16 @@
-# Portfolio rollout — approval required
+# Portfolio rollout — production approval pending
 
-This is a prepared rollout, not a record of a deployment. No production resource, Access policy, data or hostname has been changed by the implementation. The public portfolio build is ready for review; `PORTFOLIO_STUDIO_ENABLED` remains `false`.
+The owner approved public publication of the audited 131-file payload `013c810`, private R2, dedicated owner-only Access and restricted server credentials. [PR #34](https://github.com/enaz333/zane-websites/pull/34) is open and the approved payload passed CI. R2 activation and its usage-billed terms were separately approved. Production portfolio deployment still requires approval; `PORTFOLIO_STUDIO_ENABLED` remains `false`.
+
+## Completed cloud setup
+
+- Activated R2 and created `zane-portfolio-private` in Standard storage. Public access is disabled: no custom domain, `r2.dev` URL or CORS policy. The default seven-day incomplete multipart abort rule remains enabled. No content-retention deletion rules were added.
+- Created the separate Portfolio Studio Access application covering exact `/studio` and `/studio/*` on the personal apex. It has one dedicated exact-owner-email Allow policy, a one-hour session and only the existing identity provider. HTTP Only, binding cookie and path scoping are enabled. Existing Builder and staging Access applications were left intact.
+- Signed-out requests to the Studio interface, state API, PDF and recovery paths return the Access challenge. Direct `/__studio/index.html` returns 404. This proves the edge challenge, not owner sign-in or the unpublished application's runtime behavior.
+- Saved the three dedicated Access runtime settings as encrypted secrets in a new, undeployed Worker version. The existing November 30 version remains at 100% traffic. The publishing credential is not installed yet. Recheck secret names on the final deployed version before enabling Studio.
+- Lowered the existing enabled billing email budget alert from $10 to $1. Cloudflare states that this warning does not stop spending. No other paid service was activated.
+
+Object seeding is pending browser file-upload access. The publishing credential requires owner-controlled GitHub authentication and direct entry into Cloudflare secrets. Never send credential values into chat. The PDF credential remains optional until its service/free allowance and restricted scope are verified; do not activate another paid plan without approval.
 
 ## Exact proposed changes
 

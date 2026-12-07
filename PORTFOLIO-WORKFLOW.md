@@ -2,7 +2,7 @@
 
 Repository: [enaz333/zane-websites](https://github.com/enaz333/zane-websites). Start from the latest `main`, then read `AGENTS.md` and `sites/personal/AGENTS.md`.
 
-**Rollout status:** implementation is prepared locally. No production deployment, R2 creation, Access application change or owner sign-in test has been performed. Studio is disabled in Wrangler until owner-approved activation. See [the rollout checklist](docs/portfolio-rollout.md) and [acceptance evidence](docs/portfolio-acceptance.md). Before the integration PR merges, use branch `codex/portfolio-studio-migration` to retrieve the new source. Never infer live availability from the existence of this document.
+**Rollout status:** the owner-approved 131-file payload in `013c810` is published in [PR #34](https://github.com/enaz333/zane-websites/pull/34); its [Validate run passed](https://github.com/enaz333/zane-websites/actions/runs/47725432385). The private Standard R2 bucket and dedicated owner-only Access application have been created. Runtime credentials, cloud object seeding and authenticated cloud acceptance remain in progress. No portfolio production deployment has occurred; Studio remains disabled in Wrangler. See [the rollout checklist](docs/portfolio-rollout.md) and [acceptance evidence](docs/portfolio-acceptance.md). Before the integration PR merges, retrieve source from `codex/portfolio-studio-migration`. Never infer live availability from the existence of this document.
 
 ## Architecture
 
@@ -48,6 +48,12 @@ GitHub source is public. Private notes, original media, private project document
 
 The workflow is also manually dispatchable from protected `main` for a deliberate republish. Do not dispatch generic provisioning for a portfolio content edit. GitHub connection capabilities vary: if a chat cannot merge or approve an environment, finish its PR and provide the exact GitHub link for the owner to perform that step. It must never report publication merely because it committed source.
 
+For a GitHub-connected ChatGPT conversation, start with this request (replace the project and change):
+
+> In `enaz333/zane-websites`, read `PORTFOLIO-WORKFLOW.md`, the applicable `AGENTS.md` files and current main source for `projects/cicadas/` under `sites/personal/src/portfolio/`. Make the requested project edit on a focused branch, open a PR and check required CI. Keep the existing public repository, other sites, private drafts and production approval protections intact. Publish only after I approve the reviewed change and protected production deployment. Verify the live revision and affected page before reporting success.
+
+Retrieve the current manifest at `sites/personal/src/portfolio/projects/<slug>/project.json`, then the same project's `content/editorial.html`, `content/project.css` when present, and any referenced shared guidance. Use GitHub's file API with `ref=main` or its current main tree; read through the connector rather than relying on cached conversation text. A caption-only edit normally changes that manifest alone. An editorial paragraph changes `content/editorial.html`. A shared opening edit starts at `site/homepage/opening.json`. Read only the private cloud draft through an authenticated Studio session when the owner explicitly asks to work from that draft; public GitHub source contains the published canonical state.
+
 Local checks for engineering sessions:
 
 ```sh
@@ -85,6 +91,12 @@ The Cicada map requires JavaScript modules and actual HTTP byte-range responses.
 ## Media, components and PDF
 
 Image import keeps the original private. The browser decodes and resizes a JPEG derivative to at most 2400 px; the server validates JPEG structure/dimensions, strips metadata, hashes it and stores it under `draft-media/<project>/<hash>.jpg`. It can be selected in Studio immediately. Only references included in a reviewed publishing PR become public through the generated allowlist. Public requests cannot enumerate the bucket or read unselected uploads. Do not expose originals to make a preview work.
+
+Uploads are limited to a 20 MiB original, a 10 MiB JPEG derivative and a 32 MiB multipart request. Web images are limited to 2400 pixels on either side. Content hashes reuse an existing original globally and an existing derivative within its project; repeated imports skip object writes. These checks apply on the server as well as in the browser.
+
+The public allowlist route sends one-year immutable browser caching headers and caches public responses up to 10 MiB at the edge, including exact map byte ranges. It ignores tracking queries when choosing a cache key and preserves ETags, conditional requests, HEAD and range headers. It never fetches the whole map to warm the cache. Studio pages, APIs, private previews, PDFs and recovery downloads use `private, no-store` and bypass shared cache. Cache failures fall back to R2.
+
+The bucket uses Standard storage, with public development URLs, custom domains and CORS disabled. The existing account billing email notification is enabled at a $1 budget threshold. It is an alert, not a hard cap. Preserve historical recovery and rollback objects; do not add retention deletion or paid services merely to reduce storage. Review bucket metrics and billing if the warning triggers. Cloud video conversion remains deferred.
 
 Repository media under `assets/web/` is already public source. Keep binaries appropriately sized; large approved runtime objects use immutable R2 keys and `media.json`. The Cicada PMTiles file is 37,455,625 bytes, SHA-256 `9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7`. It is intentionally excluded from Git and Workers Static Assets. Same-origin `/portfolio-media/<hash>.pmtiles` supports GET, HEAD and exact 206 ranges; no cross-origin CORS grant is needed. Never rename or replace it in place.
 

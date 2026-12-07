@@ -1,6 +1,6 @@
 # Portfolio migration acceptance — December 6, 2026
 
-**Status: prepared and locally verified, not deployed.** Production, R2 provisioning, Access settings, credentials and Builder data were not changed. `PORTFOLIO_STUDIO_ENABLED` is still false. Owner/cloud acceptance is required before calling this migration complete.
+**Status: public review branch and CI complete; cloud setup in progress, portfolio not deployed.** The owner approved `013c810`, now in [PR #34](https://github.com/enaz333/zane-websites/pull/34), and its Validate run passed. The private Standard R2 bucket and dedicated owner-only Access application are created. The existing enabled account billing email alert now warns at $1. No additional paid service was activated. Object seeding, runtime publishing credential and owner/cloud acceptance remain pending. `PORTFOLIO_STUDIO_ENABLED` is still false; Builder data is unchanged.
 
 ## Source and privacy audit
 
@@ -21,6 +21,12 @@ The actual PMTiles identity is recorded in `media.json`, not committed as a bina
 ## Live baseline verified before changes
 
 Read-only requests passed for Club homepage/redesign, BuildFest page/gallery/downloads, printed Photo Notes aliases (including mixed case, index and deep paths), Photo Notes content and 404 behavior, and legacy festival redirects. Separate probes returned 200 at personal `/PhotoNotes`, ACL `/acl/` and Coachella `/coachella/`. Both slash spellings of personal `/acl` and `/coachella` returned 302 with encoded queries intact. The existing Builder hostname returned its anonymous Access challenge. These results establish the unchanged production baseline; they are not evidence that the new portfolio is live.
+
+## Cloud boundary and cost controls
+
+Signed-out read-only checks after Access creation returned 302 challenges for `/studio`, `/studio/`, `/studio/api/state`, `/studio/pdf/roses-of-the-rubble` and a recovery path. Direct `/__studio/index.html` returned 404. The Access app has two destinations, a dedicated single exact-email Allow policy and a one-hour session. Its three encrypted runtime settings are saved in an undeployed version; the existing November 30 Worker version remains at 100% traffic. HTTP Only, cookie binding and path scoping are enabled. Owner login, wrong-owner denial and actual private runtime requests still need acceptance.
+
+R2 settings visibly confirm Standard storage, public access disabled, no public development URL/custom domain/CORS policy and the default seven-day multipart abort rule. The saved billing alert threshold is $1; it is not a spending cap. Local regression tests verify that duplicate image imports perform no additional object writes, and that public caching preserves exact bytes, ranges, ETags, conditional requests and HEAD without caching private responses. Actual edge cache hits and R2 media ranges require the approved release.
 
 ## Requested end-to-end checks
 
@@ -51,6 +57,6 @@ Read-only requests passed for Club homepage/redesign, BuildFest page/gallery/dow
 
 ## Remaining limitations and owner work
 
-Approve and complete `portfolio-rollout.md`: private bucket/object seed, dedicated Access app, runtime secret setup, reviewed staging/production update, real owner sign-in on another device and the post-release matrix. Do not infer cloud durability, auth configuration or deployment success from local fixtures.
+Complete the remaining `portfolio-rollout.md` steps: private object seed, runtime secret setup, reviewed staging/production update, real owner sign-in on another device and the post-release matrix. Do not infer cloud durability, auth configuration or deployment success from local fixtures.
 
 Cloud video transcoding is unfinished. The existing prepared opening video is preserved; the control reports that conversion is unavailable instead of depending on a Mac. Updating the prepared MP4 and poster through canonical source remains possible. Large individual HTML exports above 16 MiB of embedded media direct the owner to the full ZIP. The interactive map intentionally requires the live HTTP site; local exports document that fallback. Studio publishing deliberately retains GitHub PR review and the existing production approval gate.

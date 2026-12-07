@@ -8,7 +8,7 @@ import {loadLocal,portfolioRoot} from '../scripts/build_portfolio.mjs';
 import {model,merge,validateModel} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderer,renderWebsite} from '../sites/personal/src/portfolio/lib/render.mjs';
 import {studioHandler,context} from '../workers/portfolio-studio.mjs';
-import {rangedObject,sanitizeJPEG} from '../workers/portfolio-storage.mjs';
+import {rangedObject,sanitizeJPEG,publicObject} from '../workers/portfolio-storage.mjs';
 import personal from '../workers/personal.mjs';
 import {validateCloudMedia} from '../sites/personal/src/portfolio/lib/source.mjs';
 
@@ -81,6 +81,32 @@ test('range serving preserves exact bytes, HEAD, suffix ranges and rejects malfo
   const suffix=await read('bytes=-5');assert.deepEqual(new Uint8Array(await suffix.arrayBuffer()),bytes.slice(-5));
   assert.equal((await read('bytes=300-400')).status,416);assert.equal((await read('bytes=1-3,5-8')).status,416);assert.equal((await read('bytes=-0')).status,416);
   const head=await read(null,'HEAD');assert.equal(head.headers.get('Content-Length'),'200');assert.equal((await head.arrayBuffer()).byteLength,0);
+});
+test('public cache avoids repeated R2 reads without mixing ranges, tracking parameters or private requests',async()=>{
+  const bucket=new MemoryBucket(),bytes=Uint8Array.from({length:200},(_,i)=>i);await bucket.put('map',bytes);
+  let reads=0;const get=bucket.get.bind(bucket);bucket.get=async(...args)=>{reads++;return get(...args);};
+  const entries=new Map(),cache={match:async key=>entries.get(key.url)?.clone(),put:async(key,response)=>{assert.equal(response.status,200);entries.set(key.url,response);}};
+  const media={key:'map',type:'application/octet-stream'},url=origin+'/portfolio-media/synthetic.pmtiles';
+  const read=(headers={},method='GET',query='')=>publicObject(new Request(url+query,{method,headers}),bucket,media,null,cache);
+  const first=await read({Range:'bytes=0-9'});assert.equal(first.status,206);assert.deepEqual(new Uint8Array(await first.arrayBuffer()),bytes.slice(0,10));
+  const second=await read({Range:'bytes=0-9'},'GET','?tracking=other');assert.equal(second.headers.get('Content-Range'),'bytes 0-9/200');assert.equal(second.headers.has('X-Portfolio-Content-Range'),false);assert.deepEqual(new Uint8Array(await second.arrayBuffer()),bytes.slice(0,10));assert.equal(reads,1);
+  const next=await read({Range:'bytes=10-19'});assert.deepEqual(new Uint8Array(await next.arrayBuffer()),bytes.slice(10,20));assert.equal(reads,2);
+  assert.equal((await read({Range:'bytes=0-9','If-None-Match':'"1"'})).status,304);assert.equal(reads,2);
+  const head=await read({Range:'bytes=0-9'},'HEAD');assert.equal(head.status,206);assert.equal((await head.arrayBuffer()).byteLength,0);assert.equal(reads,2);
+  const changed=await read({Range:'bytes=0-9','If-Range':'"stale"'});assert.equal(changed.status,200);assert.deepEqual(new Uint8Array(await changed.arrayBuffer()),bytes);assert.equal(reads,3);
+  assert.equal((await read({Range:'bytes=300-400'})).status,416);assert.equal(entries.size,2);
+  const privateResponse=await rangedObject(new Request(url),bucket,'map',media.type,true);assert.equal(privateResponse.headers.get('Cache-Control'),'private, no-store');assert.equal(entries.size,2);
+  const brokenCache={match:async()=>{throw Error('unavailable');},put:async()=>{throw Error('unavailable');}};
+  assert.equal((await publicObject(new Request(url),bucket,media,null,brokenCache)).status,200);
+});
+test('reimporting an image reuses private original and project derivative without rewriting either object',async()=>{
+  const env=await fixture(),s=await getState(env),slug=s.projects[0].slug;
+  const photo=await readFile(path.join(portfolioRoot,'projects/'+slug+'/'+s.projects[0].gallery[0].src));
+  const upload=()=>{const form=new FormData();form.set('revision',s.revision);form.set('slug',slug);form.set('original',new Blob([photo]),'original.jpg');form.set('web',new Blob([photo]),'web.jpg');return handler(new Request(origin+'/studio/api/import',{method:'POST',headers:{Origin:origin,'X-Portfolio-Studio':'1'},body:form}),env);};
+  const first=await upload();assert.equal(first.status,200,await first.clone().text());const result=await first.json(),writes=env.PORTFOLIO_DATA.sequence;
+  assert.equal(writes,2);const second=await upload();assert.equal(second.status,200,await second.clone().text());assert.equal((await second.json()).src,result.src);assert.equal(env.PORTFOLIO_DATA.sequence,writes);
+  assert.equal([...env.PORTFOLIO_DATA.objects.keys()].filter(k=>k.startsWith('private/originals/')).length,1);
+  assert.equal((await handler(req('/media/private/originals/example'),env)).status,404);
 });
 test('public media cannot reference private drafts, recovery, originals or PDFs',()=>{
   for(const key of ['drafts/current.json','drafts/history/example.json','private/originals/example.jpg','pdf/latest/roses-of-the-rubble.pdf'])assert.throws(()=>validateCloudMedia('projects/cicadas/assets/web/import-'+('a'.repeat(64))+'.jpg',{key,sha256:'a'.repeat(64),size:100,type:'image/jpeg'}),/namespace/);

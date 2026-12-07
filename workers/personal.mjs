@@ -1,11 +1,11 @@
 import { isPhotoNotesAlias, photoNotesPath, redirect, redirectPublicHttp, serveAssets } from './routing.mjs';
 import { projectRedirect } from './project-directory.mjs';
 import studio from './portfolio-studio.mjs';
-import { rangedObject } from './portfolio-storage.mjs';
+import { publicObject } from './portfolio-storage.mjs';
 import portfolioMedia from '../sites/personal/src/portfolio-media.json' with { type: 'json' };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const httpsRedirect = redirectPublicHttp(url);
     if (httpsRedirect) return httpsRedirect;
@@ -30,7 +30,7 @@ export default {
     if (url.pathname.startsWith('/portfolio-media/')) {
       const media = portfolioMedia[url.pathname];
       if (!media || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found.', { status: 404 });
-      return rangedObject(request, env.PORTFOLIO_DATA, media.key, media.type);
+      return publicObject(request, env.PORTFOLIO_DATA, media, ctx);
     }
     if (isPhotoNotesAlias(url.pathname)) {
       return redirect(url, photoNotesPath);

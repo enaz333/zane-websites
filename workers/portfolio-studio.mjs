@@ -61,8 +61,8 @@ async function imageImport(env,ctx,data) {
   assert(model(ctx.source).projects.some(p=>p.slug===data.slug),'Unknown project.');
   const derivative=sanitizeJPEG(data.web instanceof Uint8Array?data.web:bytes64(data.web,10*1024*1024)),hash=await digest(derivative),path=`projects/${data.slug}/assets/web/import-${hash}.jpg`,key='draft-media/'+data.slug+'/'+hash+'.jpg';
   // The original is opaque private storage; no API can serve this namespace.
-  if(data.original||data.data) {const original=data.original??bytes64(data.data,20*1024*1024);assert(original.byteLength<=20*1024*1024,'Original image exceeds 20 MB.');await env.PORTFOLIO_DATA.put('private/originals/'+await digest(original),original,{httpMetadata:{contentType:'application/octet-stream'}});}
-  await env.PORTFOLIO_DATA.put(key,derivative,{httpMetadata:{contentType:'image/jpeg'},customMetadata:{path,sha256:hash,type:'image/jpeg'}});
+  if(data.original||data.data) {const original=data.original??bytes64(data.data,20*1024*1024);assert(original.byteLength<=20*1024*1024,'Original image exceeds 20 MB.');const originalKey='private/originals/'+await digest(original);if(!await env.PORTFOLIO_DATA.head(originalKey))await env.PORTFOLIO_DATA.put(originalKey,original,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/octet-stream'}});}
+  if(!await env.PORTFOLIO_DATA.head(key))await env.PORTFOLIO_DATA.put(key,derivative,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'image/jpeg'},customMetadata:{path,sha256:hash,type:'image/jpeg'}});
   const updated=await uploadAssets(env,ctx.source);return {src:path.slice(('projects/'+data.slug+'/').length),assets:Object.keys(updated.assets).filter(p=>p.startsWith('projects/'+data.slug+'/assets/web/')&&/\.(jpg|jpeg|png|webp|gif|avif|svg)$/.test(p)).map(p=>p.slice(('projects/'+data.slug+'/').length))};
 }
 function threeWay(base,ours,theirs,path='',conflicts=[]) {

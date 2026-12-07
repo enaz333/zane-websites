@@ -1,5 +1,32 @@
 import {publicMediaURL,validateCloudMedia} from '../sites/personal/src/portfolio/lib/source.mjs';
 
+// Only the generated public allowlist calls this helper. Studio never uses shared cache.
+export async function publicObject(request,bucket,media,ctx,cache=globalThis.caches?.default) {
+  const range=request.headers.get('Range'),url=new URL(request.url);
+  url.search=''; // Tracking parameters must not multiply cached copies.
+  if(range)url.searchParams.set('portfolio-range',range);
+  const key=new Request(url,{method:'GET'});
+  let hit;
+  try {hit=await cache?.match(key);}catch{} // Cache failures must not break the portfolio.
+  if(hit&&(!request.headers.has('If-Range')||request.headers.get('If-Range')===hit.headers.get('ETag'))) {
+    const headers=new Headers(hit.headers),contentRange=headers.get('X-Portfolio-Content-Range');
+    headers.delete('X-Portfolio-Content-Range');
+    if(request.headers.get('If-None-Match')===headers.get('ETag'))return new Response(null,{status:304,headers});
+    if(contentRange)headers.set('Content-Range',contentRange);
+    return new Response(request.method==='HEAD'?null:hit.body,{status:contentRange?206:200,headers});
+  }
+  const response=await rangedObject(request,bucket,media.key,media.type);
+  // Cache bounded full images or exact byte-range bodies; never fetch the whole map to warm cache.
+  // Cloudflare cannot cache a 206 response, so store its bytes as 200 under a range-specific key.
+  if(cache&&request.method==='GET'&&(range?response.status===206:response.status===200)&&Number(response.headers.get('Content-Length'))<=10*1024*1024) {
+    const headers=new Headers(response.headers),contentRange=headers.get('Content-Range');
+    if(contentRange){headers.set('X-Portfolio-Content-Range',contentRange);headers.delete('Content-Range');}
+    const pending=cache.put(key,new Response(response.clone().body,{headers})).catch(()=>{});
+    if(ctx?.waitUntil)ctx.waitUntil(pending);else await pending;
+  }
+  return response;
+}
+
 export async function rangedObject(request,bucket,key,type,privateResponse=false) {
   const head=await bucket?.head(key);
   if(!head)return new Response('Media unavailable.',{status:404});

@@ -3,10 +3,11 @@
   "title": "ARRR.duino",
   "description": "A circuit you can understand in AR, then build on the table.",
   "palette": {
-    "accent": "#35A9B4",
-    "textShade": "#16757F",
-    "middle": "#CDEDF0",
-    "mobileBase": "#35A9B4"
+    "accent": "#759B83",
+    "textShade": "#4D6F62",
+    "middle": "#D0DED6",
+    "mobileBase": "#759B83",
+    "custom": true
   },
   "gallery": [
     {

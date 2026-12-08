@@ -43,3 +43,11 @@ Studio now restores native chapters and direct shelf state before scroll, suppre
 `tests/portfolio-studio-view-browser.mjs` covers deep selected-project and All-project Edit/Align updates, the Note label/text group, dragging/scaling/toggling, independent devices, reset and private fixture Save/reload. It can use `PORTFOLIO_STUDIO_BASELINE_HTML` with the old public Studio source to demonstrate the regression. `tests/portfolio-studio-selection.test.mjs` protects relative group movement and parent/child deduplication.
 
 Follow-up validation: both real Chrome scripts passed without JavaScript errors, including the new selected/All-project view assertions and the original direct-editing acceptance run. The pre-fix HTML fails the selected-project view assertion. Node: 105 passed and 2 existing skips; Python: all 96 passed; portfolio/source/registry/path checks and the private release dry-run passed. No production Publish or deployment was performed.
+
+## Preventing the transient refresh flash
+
+The eventual-scroll assertions above did not catch an intermediate paint of the first project before restoration completed. The browser regression now samples every parent-window animation frame throughout All-project Edit and Align updates. It reproduces the intermediate scroll-to-zero frames in PR #79, despite that version eventually returning to the correct view.
+
+Studio keeps the current iframe visible and interactive while one hidden replacement uses the same server-rendered HTML. At readiness, it captures the latest viewport/interaction state, restores and binds the replacement, then swaps it into view within one task. The visible iframe is never cleared or navigated during refresh. Stale or timed-out replacements are discarded while the current preview and working model remain available. The opening's existing lightweight update path stays intact. No new saved fields, publishing permissions or renderer were added.
+
+The browser test also delays replacement preparation and makes a newer edit from the still-visible frame, checking that the stale frame cannot replace it. Original direct-editing and multi-selection acceptance checks remain required.

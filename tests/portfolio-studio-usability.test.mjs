@@ -17,7 +17,9 @@ test('line breaks and emphasis render as bounded text while HTML stays escaped',
 
 test('all projects have an optional gallery, with Photography always open',()=>{
  const r=renderer(source);
- for(const p of base.projects){
+ for(const project of base.projects){
+  // Exercise default disclosure independently of saved editorial settings.
+  const {photography,...p}=project;
   const story=r.editorial(p),settings=gallerySettings(p);
   assert(settings.galleryEnabled);assert.equal(settings.slideshowFit,p.slug==='photography'?'natural':'auto');
   if(p.slug==='photography'){assert.doesNotMatch(story,/<details/);assert.match(story,/Full Gallery/)}
@@ -29,15 +31,17 @@ test('all projects have an optional gallery, with Photography always open',()=>{
 });
 
 test('new project gallery and palette settings are eligible content and survive model merging',()=>{
- const m=structuredClone(base),p=m.projects[0];
- p.photography={featured:[p.gallery[1].src],showCaptions:true,galleryEnabled:false,slideshowFit:'cover'};
+ const m=structuredClone(base),p=m.projects.find(p=>p.slug==='neighbors-of-the-past');
+ p.photography={featured:[p.gallery[1].src],showCaptions:true,galleryEnabled:false,slideshowFit:'natural'};
  p.palette={accent:'#759B83',textShade:'#49665B',middle:'#D7E4DB',mobileBase:'#759B83',custom:true};
- const merged=merge(source,payload(m));assert.deepEqual(merged.projects[0].photography,p.photography);assert.deepEqual(merged.projects[0].palette,p.palette);
+ const merged=merge(source,payload(m)).projects.find(c=>c.slug===p.slug);
+ assert.deepEqual(merged.photography,p.photography);assert.deepEqual(merged.palette,p.palette);
  const after=structuredClone(source),path=`projects/${p.slug}/project.json`;after.files[path]=JSON.stringify(p);
  assert(eligible(source,after,['sites/personal/src/portfolio/'+path]));
  const card=JSON.parse(renderer(source).card(p).match(/application\/json">(.*?)<\/script>/s)[1]);
  assert.equal(card.gallery.length,1);assert(card.gallery[0].src.endsWith(p.gallery[1].src));
+ assert.equal(card.photography.slideshowFit,'natural');
  for(const mutate of [p=>p.palette.accent='red; background:url(x)',p=>p.palette.unknown='#123456',p=>p.photography.galleryEnabled='yes',p=>p.photography.slideshowFit='script',p=>p.photography.featured=['assets/web/unknown.jpg'],p=>p.photography.script='x']){
-  const bad=structuredClone(m);mutate(bad.projects[0]);assert.throws(()=>merge(source,payload(bad)));
+  const bad=structuredClone(m);mutate(bad.projects.find(c=>c.slug===p.slug));assert.throws(()=>merge(source,payload(bad)));
  }
 });

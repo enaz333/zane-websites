@@ -1,3 +1,4 @@
+import {validateEditorial,validateElementLayout,projectElements,openingElements} from './visual.mjs';
 import {PDF_ENABLED} from './features.mjs';
 // Editable data only. Templates, scripts, routes and credentials never come from Studio requests.
 export const tuning = {
@@ -9,7 +10,7 @@ for (const g of ['bio','title','body','credentials','philosophy','photo','phTitl
 for (const g of ['bio','title','body','credentials','phTitle','phIntro','steps','photo','bridge']) base[g+'Scale']=[80,120,100];
 Object.assign(base,{paragraphGap:[0,32,10],stepGap:[0,30,9],phGap:[-15,30,0]});
 export const openingTuning = {desktop:base,mobile:Object.fromEntries(Object.entries(base).map(([k,v])=>[k,/[XY]$/.test(k)?[-30,30,0]:v]))};
-export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography','palette'];
+export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography','palette','editorialEdits','elementLayout','photoPlacements'];
 export function gallerySettings(c) {
   return {featured:c.gallery.map(i=>i.src),showCaptions:c.slug!=='photography',galleryEnabled:true,slideshowFit:c.slug==='photography'?'natural':'auto',...c.photography};
 }
@@ -41,7 +42,7 @@ export function validateOpening(c,source) {
   assert(typeof c.video==='string'&&c.video.endsWith('.mp4'),'The opening video must be an MP4.');
   assert(typeof c.poster==='string'&&/\.(jpg|jpeg|png|webp)$/.test(c.poster),'The video poster must be a supported image.');
   for(const p of [c.video,c.poster,ph.photo]) { assert(typeof p==='string'&&p.startsWith('assets/'),'Invalid opening asset.');assetExists(source,'site/homepage/'+p); }
-  devices(c.tuning,openingTuning);return c;
+  devices(c.tuning,openingTuning);validateElementLayout(c.elementLayout,openingElements);return c;
 }
 export function validateProject(c,source,preview=false) {
   assert(validSlug(c.slug)&&c.route==='/'+c.slug,'Invalid or reserved project route.');
@@ -62,7 +63,11 @@ export function validateProject(c,source,preview=false) {
     assert(new Set(c.gallery.map(a=>a.src)).size===c.gallery.length,'Duplicate photographs are not allowed.');
     if(!preview&&c.status==='ready')assert(f.length>0,'Feature at least one photograph before saving or publishing.');
   }
-  for(const i of c.gallery) {
+  if(c.photoPlacements!==undefined){
+    assert(c.photoPlacements&&typeof c.photoPlacements==='object'&&!Array.isArray(c.photoPlacements)&&Object.keys(c.photoPlacements).length<=240,'Invalid photo placements.');
+    for(const [id,image]of Object.entries(c.photoPlacements))assert(/^(card|grid):/.test(id)&&c.gallery.some(i=>i.src===id.slice(5))&&image,'Unknown photo placement.');
+  }
+  for(const i of [...c.gallery,...Object.values(c.photoPlacements??{})]) {
     assert(i&&Object.keys(i).every(k=>['src','alt','caption','position','fit','mobileSrc','thumbSrc','name','width','height'].includes(k)),'Invalid gallery fields.');text(i.alt,1000);assert(i.alt.trim(),'Add alternative text for every image.');
     for(const k of ['src','mobileSrc','thumbSrc']) if(i[k]) {assert(i[k].startsWith('assets/web/'),'Use web derivatives in galleries.');assetExists(source,'projects/'+c.slug+'/'+i[k]);}
     assert(i.src,'Select a gallery image.');if('name' in i)text(i.name,255);if('width' in i||'height' in i)assert([i.width,i.height].every(n=>Number.isInteger(n)&&n>0&&n<=10000),'Invalid photograph dimensions.');if('caption' in i)text(i.caption,1000);
@@ -70,7 +75,7 @@ export function validateProject(c,source,preview=false) {
   }
   assert(Array.isArray(c.highlights)&&c.highlights.length<=8,'Use up to eight highlights.');
   for(const h of c.highlights) { assert(h&&(Object.keys(h).sort().join(',')==='text,title'||c.slug==='photography'&&Object.keys(h).sort().join(',')==='text,title,url'&&h.url==='https://zanegiordano.com/PhotoNotes'),'Invalid highlight.');text(h.title,600);text(h.text,600); }
-  devices(c.cardTuning,tuning);
+  devices(c.cardTuning,tuning);validateEditorial(c,source);validateElementLayout(c.elementLayout,projectElements(c));
   assert(c.palette&&Object.keys(c.palette).every(k=>['start','accent','textShade','middle','end','mobileBase','custom'].includes(k)),'Invalid project palette.');
   for(const k of ['start','accent','textShade','middle','end','mobileBase'])if(k in c.palette||['accent','textShade','middle','mobileBase'].includes(k))assert(/^#[0-9a-fA-F]{6}$/.test(c.palette[k]),'Invalid project palette.');
   assert(typeof(c.palette.custom??false)==='boolean','Invalid project palette.');
@@ -98,7 +103,7 @@ export function validateModel(m,source,preview=false) {
 }
 export function merge(source,data,preview=false) {
   const m=model(source);assert(Array.isArray(data.projects)&&data.projects.length===m.projects.length&&new Set(data.projects.map(p=>p.slug)).size===m.projects.length,'Invalid project list.');
-  m.projects=m.projects.map(original=>{const p=data.projects.find(c=>c.slug===original.slug);assert(p,'Missing project.');const c=clone(original);for(const k of editable)if(k in p)c[k]=clone(p[k]);return c;});
+  m.projects=m.projects.map(original=>{const p=data.projects.find(c=>c.slug===original.slug);assert(p,'Missing project.');const c=clone(original);for(const k of editable)if(k in p)c[k]=clone(p[k]);else if(['editorialEdits','elementLayout','photoPlacements'].includes(k))delete c[k];return c;});
   m.site.projectOrder=clone(data.order);if(data.layout)m.site.expandedContentGap=data.layout.expandedContentGap; if(data.opening)m.opening=clone(data.opening);
   return validateModel(m,source,preview);
 }

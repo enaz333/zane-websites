@@ -1,3 +1,4 @@
+import {applyEditorial,layoutCSS,projectElements,openingElements} from './visual.mjs';
 // Shared production, Studio, HTML download and PDF renderer. Ported from the supplied Python renderer.
 import {inlineText} from './text.mjs';
 import {gallerySettings,metadata,model,validateModel} from './model.mjs';
@@ -18,9 +19,9 @@ export function renderer(source, options={}) {
   const palette=c=>{const p=c.palette;return `--start:${c.slug==='roses-of-the-rubble'?(p.start??p.accent):(p.textShade??p.accent)};--blue:${p.accent};--middle:${p.middle};--end:${p.end??surface};--ink:#12363A;`;};
   const rewrite=(markup,c,print=false)=>markup.replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(projectURL(c,print?(c.pdf?.assetOverrides?.[path]??path):path))}"`);
   function card(c,href=null,standalone=false) {
-    c=structuredClone(c);delete c.href;if(href)c.href=href;
+    c=structuredClone(c);c.visualCSS=Object.entries(c.elementLayout??{}).filter(([id])=>!id.startsWith('grid:')).map(([id,v])=>layoutCSS(projectElements(c)[id],v)).join('');delete c.href;if(href)c.href=href;
     c.photography=gallerySettings(c);
-    c.gallery=c.photography.featured.map(src=>c.gallery.find(i=>i.src===src)).filter(Boolean);
+    c.gallery=c.photography.featured.map(src=>{const image=c.gallery.find(i=>i.src===src);return image?{...(c.photoPlacements?.['card:'+src]??image),placement:src}:null}).filter(Boolean);
     if(c.slug==='photography'&&!c.photography.showCaptions)c.gallery.forEach(i=>delete i.caption);
     for(const image of c.gallery)for(const k of ['src','mobileSrc','thumbSrc'])if(image[k])image[k]=projectURL(c,image[k]);
     return `<portfolio-card heading-level="${standalone?1:2}" mobile-variant="b"${standalone?' project-page':''}><script type="application/json">${JSON.stringify(c).replaceAll('<','\\u003c')}</script></portfolio-card>`;
@@ -33,13 +34,14 @@ export function renderer(source, options={}) {
     };
     return pages.map((group,i)=>`<section class="project-page overview" id="${i===0?'project-overview':'editorial-page-'+(i+1)}"><div class="content">${group.blocks.map(block).join('')}</div></section>`).join('');
   }
-  const photoGrid=(images,showCaptions)=>`<div class="photography-grid" data-photo-gallery>${images.map(i=>`<figure style="--photo-ratio:${i.width&&i.height?i.width/i.height:1.5}"><a href="${esc(i.src)}" data-photo-open${showCaptions&&i.caption?` data-caption="${esc(i.caption)}"`:''} aria-label="Enlarge photograph: ${esc(i.alt)}"><img src="${esc(i.thumbSrc||i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async"${i.width&&i.height?` width="${i.width}" height="${i.height}"`:''}></a>${showCaptions&&i.caption?`<figcaption>${inlineText(i.caption)}</figcaption>`:''}</figure>`).join('')}</div>`;
+  const photoGrid=(c,images,showCaptions)=>`<div class="photography-grid" data-photo-gallery>${images.map(original=>{const i=c.photoPlacements?.['grid:'+original.src]??original;return `<figure style="--photo-ratio:${i.width&&i.height?i.width/i.height:1.5}"><a href="${esc(i.src)}" data-photo-open${showCaptions&&i.caption?` data-caption="${esc(i.caption)}"`:''} aria-label="Enlarge photograph: ${esc(i.alt)}"><img data-photo-placement="${esc(original.src)}" data-visual-project="${c.slug}" src="${esc(i.thumbSrc||i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async"${i.width&&i.height?` width="${i.width}" height="${i.height}"`:''}></a>${showCaptions&&i.caption?`<figcaption>${inlineText(i.caption)}</figcaption>`:''}</figure>`}).join('')}</div>`;
   function editorial(c,print=false) {
     const p=`projects/${c.slug}/content/`;
     let markup=print&&c.pdf?.editorialOverride?read(p+'print-layout.html'):(c.editorialMode==='blocks'||!source.files[p+'editorial.html']?blocks(c):read(p+'editorial.html'));
+    if(source.files[p+'editorial.html']&&c.editorialMode!=='blocks'&&!(print&&c.pdf?.editorialOverride))markup=applyEditorial(markup,c,options.studio===true);
     if(!print) {
       const settings=gallerySettings(c);
-      const grid=photoGrid(c.gallery,settings.showCaptions);
+      const grid=photoGrid(c,c.gallery,settings.showCaptions);
       const gallery=settings.galleryEnabled&&c.gallery.length?`<section class="project-page ed-story project-gallery"><div class="ed-inner">${c.slug==='photography'?`<h2>Full Gallery</h2>${grid}`:`<details class="project-gallery-disclosure"><summary>Gallery</summary>${grid}</details>`}</div></section>`:'';
       if(c.slug==='photography'&&c.editorialMode==='gallery')markup=gallery;
       else if(c.slug==='cicadas') {
@@ -57,6 +59,7 @@ export function renderer(source, options={}) {
       }
     }
     if(print)markup=markup.replace(/\sloading="lazy"/g,' loading="eager"');
+    markup+=Object.entries(c.elementLayout??{}).filter(([id])=>id.startsWith('grid:')).map(([id,v])=>'<style>'+layoutCSS(`[data-visual-project="${c.slug}"][data-photo-placement="${id.slice(5)}"]`,v)+'</style>').join('');
     return rewrite(markup,c,print);
   }
   function shelf(c) {
@@ -74,7 +77,7 @@ export function renderer(source, options={}) {
     if(c.bioPosition==='above') {const start=template.indexOf('<section aria-label="Opening video"'),bio=template.indexOf('<section aria-labelledby="about-heading"'),end=template.indexOf('</section></div>',bio)+10;template=(template.slice(0,start)+template.slice(bio,end)+template.slice(start,bio)+template.slice(end)).replace('class="opening-screen"','class="opening-screen bio-first"');}
     const markup=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>values[k]).replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(media('site/homepage/'+path))}"`);
     const tuning=Object.entries(c.tuning??{}).map(([device,vals])=>'@media '+(device==='desktop'?'(min-width:761px)':'(max-width:760px)')+'{.home{'+Object.entries(vals).map(([k,v])=>'--op-'+k+':'+(k.endsWith('Scale')?v/100:/[XY]$/.test(k)?(v*100/(device==='desktop'?1440:390)).toFixed(6)+'vw':v+'px')).join(';')+'}}').join('\n');
-    return [markup+'<script>'+read('site/homepage/opening.js')+'</script>',read('site/homepage/opening.css')+'\n'+read('site/homepage/tuning.css')+'\n'+tuning];
+    return [markup+'<script>'+read('site/homepage/opening.js')+'</script>',read('site/homepage/opening.css')+'\n'+read('site/homepage/tuning.css')+'\n'+tuning+'\n'+Object.entries(c.elementLayout??{}).map(([id,v])=>layoutCSS(openingElements[id],v)).join('')];
   }
   const sharedLayout=site=>{const gap=site.expandedContentGap??32;return `:root{--expanded-content-gap:${gap}px}.project-shelf .inline-details-inner>.project-page{padding-top:max(0px,var(--expanded-content-gap))!important}.project-shelf .inline-details.is-open{margin-top:calc(clamp(-64px,-4.444444vw,-34px) + min(0px,var(--expanded-content-gap)))!important}`;};
   function page(title,styles,body,scripts='') {return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${styles}</style></head><body>${body}${scripts?'<script>'+scripts+'</script>':''}</body></html>`;}

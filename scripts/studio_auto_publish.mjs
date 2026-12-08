@@ -18,7 +18,7 @@ export function eligible(before,after,paths) {
   }
   const a=model(before),b=validateModel(model(after),after);
   only(a.site,b.site,['projectOrder','expandedContentGap']);
-  only(a.opening,b.opening,['title','paragraphs','credentials','philosophy','tuning','bioPosition','video','poster']);
+  only(a.opening,b.opening,['title','paragraphs','credentials','philosophy','tuning','bioPosition','video','poster','elementLayout']);
   only(a.opening.philosophy,b.opening.philosophy,['title','intro','bridge','alt','photo','steps']);
   if(a.projects.length!==b.projects.length)throw Error('New projects require review.');
   for(const p of b.projects) {
@@ -31,7 +31,7 @@ export function eligible(before,after,paths) {
     if(p==='site/homepage/'+b.opening.video||p==='site/homepage/'+b.opening.poster)return true;
     const c=b.projects.find(c=>p.startsWith('projects/'+c.slug+'/'));
     const rel=c&&p.slice(('projects/'+c.slug+'/').length);
-    return c?.status==='ready'&&c.gallery.some(i=>i.src===rel||i.mobileSrc===rel);
+    return c?.status==='ready'&&(c.gallery.some(i=>i.src===rel||i.mobileSrc===rel)||Object.values(c.photoPlacements??{}).some(v=>v.src===rel||v.mobileSrc===rel)||Object.values(c.editorialEdits??{}).some(v=>v.image?.src===rel));
   };
   for(const [p,a]of Object.entries(oldMedia)) {
     if(newMedia[p]&&!equal(a,newMedia[p]))throw Error('Existing cloud media changed.');

@@ -1,3 +1,4 @@
+import {publicRegistry} from '../sites/personal/src/portfolio/lib/visual.mjs';
 import {inspectMP4,MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from '../sites/personal/src/portfolio/lib/video.mjs';
 import {withStorageLock,mediaReferences,storagePlan,cleanupStorage,retentionMaintenance} from './portfolio-retention.mjs';
 import {createAccessVerifier} from './studio-auth.mjs';
@@ -45,7 +46,7 @@ async function state(ctx,env) {
     if(record){const saved=await record.json();return [c.slug,saved.printHash===await printFingerprint(ctx.source,c)?'Current':'PDF out of date — export required'];}
     return [c.slug,await env.PORTFOLIO_DATA.head('pdf/latest/'+c.slug+'.pdf')?'Existing PDF — freshness not recorded':'PDF missing — export required'];
   }))):undefined;
-  return {revision:ctx.revision,canonicalRevision:ctx.canonical.revision,sourceCommit:ctx.canonical.commit,order:m.site.projectOrder,projects:m.projects,opening:m.opening,layout:{expandedContentGap:m.site.expandedContentGap??32},assets,tuning,openingTuning,pdfEnabled:PDF_ENABLED,pdfStatus,conflict:ctx.conflict,hasDraft:!!ctx.draft,canonicalEditing:!!ctx.canonicalEditing,recovery:ctx.draft?{id:ctx.draft.id,savedAt:ctx.draft.savedAt,conflict:ctx.draft.baseRevision!==ctx.canonical.revision}:null};
+  return {revision:ctx.revision,canonicalRevision:ctx.canonical.revision,sourceCommit:ctx.canonical.commit,order:m.site.projectOrder,projects:m.projects,opening:m.opening,layout:{expandedContentGap:m.site.expandedContentGap??32},assets,editorialRegistry:Object.fromEntries(m.projects.map(c=>[c.slug,publicRegistry(ctx.source.files[`projects/${c.slug}/content/editorial.html`])])),tuning,openingTuning,pdfEnabled:PDF_ENABLED,pdfStatus,conflict:ctx.conflict,hasDraft:!!ctx.draft,canonicalEditing:!!ctx.canonicalEditing,recovery:ctx.draft?{id:ctx.draft.id,savedAt:ctx.draft.savedAt,conflict:ctx.draft.baseRevision!==ctx.canonical.revision}:null};
 }
 const canonicalContext=ctx=>({...ctx,source:ctx.canonical,conflict:false,canonicalEditing:true});
 async function writeDraft(env,ctx,files) {
@@ -293,7 +294,7 @@ export function studioHandler(authenticate=verify) {
       if(path==='/studio/api/save') {const m=merge(ctx.source,data);await writeDraft(env,ctx,{...nonConfigFiles(ctx.draft?.files),...changedFiles(m,ctx.canonical)});return reply(await state(await context(env),env));}
       if(path==='/studio/api/import-video-poster')return reply(await videoPoster(env,ctx,data));
       if(path==='/studio/api/import')return reply(await imageImport(env,ctx,data));
-      if(path==='/studio/api/preview') {const m=merge(ctx.source,data,true),r=renderer(ctx.source,{media:p=>'/studio/media/'+p,links:p=>origin+p});assert(!data.selected||m.projects.some(p=>p.slug===data.selected),'Unknown selected project.');return reply({html:r.home(m,{section:['opening','projects','full'].includes(data.section)?data.section:'full',selected:data.selected,includeDrafts:true})});}
+      if(path==='/studio/api/preview') {const m=merge(ctx.source,data,true),r=renderer(ctx.source,{studio:true,media:p=>'/studio/media/'+p,links:p=>origin+p});assert(!data.selected||m.projects.some(p=>p.slug===data.selected),'Unknown selected project.');return reply({html:r.home(m,{section:['opening','projects','full'].includes(data.section)?data.section:'full',selected:data.selected,includeDrafts:true})});}
       if(path==='/studio/api/download')return await download(env,ctx,data);
       if(path==='/studio/api/deploy')return reply(await propose(env,ctx,data));
       if(path==='/studio/api/export')return reply(await pdf(env,ctx,data));

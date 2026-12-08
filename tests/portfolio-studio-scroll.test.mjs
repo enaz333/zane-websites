@@ -18,7 +18,7 @@ test('opening navigation scrolls only the preview window',()=>{
 });
 
 test('opening preview refresh and controls use iframe-only scrolling',()=>{
-  assert.equal((html.match(/scrollOpeningPreview\('philosophy'\)/g)||[]).length,2);
-  assert.match(html,/scrollOpeningPreview\(openingView\)/);
+  assert.equal((html.match(/scrollOpeningPreview\('philosophy'\)/g)||[]).length,1);
+  assert.match(html,/scrollOpeningPreview\(openingView\)/);assert.match(html,/frame.contentWindow.scrollTo\(\{top:scroll,behavior:'instant'\}\)/);
   assert.doesNotMatch(html,/\.scrollIntoView\s*\(/);
 });

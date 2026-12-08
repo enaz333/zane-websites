@@ -110,7 +110,9 @@ def main():
     forms = [a for t, a in personal.tags if t == 'form']
     check(not forms, 'Portfolio must not collect subscribers without an approved backend')
     personal_text = (ROOT / 'sites/personal/public/index.html').read_text()
-    check('<portfolio-card ' in personal_text and 'opening-screen' in personal_text,
+    manifests = (ROOT / 'sites/personal/src/portfolio/projects').glob('*/project.json')
+    visible = any(p['status'] == 'ready' and not p.get('hidden') for p in (json.loads(f.read_text()) for f in manifests))
+    check(('<portfolio-card ' in personal_text) == visible and 'opening-screen' in personal_text,
           'Build the canonical Portfolio Studio source before validation')
     # Essential applications remain routing contracts; they are no longer the portfolio's directory.
     worker = (ROOT / 'workers/personal.mjs').read_text()

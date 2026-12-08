@@ -218,7 +218,7 @@ async function download(env,ctx,data) {
   const entries=[{name:'index.html',body:()=>r.home(m,{includeDrafts:true})}];
   // Render before constructing the asset inventory, including unsaved gallery changes.
   entries[0].body=(()=>{const html=r.home(m,{includeDrafts:true});return ()=>html;})();
-  for(const c of m.projects.filter(c=>c.status!=='archived')) {const html=r.standalone(c);entries.push({name:c.slug+'.html',body:()=>html});}
+  for(const c of m.projects.filter(c=>c.status!=='archived'&&!c.hidden)) {const html=r.standalone(c);entries.push({name:c.slug+'.html',body:()=>html});}
   for(const p of used)entries.push({name:'assets/'+p,body:async()=>{const response=await sourceAsset(env,ctx.source,p);return response.body;}});
   entries.push({name:'READ-ME.txt',body:()=>"Open index.html directly in a browser. This export includes the current unsaved editing state and does not publish or commit anything.\nThe Cicada map requires HTTP byte-range requests; its fallback links to the published map. No private media was made public by this download.\n"});
   return zipResponse(entries);

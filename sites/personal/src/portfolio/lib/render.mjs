@@ -1,4 +1,4 @@
-import {applyEditorial,layoutCSS,projectElements,openingElements} from './visual.mjs';
+import {chapterNodes,applyEditorial,layoutCSS,projectElements,openingElements} from './visual.mjs';
 // Shared production, Studio, HTML download and PDF renderer. Ported from the supplied Python renderer.
 import {inlineText} from './text.mjs';
 import {gallerySettings,metadata,model,validateModel} from './model.mjs';
@@ -19,7 +19,7 @@ export function renderer(source, options={}) {
   const palette=c=>{const p=c.palette;return `--start:${c.slug==='roses-of-the-rubble'?(p.start??p.accent):(p.textShade??p.accent)};--blue:${p.accent};--middle:${p.middle};--end:${p.end??surface};--ink:#12363A;`;};
   const rewrite=(markup,c,print=false)=>markup.replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(projectURL(c,print?(c.pdf?.assetOverrides?.[path]??path):path))}"`);
   function card(c,href=null,standalone=false) {
-    c=structuredClone(c);c.visualCSS=Object.entries(c.elementLayout??{}).filter(([id])=>!id.startsWith('grid:')).map(([id,v])=>layoutCSS(projectElements(c)[id],v)).join('');delete c.href;if(href)c.href=href;
+    c=structuredClone(c);c.visualCSS=Object.entries(c.elementLayout??{}).filter(([id])=>!id.startsWith('grid:')).map(([id,v])=>layoutCSS(projectElements(c)[id],v)).join('');delete c.chapters;delete c.href;if(href)c.href=href;
     // Review markers live in canonical source only. Keep them out of card JSON.
     for(const layout of [...Object.values(c.elementLayout??{}),...Object.values(c.editorialEdits??{}).map(e=>e.layout)])
       for(const settings of Object.values(layout??{}))if(settings.visual)delete settings.visual.review;
@@ -45,13 +45,28 @@ export function renderer(source, options={}) {
     if(!print) {
       const settings=gallerySettings(c);
       const grid=photoGrid(c,c.gallery,settings.showCaptions);
-      const gallery=settings.galleryEnabled&&c.gallery.length?`<section class="project-page ed-story project-gallery"><div class="ed-inner">${c.slug==='photography'?`<h2>Full Gallery</h2>${grid}`:`<details class="project-gallery-disclosure"><summary>Gallery</summary>${grid}</details>`}</div></section>`:'';
-      if(c.slug==='photography'&&c.editorialMode==='gallery')markup=gallery;
-      else if(c.slug==='cicadas') {
-        // Keep the existing chapter and viewer, with no secondary heading.
-        markup=markup.replace(/<details class="cj-chapter" data-project-gallery>[\s\S]*?<\/details>/,settings.galleryEnabled?`<details class="cj-chapter" data-project-gallery><summary><span class="cj-number">04</span><span class="cj-chapter-title">Gallery</span><span class="cj-state" aria-hidden="true"></span></summary><div class="cj-body">${grid}</div></details>`:'');
-        markup+='<script>'+read('design-system/components/cicada-chapters.js')+'</script>';
-      } else markup+=gallery;
+      const nodes=chapterNodes(markup);
+      const byId=new Map(nodes.map(node=>[node.attrs['data-chapter-id'],node]));
+      const chapters=c.chapters??[{id:'gallery',title:c.slug==='photography'?'Full Gallery':'Gallery'}];
+      const visible=chapters.filter(ch=>ch.id==='gallery'?settings.galleryEnabled&&c.gallery.length:ch.visible!==false);
+      const group=visible.map((ch,index)=>{
+        const node=byId.get(ch.id);
+        const gallery=ch.id==='gallery';
+        const summary=node?.children.find(child=>child.tag==='summary');
+        const body=gallery?(node?`<div class="cj-body">${grid}</div>`:grid):markup.slice(summary.end,node.close);
+        const cls=node?.attrs.class??(gallery?'project-gallery-disclosure':'portfolio-chapter');
+        const open=node?/\sopen(?:\s|>)/.test(markup.slice(node.start,node.open)):gallery&&c.slug==='photography';
+        const subtitle=ch.showSubtitle!==false&&ch.subtitle?`<span class="chapter-subtitle">${esc(ch.subtitle)}</span>`:'';
+        return `<details class="${esc(cls)}" data-chapter-id="${esc(ch.id)}"${gallery?' data-project-gallery':''}${open?' open':''}><summary class="chapter-heading"><span class="chapter-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="chapter-title">${esc(ch.title)}${subtitle}</span><span class="chapter-state cj-state" aria-hidden="true"></span></summary>${body}</details>`;
+      }).join('');
+      if(nodes.length){
+        // Source chapters are adjacent siblings. Replace the group at its original story position.
+        markup=markup.slice(0,nodes[0].start)+group+markup.slice(nodes.at(-1).end);
+      }else{
+        const gallery=group?`<section class="project-page ed-story project-gallery"><div class="ed-inner">${group}</div></section>`:'';
+        markup=c.editorialMode==='gallery'?gallery:markup+gallery;
+      }
+      if(c.slug==='cicadas')markup+='<script>'+read('design-system/components/cicada-chapters.js')+'</script>';
     } else if(c.editorialMode==='gallery'&&!(c.slug==='photography'&&c.photography))markup=`<section class="project-page ed-story" id="project-overview" data-editorial="${esc(c.slug)}"><div class="ed-inner"><p class="ed-kicker">Photography</p><h2>A few moments worth keeping.</h2><div class="photography-grid">${c.gallery.map(i=>`<figure><img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy">${i.caption?`<figcaption>${esc(i.caption)}</figcaption>`:''}</figure>`).join('')}</div></div></section>`;
     if(c.slug==='cicadas'&&markup.match(treeTag)) {
       if(print)markup=markup.replace(treeTag,'');
@@ -89,7 +104,7 @@ export function renderer(source, options={}) {
     return page(c.title,css('detail')+css('gallery')+localCSS(c),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'&&!c.palette.custom?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component());
   }
   function home(m,{section='full',includeDrafts=false,selected=null}={}) {
-    const active=m.site.projectOrder.map(slug=>m.projects.find(c=>c.slug===slug)).filter(c=>c.status==='ready'||includeDrafts&&c.status==='draft');
+    const active=m.site.projectOrder.map(slug=>m.projects.find(c=>c.slug===slug)).filter(c=>c.status==='ready'&&(!c.hidden||c.slug===selected)||includeDrafts&&c.status==='draft');
     const [intro,introCSS]=section==='projects'||selected?['','']:opening(m.opening);
     const body=selected?shelf(m.projects.find(c=>c.slug===selected)):`<main class="home" id="home">${intro}${section==='opening'?'':read('site/homepage/work-heading.html')+active.map(shelf).join('')+read('site/homepage/footer.html')}</main>`;
     return page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS());
@@ -105,6 +120,6 @@ export function renderer(source, options={}) {
 }
 export function renderWebsite(source,m=model(source),options={}) {
   validateModel(m,source);const r=renderer(source,options),out={'index.html':r.home(m)};
-  for(const c of m.projects)if(c.status==='ready')out[c.slug+'/index.html']=r.standalone(c);
+  for(const c of m.projects)if(c.status==='ready'&&!c.hidden)out[c.slug+'/index.html']=r.standalone(c);
   return out;
 }

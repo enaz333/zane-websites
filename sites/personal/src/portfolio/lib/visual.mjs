@@ -18,6 +18,16 @@ function nodes(html){
  }
  if(end<html.length)stack.at(-1).children.push({tag:'#text',start:end,end:html.length});return root;
 }
+// Return only explicitly registered story disclosures, retaining nested transcripts verbatim.
+export function chapterNodes(html) {
+ const chapters=[];
+ function visit(node) {
+  if(node.tag==='details' && node.attrs['data-chapter-id']) chapters.push(node);
+  else node.children?.forEach(visit);
+ }
+ if(html.includes('data-chapter-id=')) visit(nodes(html));
+ return chapters;
+}
 const formatting=n=>n.tag==='#text'||n.tag==='br'||['strong','em','b','i'].includes(n.tag)&&!Object.keys(n.attrs).length&&n.children.every(formatting);
 const markdown=s=>decode(s.replace(/<(strong|b)>/g,'**').replace(/<\/(strong|b)>/g,'**').replace(/<(em|i)>/g,'*').replace(/<\/(em|i)>/g,'*').replace(/<br\s*\/?>/g,'\n'));
 function alignmentRole(node,html,image){

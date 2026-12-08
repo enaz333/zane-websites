@@ -123,13 +123,15 @@ test('publishing constructs a review branch from validated fields and leaves pri
     if(url.endsWith('/git/commits'))return Response.json({sha:'d'.repeat(40)});
     if(url.endsWith('/git/refs'))return Response.json({});
     if(url.endsWith('/pulls'))return Response.json({number:123,html_url:'https://github.com/enaz333/zane-websites/pull/123'});
+    if(url.endsWith('/pulls/123'))return Response.json({state:'open',merged:false});
+    if(url.includes('/actions/workflows/'))return Response.json({workflow_runs:[]});
     throw Error('Unexpected publishing operation.');
   };
   try {const r=await handler(req('/api/deploy',{revision:current.revision}),env);assert.equal(r.status,200,await r.clone().text());
     const tree=calls.find(c=>c.url.endsWith('/git/trees')).body.tree;assert.ok(tree.every(x=>x.path.startsWith('sites/personal/src/portfolio/')));
     assert.ok(tree.some(x=>x.content.includes('A public, reviewed source update.')));assert.ok(!JSON.stringify(tree).includes('Private unpublished material'));assert.ok(!JSON.stringify(tree).includes('untrustedScript'));assert.ok(!JSON.stringify(tree).includes('private-unpublished'));
     assert.ok(calls.some(c=>c.url.endsWith('/git/refs')&&c.body.ref.startsWith('refs/heads/codex/portfolio-')));assert.ok(!calls.some(c=>/\/merge|\/dispatches|refs\/heads\/main$/.test(c.url)));
-    const count=calls.length;assert.equal((await handler(req('/api/deploy',{revision:current.revision}),env)).status,200);assert.equal(calls.length,count);
+    const count=calls.length;assert.equal((await handler(req('/api/deploy',{revision:current.revision}),env)).status,200);assert(calls.slice(count).every(c=>c.method==='GET'),'Reusing an active request must not repeat GitHub mutations');
   }finally{globalThis.fetch=originalFetch;}
 });
 test('new project remains a private draft and survives later saves',async()=>{

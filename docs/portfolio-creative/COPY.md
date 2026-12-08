@@ -54,3 +54,5 @@ Tentative lesson: decisive verbs and short independent sentences can make a pers
 **Homepage micro-edit:** [PR #74](https://github.com/enaz333/zane-websites/pull/74) added “A” before the professional description and deliberate line breaks after “Producer” and “organizations”. Treat these as local voice/line-composition choices, not mandatory grammar or line lengths.
 
 See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major choices and detailed refinements, with source evidence and project scope.
+
+BuildFest’s published Studio edit changed “Our design approach” to “The design workshop” and its subtitle to “The "Math Problem" approach to ideation”. For this chapter the heading names the session and the subtitle names the method. The other three story chapters hide their subtitles. [Published revision](https://github.com/enaz333/zane-websites/commit/1ad9b9d)

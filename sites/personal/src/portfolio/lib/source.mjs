@@ -2,8 +2,9 @@ import {MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from './video.mjs';
 import {json,model,validateModel,safePath} from './model.mjs';
 export const prefix='sites/personal/src/portfolio/';
 export const repo='enaz333/zane-websites';
+const sourceSchemaVersion=2;
 export function sourceTextPath(p) {
-  return /^(?:site\/site-config\.json|site\/homepage\/(?:opening\.(?:json|html|css|js)|tuning\.css|work-heading\.html|footer\.html)|design-system\/(?:styles\/[^/]+\.css|components\/[^/]+\.js)|projects\/[a-z0-9-]+\/(?:project\.json|content\/[^/]+\.(?:html|css|json))|templates\/new-project\/(?:project\.json|editorial\.html|blocks\.json)|media\.json)$/.test(p);
+  return p==='design-system/components/inline-text.mjs' || /^(?:site\/site-config\.json|site\/homepage\/(?:opening\.(?:json|html|css|js)|tuning\.css|work-heading\.html|footer\.html)|design-system\/(?:styles\/[^/]+\.css|components\/[^/]+\.js)|projects\/[a-z0-9-]+\/(?:project\.json|content\/[^/]+\.(?:html|css|json))|templates\/new-project\/(?:project\.json|editorial\.html|blocks\.json)|media\.json)$/.test(p);
 }
 export function sourceAssetPath(p) {return safePath(p)&&/^(?:projects\/[a-z0-9-]+\/assets\/web\/|site\/homepage\/assets\/)/.test(p)&&/\.(?:jpg|jpeg|png|webp|gif|avif|svg|mp4|js)$/.test(p);}
 export const publicMediaURL = a => '/portfolio-media/'+a.sha256+(a.type==='application/octet-stream'?'.pmtiles':a.type==='image/jpeg'?'.jpg':a.type==='video/mp4'?'.mp4':'.bin');
@@ -51,7 +52,8 @@ export async function loadSource(env,commit=undefined) {
   commit??=await head(env);
   if(!/^[a-f0-9]{40}$/.test(commit))throw Error('Invalid source revision.');
   const cached=await env.PORTFOLIO_DATA?.get('source-cache/'+commit+'.json');
-  if(cached)return cached.json();
+  // Older Workers can cache a new commit before its new source types are deployed.
+  if(cached){const source=await cached.json();if(source.schemaVersion===sourceSchemaVersion)return source;}
   const tree=await github(env,'/git/trees/'+commit+'?recursive=1');
   if(tree.truncated)throw Error('GitHub source inventory is incomplete.');
   const assets={},entries=tree.tree.filter(x=>x.type==='blob'&&x.mode==='100644'&&x.path.startsWith(prefix)).map(x=>({...x,path:x.path.slice(prefix.length)}));
@@ -62,7 +64,7 @@ export async function loadSource(env,commit=undefined) {
   const media=JSON.parse(files['media.json']??'{}');
   for(const [path,a] of Object.entries(media)) {validateCloudMedia(path,a);assets[path]={...a,url:publicMediaURL(a)};}
   const revision=await digest(JSON.stringify(entries.filter(x=>sourceTextPath(x.path)||sourceAssetPath(x.path)||x.path.startsWith('lib/')).map(x=>[x.path,x.sha]).sort()));
-  const source={files,assets,revision,commit};validateModel(model(source),source);
+  const source={files,assets,revision,commit,schemaVersion:sourceSchemaVersion};validateModel(model(source),source);
   await env.PORTFOLIO_DATA?.put('source-cache/'+commit+'.json',json(source),{httpMetadata:{contentType:'application/json'}});
   return source;
 }

@@ -109,7 +109,7 @@ test('cleanup fails closed without two verified deployments and protects draft m
 test('deployment recovery advances only after successful live checks, and open PRs suspend media deletion',async()=>{
  const fixtureEnv=await fixture(),source=fixtureEnv.PORTFOLIO_FIXTURE_SOURCE,b=fixtureEnv.PORTFOLIO_DATA,A='a'.repeat(40),B='b'.repeat(40);let live=A,success=true,open=false;
  const env={PORTFOLIO_DATA:b,PORTFOLIO_GITHUB_TOKEN:'synthetic',ASSETS:{fetch:async()=>Response.json({commit:live})}};
- for(const commit of [A,B])await b.put('source-cache/'+commit+'.json',JSON.stringify({...source,commit}));
+ for(const commit of [A,B])await b.put('source-cache/'+commit+'.json',JSON.stringify({...source,commit,schemaVersion:2}));
  const original=globalThis.fetch;globalThis.fetch=async url=>{
   if(url.includes('/actions/runs?'))return Response.json({workflow_runs:[{path:'.github/workflows/portfolio-release.yml',conclusion:success?'success':'failure',event:'push',head_branch:'main'}]});
   if(url.endsWith('/git/ref/heads/main'))return Response.json({object:{sha:live}});

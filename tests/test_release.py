@@ -9,7 +9,52 @@ import deploy_workers as release
 from projects import load
 
 
+VERSION = {"commit": "a" * 40, "sourceRevision": "b" * 64}
+
+
 class ReleaseTests(unittest.TestCase):
+    def test_wrong_built_revision_stops_before_cloudflare_or_upload(self):
+        with (
+            patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
+                                    "CLOUDFLARE_API_TOKEN": "synthetic",
+                                    "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+            patch("check_portfolio_live.built_release", side_effect=ValueError("Built portfolio revision mismatch")),
+            patch.object(release, "Cloudflare") as api,
+            patch.object(release.subprocess, "run") as upload,
+        ):
+            with self.assertRaisesRegex(ValueError, "Built portfolio revision"):
+                release.publish(load(), {"personal"})
+            api.assert_not_called()
+            upload.assert_not_called()
+
+    def test_failed_live_revision_check_still_rolls_back_after_upload(self):
+        versions = {"personal": "prior"}
+        operations = []
+
+        def wrangler(command, **kwargs):
+            action = command[3]
+            versions["personal"] = "candidate" if action == "deploy" else "prior"
+            operations.append(action)
+
+        with (
+            patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
+                                    "CLOUDFLARE_API_TOKEN": "synthetic",
+                                    "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+            patch("check_portfolio_live.built_release", return_value=VERSION),
+            patch("check_portfolio_live.verify", side_effect=ValueError("Live revision remained wrong")),
+            patch.object(release.Cloudflare, "request", return_value={}),
+            patch.object(release, "active_version", side_effect=lambda *a, **kw: versions["personal"]),
+            patch.object(release, "verify_portfolio_runtime"),
+            patch.object(release, "check_project_routes"),
+            patch.object(release, "verify_legacy"),
+            patch.object(release, "record"),
+            patch.object(release.subprocess, "run", side_effect=wrangler),
+        ):
+            with self.assertRaisesRegex(ValueError, "Live revision remained wrong"):
+                release.publish(load(), {"personal"})
+        self.assertEqual(operations, ["deploy", "rollback"])
+        self.assertEqual(versions["personal"], "prior")
+
     def test_portfolio_requires_encrypted_core_settings_and_exact_runtime_bindings(self):
         bindings = [{"name": name, "type": "secret_text"} for name in (
             "PORTFOLIO_ACCESS_TEAM_ORIGIN", "PORTFOLIO_ACCESS_AUD",
@@ -38,6 +83,7 @@ class ReleaseTests(unittest.TestCase):
             patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
                                     "CLOUDFLARE_API_TOKEN": "synthetic",
                                     "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+            patch("check_portfolio_live.built_release", return_value=VERSION),
             patch.object(release.Cloudflare, "request", return_value={"bindings": []}),
             patch.object(release.subprocess, "run") as run,
         ):
@@ -58,6 +104,7 @@ class ReleaseTests(unittest.TestCase):
             patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
                                     "CLOUDFLARE_API_TOKEN": "synthetic",
                                     "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+            patch("check_portfolio_live.built_release", return_value=VERSION),
             patch.object(release.Cloudflare, "request", return_value={"bindings": []}),
             patch.object(release, "active_version", side_effect=lambda *a, **kw: versions["personal"]),
             patch.object(release, "verify_portfolio_runtime", side_effect=[None, ValueError("missing binding")]),

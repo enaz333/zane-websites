@@ -279,7 +279,11 @@ export function studioHandler(authenticate=verify) {
       // Read-only previews can still use the browser's pinned source after main moves.
       // Publishing and every mutation continue to require the current revision/ETag.
       if(['/studio/api/preview','/studio/api/download'].includes(path)&&data.revision!==ctx.revision&&/^[a-f0-9]{40}$/.test(data.sourceCommit??'')){
-        const source=await uploadAssets(env,await loadSource(env,data.sourceCommit));ctx={...ctx,source,revision:data.revision,conflict:false};
+        let source=await uploadAssets(env,await loadSource(env,data.sourceCommit));
+        // Keep old tabs/downloads usable without discarding their pinned content.
+        const formatter='design-system/components/inline-text.mjs';
+        if(!source.files[formatter]&&ctx.canonical.files[formatter])source={...source,files:{...source.files,[formatter]:ctx.canonical.files[formatter]}};
+        ctx={...ctx,source,revision:data.revision,conflict:false};
       }
       if(path==='/studio/api/storage/cleanup'){checkRevision(data,ctx);return reply(await cleanupStorage(env,{plan:data.plan,approveInitial:data.approveInitial===true,assertLease}));}
       if(path==='/studio/api/reconcile')return reply(await reconcile(env,ctx,data));

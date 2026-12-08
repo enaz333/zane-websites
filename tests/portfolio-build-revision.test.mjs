@@ -12,5 +12,8 @@ test('release CLI build records the merged release SHA rather than workflow_run 
   const version=JSON.parse(await readFile(path.join(out,'portfolio-version.json'),'utf8'));
   assert.equal(version.commit,'b'.repeat(40));
   assert.match(await readFile(path.join(out,'index.html'),'utf8'),/portfolio-card/);
+  const guard="import sys;from pathlib import Path;sys.path.insert(0,'scripts');from check_portfolio_live import built_release;built_release(sys.argv[2],Path(sys.argv[1]))";
+  execFileSync('python3',['-c',guard,out,'b'.repeat(40)],{stdio:'pipe'});
+  assert.throws(()=>execFileSync('python3',['-c',guard,out,'a'.repeat(40)],{stdio:'pipe'}),/Built portfolio revision/);
  }finally{await rm(out,{recursive:true,force:true});}
 });

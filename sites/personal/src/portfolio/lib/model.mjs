@@ -9,7 +9,10 @@ for (const g of ['bio','title','body','credentials','philosophy','photo','phTitl
 for (const g of ['bio','title','body','credentials','phTitle','phIntro','steps','photo','bridge']) base[g+'Scale']=[80,120,100];
 Object.assign(base,{paragraphGap:[0,32,10],stepGap:[0,30,9],phGap:[-15,30,0]});
 export const openingTuning = {desktop:base,mobile:Object.fromEntries(Object.entries(base).map(([k,v])=>[k,/[XY]$/.test(k)?[-30,30,0]:v]))};
-export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography'];
+export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography','palette'];
+export function gallerySettings(c) {
+  return {featured:c.gallery.map(i=>i.src),showCaptions:c.slug!=='photography',galleryEnabled:true,slideshowFit:c.slug==='photography'?'natural':'auto',...c.photography};
+}
 export const clone = x => structuredClone(x);
 export const json = x => JSON.stringify(x,null,2)+'\n';
 export const text = (s,n=3000) => { if(typeof s!=='string'||s.length>n) throw Error('Invalid text or text is too long.'); return s; };
@@ -47,19 +50,20 @@ export function validateProject(c,source,preview=false) {
   if(c.titleLines!=null) {assert(Array.isArray(c.titleLines)&&c.titleLines.length<=3,'Use up to three title lines.');c.titleLines.forEach(x=>text(x,150));}
   const rows=metadata(c);assert(Array.isArray(rows)&&rows.length<=8,'Use up to eight metadata lines.');
   for(const row of rows) { assert(row&&Object.keys(row).every(k=>['label','text','bold','kind'].includes(k)),'Invalid metadata.');text(row.label??'',80);text(row.text??'',1000);assert(typeof(row.bold??true)==='boolean'&&['role','award','custom'].includes(row.kind??'custom'),'Invalid metadata style.'); }
-  // Cicada documentation shares the bounded photo-library controls.
-  const photography=['photography','cicadas'].includes(c.slug);
+  // All projects share one bounded library and independent featured ordering.
   assert(Array.isArray(c.gallery)&&c.gallery.length<=(c.slug==='photography'?120:40),c.slug==='photography'?'Use up to 120 photographs.':'Use up to 40 gallery images.');
   if(c.photography!==undefined){
-    assert(photography&&c.photography&&Object.keys(c.photography).sort().join(',')==='featured,showCaptions','Invalid photography settings.');
+    assert(c.photography&&Object.keys(c.photography).every(k=>['featured','showCaptions','galleryEnabled','slideshowFit'].includes(k)),'Invalid photography settings.');
     const f=c.photography.featured;
     assert(Array.isArray(f)&&new Set(f).size===f.length&&f.every(x=>c.gallery.some(a=>a.src===x)),'Featured photographs must be unique members of the gallery.');
     assert(typeof c.photography.showCaptions==='boolean','Invalid caption visibility.');
+    assert(typeof(c.photography.galleryEnabled??true)==='boolean','Invalid gallery visibility.');
+    assert(['auto','cover','natural'].includes(c.photography.slideshowFit??'auto'),'Invalid slideshow fit.');
     assert(new Set(c.gallery.map(a=>a.src)).size===c.gallery.length,'Duplicate photographs are not allowed.');
     if(!preview&&c.status==='ready')assert(f.length>0,'Feature at least one photograph before saving or publishing.');
   }
   for(const i of c.gallery) {
-    assert(i&&Object.keys(i).every(k=>['src','alt','caption','position','fit','mobileSrc',...(photography?['thumbSrc','name','width','height']:[])].includes(k)),'Invalid gallery fields.');text(i.alt,1000);assert(i.alt.trim(),'Add alternative text for every image.');
+    assert(i&&Object.keys(i).every(k=>['src','alt','caption','position','fit','mobileSrc','thumbSrc','name','width','height'].includes(k)),'Invalid gallery fields.');text(i.alt,1000);assert(i.alt.trim(),'Add alternative text for every image.');
     for(const k of ['src','mobileSrc','thumbSrc']) if(i[k]) {assert(i[k].startsWith('assets/web/'),'Use web derivatives in galleries.');assetExists(source,'projects/'+c.slug+'/'+i[k]);}
     assert(i.src,'Select a gallery image.');if('name' in i)text(i.name,255);if('width' in i||'height' in i)assert([i.width,i.height].every(n=>Number.isInteger(n)&&n>0&&n<=10000),'Invalid photograph dimensions.');if('caption' in i)text(i.caption,1000);
     assert(!i.position||/^(?:\d{1,3}% \d{1,3}%|center)$/.test(i.position),'Invalid crop position.');assert(['cover','contain'].includes(i.fit??'cover'),'Invalid image fit.');
@@ -67,7 +71,9 @@ export function validateProject(c,source,preview=false) {
   assert(Array.isArray(c.highlights)&&c.highlights.length<=8,'Use up to eight highlights.');
   for(const h of c.highlights) { assert(h&&(Object.keys(h).sort().join(',')==='text,title'||c.slug==='photography'&&Object.keys(h).sort().join(',')==='text,title,url'&&h.url==='https://zanegiordano.com/PhotoNotes'),'Invalid highlight.');text(h.title,600);text(h.text,600); }
   devices(c.cardTuning,tuning);
-  for(const k of ['accent','textShade','middle','mobileBase'])assert(/^#[0-9a-fA-F]{6}$/.test(c.palette[k]),'Invalid project palette.');
+  assert(c.palette&&Object.keys(c.palette).every(k=>['start','accent','textShade','middle','end','mobileBase','custom'].includes(k)),'Invalid project palette.');
+  for(const k of ['start','accent','textShade','middle','end','mobileBase'])if(k in c.palette||['accent','textShade','middle','mobileBase'].includes(k))assert(/^#[0-9a-fA-F]{6}$/.test(c.palette[k]),'Invalid project palette.');
+  assert(typeof(c.palette.custom??false)==='boolean','Invalid project palette.');
   if(c.displayFont)assert(/^[A-Za-z0-9 ,"'_-]{1,150}$/.test(c.displayFont),'Invalid display font.');
   if(!preview&&c.status==='ready')assert(c.description.trim()&&c.gallery.length&&c.highlights.length>=3&&c.highlights.every(h=>h.title.trim()&&h.text.trim()),`${c.slug}: complete description, gallery and 3–8 highlights before publishing.`);
   if(c.status==='ready') {

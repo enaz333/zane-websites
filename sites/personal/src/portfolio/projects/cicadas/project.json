@@ -258,5 +258,16 @@
       "subtitle": "More moments from the field, the studio, and the show.",
       "showSubtitle": false
     }
-  ]
+  ],
+  "elementLayout": {
+    "card-meta-1": {
+      "desktop": {
+        "visual": {
+          "x": 0,
+          "y": 15,
+          "scale": 100
+        }
+      }
+    }
+  }
 }

@@ -21,7 +21,7 @@ export async function startPreview(port=8877) {
   }
   const map=source.assets['projects/cicadas/assets/web/tree-map/chicago-naip.pmtiles'];
   if(process.env.PORTFOLIO_TEST_ARCHIVE)await bucket.put(map.key,await readFile(process.env.PORTFOLIO_TEST_ARCHIVE));
-  const env={PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},ASSETS:{fetch:async()=>new Response(await readFile(path.join(portfolioRoot,'studio-hub/index.html')),{headers:{'Content-Type':'text/html'}})}};
+  const env={PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},ASSETS:{fetch:async request=>new Response(await readFile(path.join(portfolioRoot,new URL(request.url).pathname==='/__studio/alignment.mjs'?'lib/alignment.mjs':'studio-hub/index.html')),{headers:{'Content-Type':'text/html'}})}};
   // Match Wrangler's default keepNames transform; unbundled previews can hide
   // production-only errors in JavaScript emitted by the Worker. This remains
   // a local synthetic fixture, never a deployable authentication bypass.

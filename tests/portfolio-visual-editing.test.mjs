@@ -89,3 +89,27 @@ test('canonical saved overrides render as edits while an unedited fixture preser
  const canonical=cicada(model(after));assert.match(applyEditorial(story,canonical),/Synthetic canonical heading/);
  const unedited={...canonical};delete unedited.editorialEdits;assert.equal(applyEditorial(story,unedited).replace(/ data-visual-project="[^"]*"/g,''),story);
 });
+
+test('visual adjustments and compact review records round-trip through trusted eligibility',async()=>{
+ const {visualReviewQueue}=await import('../sites/personal/src/portfolio/lib/alignment.mjs');
+ const {layoutDeclarations}=await import('../sites/personal/src/portfolio/lib/visual.mjs');
+ const m=structuredClone(base),p=cicada(m),id=Object.keys(registry).find(id=>registry[id].kind==='image');
+ const old={x:2,y:-3,scale:103},review={revision:'b'.repeat(40),issues:['overlap','responsive']};
+ const visual={x:37,y:12,scale:108,review};
+ p.editorialEdits={...p.editorialEdits,[id]:{base:registry[id].base,layout:{desktop:{...old,visual},mobile:old}}};
+ const merged=merge(source,payload(m)),files=changedFiles(merged,source),after={...source,files:{...source.files,...files}};
+ assert(eligible(source,after,Object.keys(files).map(p=>prefix+p)));
+ assert.deepEqual(visualReviewQueue(model(after)),[{project:p.slug,id,device:'desktop',x:37,y:12,scale:108,...review}]);
+ assert.equal(layoutDeclarations(old),'margin-inline-start:2%!important;max-inline-size:98%!important;margin-block-start:-3px!important;zoom:1.03;');
+ assert(layoutDeclarations({...old,visual}).startsWith(layoutDeclarations(old)));
+ assert.doesNotMatch(layoutDeclarations({visual}),/margin|zoom|max-inline-size/);
+ for(const html of [renderer(after).standalone(p),renderer(after,{offline:true}).standalone(p)]){assert(html.includes('portfolio-visual-offset'));assert(!html.includes(review.revision))}
+ for(const invalid of [{x:2049},{y:NaN},{scale:0},{inline:true},{review:{...review,issues:['overlap','overlap']}},{review:{...review,issues:['<script>']}},{review:{...review,html:'x'}},{review:{...review,revision:'main'}}]){
+  p.editorialEdits[id].layout.desktop.visual={...visual,...invalid};assert.throws(()=>merge(source,payload(m)),/alignment/);
+ }
+ const wrapper=Object.keys(registry).find(k=>registry[k].kind==='group'&&!registry[k].alignmentRole);
+ p.editorialEdits[id].layout.desktop.visual=visual;
+ p.editorialEdits[wrapper]={base:registry[wrapper].base,layout:{desktop:{visual}}};
+ assert.throws(()=>merge(source,payload(m)),/content element/);delete p.editorialEdits[wrapper];
+ delete p.editorialEdits[id].layout.desktop.visual;assert.deepEqual(visualReviewQueue(m),[]);assert.deepEqual(p.editorialEdits[id].layout.desktop,old);
+});

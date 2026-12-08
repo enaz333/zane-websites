@@ -113,7 +113,7 @@ test('Reset confirms before discarding and closing warns about unpublished brows
  const html=await readFile(portfolioRoot+'/studio-hub/index.html','utf8');
  const reset=html.slice(html.indexOf('async function resetCanonical('),html.indexOf("$('#new').onclick="));
  for(const approved of [false,true]){
-  const calls=[],ctx={busy:false,confirm:()=>approved,setBusy:v=>calls.push(v),request:async path=>{calls.push(path);return {revision:'latest'}},reset:s=>calls.push(s.revision),status:()=>{}};
+  const calls=[],ctx={busy:false,undoStack:[],redoStack:[],confirm:()=>approved,setBusy:v=>calls.push(v),request:async path=>{calls.push(path);return {revision:'latest'}},reset:s=>calls.push(s.revision),status:()=>{}};
   await runInNewContext(reset+';resetCanonical()',ctx);
   assert.deepEqual(calls,approved?[true,'/api/state?canonical=1','latest',false]:[]);
  }
@@ -125,7 +125,7 @@ test('Reset confirms before discarding and closing warns about unpublished brows
 
 test('completion refresh retains edits arriving while canonical source is loading',async()=>{
  const html=await readFile(portfolioRoot+'/studio-hub/index.html','utf8'),helper=html.slice(html.indexOf('async function refreshPublishing('),html.indexOf('function rebaseBrowser('));
- const elements=new Map(),ctx={lastPublished:undefined,busy:false,dirty:false,working:{opening:{title:'Published'}},data:{opening:{title:'Published'}},clone:structuredClone,showDeployment:()=>{},$:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},reset:()=>assert.fail('Must not reset newly edited browser state'),status:()=>{}};
+ const elements=new Map(),ctx={lastPublished:undefined,busy:false,dirty:false,dragging:false,continuousField:null,document:{querySelector:()=>null},working:{opening:{title:'Published'}},data:{opening:{title:'Published'}},clone:structuredClone,showDeployment:()=>{},$:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},reset:()=>assert.fail('Must not reset newly edited browser state'),status:()=>{}};
  ctx.request=async path=>{if(path==='/api/deployment')return {state:'success',id:'operation'};ctx.working.opening.title='Typed while refresh was loading';ctx.dirty=true;return {opening:{title:'Canonical'}}};
  assert.equal(await runInNewContext(helper+';refreshPublishing()',ctx),true);assert.equal(ctx.working.opening.title,'Typed while refresh was loading');
 });

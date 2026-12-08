@@ -10,6 +10,25 @@ Living preferences; apply to the right context, not mechanically. The existing p
 - Prefer a single clear heading to an eyebrow that repeats a metaphorical headline (Cicada Art: “Building a show” replaces “Building a show” + “Give the work a room.”). Give unfamiliar interactive media an explicit, short action cue alongside the explanation, rather than relying on a reader to infer it from the visual.
 - Make claims only when supported. Copy density should serve the story and the space; shorter is not always better. Preserve copy in layout-only requests.
 
+## Captions, labels and short-form copy
+
+Use the role of the text to choose its wording. These are working defaults, not fixed templates or length targets.
+
+- A caption should orient the reader or add useful context, a mechanism, scale, attribution or an interesting detail not obvious from the visual. If simple identification is sufficient, keep it simple. Avoid repeating nearby prose, generic praise, or explaining the visible image at unnecessary length. A caption is not alt text; preserve descriptive accessibility text separately.
+- Use the most natural, specific words that do the job. Prefer straightforward explanation over clever-but-vague phrasing when the reader needs to understand something. A fragment, one-word label, or full sentence can all work; do not mechanically force one format.
+- Process labels can be short action words when the sequence and supporting captions provide context. Artwork titles and credits may simply identify the work or contributor; explain a material or conceptual detail when that adds meaning.
+- For each meaningful owner revision, examine the exact wording removed, added or substituted, as well as the surrounding content. Retain a small selection of real before/after pairs with the role, evidence, inferred or explicit reason, and scope. Consolidate repeated tendencies instead of accumulating bans on individual words or rigid rules. Do not rewrite existing approved text merely to conform to a learned tendency.
+
+**Cicada Art — map caption** ([first complete draft](https://github.com/enaz333/zane-websites/blob/4a4d729588359ce815b5d13478029ca0a03fa7cf/sites/personal/src/portfolio/projects/cicadas/content/editorial.html), [revised source](https://github.com/enaz333/zane-websites/blob/c2c97febb24c7aa84d977cb3710154213ea2265b/sites/personal/src/portfolio/projects/cicadas/content/editorial.html), what3words detail figure).
+
+Before: “Three words. One collection location.”
+
+After: “Each what3words address marks a single tree.”
+
+Observed change: the revised caption replaces a punchy but ambiguous two-fragment line with a plain sentence naming the system and the unit it identifies. The project decision record confirms the goal of showing location granularity. Transferable preference: when a caption explains how a system works, prioritize the specific relationship over a slogan. This does not prohibit fragments or playful phrasing in other roles.
+
+**Cicada Art — process labels and material detail** ([decision record](CICADAS.md), same revised source). “Label,” “Digitize,” and “Map” are compact action labels with supporting captions; “Coffee gave the burlap its color.” supplies a material detail the image cannot reliably convey on its own. These are final-source examples, not before/after edits; they support role-appropriate brevity and specificity, not a universal requirement that all labels be verbs or all captions reveal a hidden fact.
+
 ## Public examples and early observations
 
 **Photography — personal meaning over catalog description** ([before](https://github.com/enaz333/zane-websites/blob/c050fad3d5599233ff26640cc2abd4ebb36eeb04/sites/personal/src/portfolio/projects/photography/project.json), [after](https://github.com/enaz333/zane-websites/blob/1da0e0b22ebd3c17428be13c57eb80654ad2c52d/sites/personal/src/portfolio/projects/photography/project.json), `description`).

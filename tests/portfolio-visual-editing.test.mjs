@@ -12,6 +12,7 @@ import {MemoryBucket} from './portfolio-bucket.fixture.mjs';
 const source=await loadLocal(),base=model(source),prefix='sites/personal/src/portfolio/';
 const payload=m=>({projects:m.projects,order:m.site.projectOrder,opening:m.opening});
 const cicada=m=>m.projects.find(p=>p.slug==='cicadas');
+cicada(base).chapters.forEach(ch=>delete ch.visible);
 const story=source.files['projects/cicadas/content/editorial.html'],registry=publicRegistry(story);
 const textEntries=Object.entries(registry).filter(([,v])=>v.kind==='text');
 function textEdit(p,id,text){p.editorialEdits??={};p.editorialEdits[id]={base:registry[id].base,text};}
@@ -67,7 +68,7 @@ test('untrusted HTML/CSS, stale identities, unknown sources and unbounded layout
 test('new edit types persist through private Save, Reload, preview and download without Studio tools',async()=>{
  const fixture=structuredClone(source);fixture.commit='a'.repeat(40);const env={PORTFOLIO_DATA:new MemoryBucket(),PORTFOLIO_FIXTURE_SOURCE:fixture};const handler=studioHandler(async()=>true),origin='https://zanegiordano.com';
  const request=(path,data)=>new Request(origin+'/studio'+path,data?{method:'POST',headers:{Origin:origin,'X-Portfolio-Studio':'1','Content-Type':'application/json'},body:JSON.stringify(data)}:{});
- let state=await (await handler(request('/api/state'),env)).json();const p=state.projects.find(p=>p.slug==='cicadas');textEdit(p,textEntries[0][0],'Synthetic saved story');const [id,entry]=Object.entries(registry).find(([,v])=>v.kind==='image');p.editorialEdits[id]={base:entry.base,image:{src:p.gallery[0].src,alt:'Saved photo',caption:''},layout:{desktop:{x:3,y:6,scale:102}}};
+ let state=await (await handler(request('/api/state'),env)).json();const p=state.projects.find(p=>p.slug==='cicadas');p.chapters.forEach(ch=>delete ch.visible);textEdit(p,textEntries[0][0],'Synthetic saved story');const [id,entry]=Object.entries(registry).find(([,v])=>v.kind==='image');p.editorialEdits[id]={base:entry.base,image:{src:p.gallery[0].src,alt:'Saved photo',caption:''},layout:{desktop:{x:3,y:6,scale:102}}};
  const save=await handler(request('/api/save',{...state,order:state.order}),env);assert.equal(save.status,200,await save.clone().text());state=await (await handler(request('/api/state'),env)).json();assert.equal(state.projects.find(p=>p.slug==='cicadas').editorialEdits[textEntries[0][0]].text,'Synthetic saved story');
  for(const [path,a]of Object.entries(fixture.assets)){a.key='fixture/'+path;await env.PORTFOLIO_DATA.put(a.key,new Uint8Array([1,2,3]));}
  const preview=await handler(request('/api/preview',{...state,section:'projects',selected:'cicadas'}),env);assert.equal(preview.status,200);const html=(await preview.json()).html;assert.match(html,/Synthetic saved story/);assert.match(html,/data-visual-text/);

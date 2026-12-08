@@ -15,3 +15,9 @@ Run `node scripts/build_portfolio.mjs` and `node scripts/check_portfolio.mjs` fr
 Studio uses the same model/renderer for Projects, dedicated Photography controls, Opening and HTML/ZIP previews. Publish prepares its private snapshot internally; ordinary editing stays in the browser. Preserve PDF fields during website edits even while `lib/features.mjs` sets `PDF_ENABLED = false`. Re-enabling PDF requires an explicitly requested engineering change and its focused PDF checks.
 
 At the start of substantive portfolio work, check outstanding visual review records using the procedure in PORTFOLIO-WORKFLOW.md. Review the affected section at relevant viewport widths and preserve intentional visual relationships.
+
+## Shared project chapters
+
+Keep introductory material before the chapter group. In custom editorial HTML, mark adjacent sibling disclosures with stable IDs, e.g. `<details data-chapter-id="process"><summary>Process</summary>…</details>`. The first child is the summary, followed by the complete project-local body. Keep nested transcripts and other local disclosures unmarked. Preserve stable Studio keys on body content when moving it. An authored `open` attribute sets the initial state.
+
+In project.json, list those IDs plus the reserved `gallery` in `chapters`, in display order. Each entry has `id`, `title`, optional `subtitle` and `showSubtitle`. Set `visible: false` to hide a story chapter. The gallery uses the existing `photography.galleryEnabled` flag and photo library. A project with no authored chapters gets an implicit gallery. Studio edits the manifest and the shared renderer supplies the header and visible numbering. Keep the source summary as the print fallback. Use `hidden: true` on a ready project to retain its settings and remove its public card and page.

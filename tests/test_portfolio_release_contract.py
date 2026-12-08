@@ -102,9 +102,8 @@ class FullReleaseContractTests(unittest.TestCase):
                     else:
                         headers["Content-Length"] = str(asset["size"] + (1 if fixture.broken == "media" else 0))
                 else:
-                    allowed = ["/", *["/" + slug + "/" for slug in (
-                        "roses-of-the-rubble", "cicadas", "neighbors-of-the-past", "social-impact-buildfest",
-                        "arrrduino", "moonlight-opera", "presidio", "tedx", "photography")]]
+                    allowed = ["/", *["/" + p.parent.name + "/" for p in live.PUBLIC.glob("*/index.html")
+                                      if not p.parent.name.startswith("__")]]
                     if path in allowed:
                         body = live.PUBLIC.joinpath(path.strip("/") or ".", "index.html").read_bytes()
                         if fixture.broken == "heading" and path == "/":

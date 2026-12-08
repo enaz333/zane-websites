@@ -7,12 +7,12 @@
 [data-editorial="cicadas"] cicada-chapters{display:block}
 [data-editorial="cicadas"] .cj-chapter{border-top:1px solid var(--cj-rule);scroll-margin-top:12px}
 [data-editorial="cicadas"] .cj-chapter:last-child{border-bottom:1px solid var(--cj-rule)}
-[data-editorial="cicadas"] .cj-chapter>summary{display:flex;align-items:center;gap:22px;list-style:none;cursor:pointer;padding:25px 6px;min-height:108px;color:inherit}
-[data-editorial="cicadas"] .cj-chapter>summary::-webkit-details-marker{display:none}
-[data-editorial="cicadas"] .cj-chapter>summary::marker{content:""}
-[data-editorial="cicadas"] .cj-chapter[open]>summary{position:sticky;top:0;z-index:4;background:var(--cj-paper);border-bottom:1px solid var(--cj-rule)}
+[data-editorial="cicadas"] .cj-chapter>summary:not(.chapter-heading){display:flex;align-items:center;gap:22px;list-style:none;cursor:pointer;padding:25px 6px;min-height:108px;color:inherit}
+[data-editorial="cicadas"] .cj-chapter>summary:not(.chapter-heading)::-webkit-details-marker{display:none}
+[data-editorial="cicadas"] .cj-chapter>summary:not(.chapter-heading)::marker{content:""}
+[data-editorial="cicadas"] .cj-chapter[open]>summary:not(.chapter-heading){position:sticky;top:0;z-index:4;background:var(--cj-paper);border-bottom:1px solid var(--cj-rule)}
 /* The first chapter sits in the project gradient. Keep the outline without an opaque paper block. */
-[data-editorial="cicadas"] .cj-chapter:first-child[open]>summary{background:transparent;border:1px solid var(--cj-rule);padding-inline:10px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+[data-editorial="cicadas"] .cj-chapter:first-child[open]>summary:not(.chapter-heading){background:transparent;border:1px solid var(--cj-rule);padding-inline:10px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 [data-editorial="cicadas"] .cj-number{font:14px/1.2 Arial,sans-serif;letter-spacing:.08em;color:#765d3f;align-self:flex-start;padding-top:6px}
 [data-editorial="cicadas"] .cj-chapter-title{flex:1;min-width:0;font:normal clamp(23px,2.7vw,34px)/1.15 Georgia,serif;letter-spacing:-.025em}
 [data-editorial="cicadas"] .cj-preview{display:block;font:14px/1.4 Arial,sans-serif;letter-spacing:0;margin-top:9px;color:#6e5b45}
@@ -86,7 +86,7 @@
 [data-editorial="cicadas"] .photography-grid img{aspect-ratio:var(--photo-ratio);object-fit:contain}
 @media(max-width:760px){
 [data-editorial="cicadas"] .cj-heading{margin-bottom:28px}
-[data-editorial="cicadas"] .cj-chapter>summary{gap:12px;padding:20px 2px;min-height:108px}
+[data-editorial="cicadas"] .cj-chapter>summary:not(.chapter-heading){gap:12px;padding:20px 2px;min-height:108px}
 [data-editorial="cicadas"] .cj-number{font-size:12px;padding-top:5px}
 [data-editorial="cicadas"] .cj-preview{font-size:12px;margin-top:7px}
 [data-editorial="cicadas"] .cj-state{width:24px;font-size:25px}

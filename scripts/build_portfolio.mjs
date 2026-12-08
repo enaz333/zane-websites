@@ -1,4 +1,4 @@
-import {readFile,readdir,mkdir,writeFile,copyFile} from 'node:fs/promises';
+import {readFile,readdir,mkdir,writeFile,copyFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {sourceTextPath,sourceAssetPath,digest,publicMediaURL,validateCloudMedia} from '../sites/personal/src/portfolio/lib/source.mjs';
@@ -14,6 +14,8 @@ export async function loadLocal() {
 }
 export async function build(output=path.join(root,'sites/personal/public'),revision=process.env.PORTFOLIO_BUILD_SHA??process.env.GITHUB_SHA??'local') {
   const source=await loadLocal(),pages=renderWebsite(source);await mkdir(output,{recursive:true});
+  for(const project of model(source).projects)if(!pages[project.slug+'/index.html'])
+    await rm(path.join(output,project.slug,'index.html'),{force:true});
   for(const [p,html] of Object.entries(pages)){const dest=path.join(output,p);await mkdir(path.dirname(dest),{recursive:true});await writeFile(dest,html);}
   const utility=(title,message)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} · Zane Giordano</title><style>body{margin:0;padding:10vw 6vw;background:#F7FAF9;color:#12363A;font:18px/1.6 Arial,Helvetica,sans-serif}main{max-width:42rem;margin:auto}a{color:inherit}</style></head><body><main><h1>${title}</h1><p>${message}</p><a href="/">Back to portfolio</a></main></body></html>`;
   await writeFile(path.join(output,'404.html'),utility('Page not found.','That address does not have a page.'));

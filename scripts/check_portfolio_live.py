@@ -106,9 +106,14 @@ def verify(origin="https://zanegiordano.com", *, directory=PUBLIC,
     opener = build_opener(NoRedirect())
     homepage = directory / "index.html"
     verify_homepage(opener, origin, homepage.read_text(encoding="utf-8"))
-    for slug in ("roses-of-the-rubble", "cicadas", "neighbors-of-the-past", "social-impact-buildfest",
-                 "arrrduino", "moonlight-opera", "presidio", "tedx", "photography"):
-        check(opener, origin, f"/{slug}/", 200, marker=b"portfolio-card")
+    projects = MANIFEST.parent / "portfolio" / "projects"
+    for manifest in sorted(projects.glob("*/project.json")):
+        project = json.loads(manifest.read_text())
+        visible = project["status"] == "ready" and not project.get("hidden", False)
+        if visible:
+            check(opener, origin, f"/{project['slug']}/", 200, marker=b"portfolio-card")
+        else:
+            check(opener, origin, f"/{project['slug']}/", 404)
     check(opener, origin, "/__studio/index.html", 404)
     candidate("https://coolstrangersclub.com", origin,
               "https://acl.zanegiordano.com", "https://coachella.zanegiordano.com")

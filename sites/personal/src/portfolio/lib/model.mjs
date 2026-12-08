@@ -1,4 +1,4 @@
-import {validateEditorial,validateElementLayout,projectElements,openingElements} from './visual.mjs';
+import {chapterNodes,validateEditorial,validateElementLayout,projectElements,openingElements} from './visual.mjs';
 import {PDF_ENABLED} from './features.mjs';
 // Editable data only. Templates, scripts, routes and credentials never come from Studio requests.
 export const tuning = {
@@ -10,7 +10,7 @@ for (const g of ['bio','title','body','credentials','philosophy','photo','phTitl
 for (const g of ['bio','title','body','credentials','phTitle','phIntro','steps','photo','bridge']) base[g+'Scale']=[80,120,100];
 Object.assign(base,{paragraphGap:[0,32,10],stepGap:[0,30,9],phGap:[-15,30,0]});
 export const openingTuning = {desktop:base,mobile:Object.fromEntries(Object.entries(base).map(([k,v])=>[k,/[XY]$/.test(k)?[-30,30,0]:v]))};
-export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography','palette','editorialEdits','elementLayout','photoPlacements'];
+export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography','palette','editorialEdits','elementLayout','photoPlacements','chapters','hidden'];
 export function gallerySettings(c) {
   return {featured:c.gallery.map(i=>i.src),showCaptions:c.slug!=='photography',galleryEnabled:true,slideshowFit:c.slug==='photography'?'natural':'auto',...c.photography};
 }
@@ -47,6 +47,23 @@ export function validateOpening(c,source) {
 export function validateProject(c,source,preview=false) {
   assert(validSlug(c.slug)&&c.route==='/'+c.slug,'Invalid or reserved project route.');
   assert(['ready','draft','archived'].includes(c.status),'Invalid project visibility.');
+  assert(c.hidden===undefined||typeof c.hidden==='boolean','Invalid project visibility.');
+  const chapterSource=source.files[`projects/${c.slug}/content/editorial.html`]??'';
+  const nodes=chapterNodes(chapterSource);
+  if(nodes.length){
+    const siblings=nodes[0].parent.children.filter(n=>n.tag!=='#text'||chapterSource.slice(n.start,n.end).trim());
+    const first=siblings.indexOf(nodes[0]);
+    assert(nodes.every((n,i)=>siblings[first+i]===n&&n.children.find(c=>c.tag==='summary')),'Chapter bodies must be adjacent disclosures with summaries.');
+    assert(new Set(nodes.map(n=>n.attrs['data-chapter-id'])).size===nodes.length,'Duplicate chapter source ID.');
+  }
+  const ids=new Set(['gallery',...nodes.map(n=>n.attrs['data-chapter-id'])]);
+  const chapters=c.chapters??[{id:'gallery',title:'Gallery'}];
+  assert(Array.isArray(chapters)&&chapters.length===ids.size&&chapters.length<=40,'Include every registered chapter exactly once.');
+  for(const ch of chapters){
+    assert(ch && Object.keys(ch).every(k=>['id','title','subtitle','showSubtitle','visible'].includes(k))&&ids.delete(ch.id),'Unknown or duplicate chapter.');
+    text(ch.title,200);assert(preview||ch.title.trim(),'Give each chapter a title.');text(ch.subtitle??'',500);
+    assert(typeof(ch.showSubtitle??true)==='boolean'&&typeof(ch.visible??true)==='boolean'&&(ch.id!=='gallery'||ch.visible===undefined),'Invalid chapter visibility.');
+  }
   text(c.title,150);assert(c.title.trim(),'A title is required.');for(const k of ['description','role','award']) if(k in c) text(c[k],1000);
   if(c.titleLines!=null) {assert(Array.isArray(c.titleLines)&&c.titleLines.length<=3,'Use up to three title lines.');c.titleLines.forEach(x=>text(x,150));}
   const rows=metadata(c);assert(Array.isArray(rows)&&rows.length<=8,'Use up to eight metadata lines.');

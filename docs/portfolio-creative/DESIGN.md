@@ -36,3 +36,5 @@ When applying the creative learning protocol to design revisions, compare actual
 **Homepage Studio micro-tuning:** [PR #46](https://github.com/enaz333/zane-websites/pull/46) moved the bio below. [PR #55](https://github.com/enaz333/zane-websites/pull/55) changed desktop `philosophyY` to 27 and `bridgeY` to 54 while retaining existing bio and credentials X offsets. These are local settings and evidence of deliberate relative positioning; don't repeat the offsets on other pages or infer a universal preference for more space from one edit. Review future comparable tweaks for patterns.
 
 See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major choices and detailed refinements, with source evidence and project scope.
+
+For collapsible project stories, the owner chose Cicada Art’s compact serif title and left-hand number as the shared chapter and gallery pattern. Keep the introduction independently visible. Center the title vertically when its subtitle is hidden. Use a translucent project-color tint on expansion so the underlying gradient continues through the header.

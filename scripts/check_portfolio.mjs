@@ -15,7 +15,9 @@ async function scan(dir) {for(const item of await readdir(dir,{withFileTypes:tru
 await scan(portfolioRoot);
 const map=JSON.parse(source.files['media.json'])['projects/cicadas/assets/web/tree-map/chicago-naip.pmtiles'];
 if(map.size!==37455625||map.sha256!=='9f96c4f79909a9009e2e6c827f1efcb02533e2f612d92ef5e4d32618a22470d7')throw Error('Unexpected Cicada archive identity.');
-const offline=renderer(source,{offline:true}).standalone(m.projects.find(c=>c.slug==='cicadas'));
+const cicada=structuredClone(m.projects.find(c=>c.slug==='cicadas'));
+for(const chapter of cicada.chapters)if(chapter.id!=='gallery')chapter.visible=true;
+const offline=renderer(source,{offline:true}).standalone(cicada);
 if(offline.includes('type="module"')||!offline.includes('byte-range'))throw Error('Local HTML map fallback is missing.');
 if(PDF_ENABLED)for(const c of m.projects)if(c.pdf.include&&renderer(source).print(c).includes('<cicada-tree-map'))throw Error('Interactive map leaked into print.');
 console.log(`${checks} portfolio source and output checks passed; ${Object.keys(pages).length} pages; originals and private notes excluded.`);

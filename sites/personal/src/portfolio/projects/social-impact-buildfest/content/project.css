@@ -53,12 +53,12 @@
   /* Disclosures and weekend schedule */
   & .bf-chapter {border-top:1px solid var(--bf-rule)}
   & .bf-chapter:last-child {border-bottom:1px solid var(--bf-rule)}
-  & .bf-chapter > summary {display:flex;align-items:center;justify-content:space-between;gap:25px;list-style:none;cursor:pointer;padding:26px 0;font:normal clamp(26px,3vw,38px)/1.14 Georgia,serif;letter-spacing:-.025em}
-  & .bf-chapter > summary::-webkit-details-marker {display:none}
+  & .bf-chapter > summary:not(.chapter-heading) {display:flex;align-items:center;justify-content:space-between;gap:25px;list-style:none;cursor:pointer;padding:26px 0;font:normal clamp(26px,3vw,38px)/1.14 Georgia,serif;letter-spacing:-.025em}
+  & .bf-chapter > summary:not(.chapter-heading)::-webkit-details-marker {display:none}
   & .bf-preview {display:block;font:16px/1.5 Arial,Helvetica,sans-serif;letter-spacing:0;color:var(--bf-muted);margin-top:9px}
   & .bf-state {font:normal 30px/1 Arial,sans-serif;flex:0 0 25px;text-align:center;color:var(--bf-accent)}
   & .bf-state::before {content:'+'}
-  & .bf-chapter[open] > summary .bf-state::before {content:'−'}
+  & .bf-chapter[open] > summary:not(.chapter-heading) .bf-state::before {content:'−'}
   & .bf-body {padding:12px 0 40px}
   & .bf-weekend-story > h3 {font:normal clamp(23px,2.35vw,31px)/1.25 Georgia,serif;letter-spacing:-.02em;margin:0 0 20px}
   & .bf-day-rows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,34px);list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--bf-rule)}
@@ -204,7 +204,7 @@
     & .bf-campus-list .bf-logo {height:62px}
     & .bf-campus-list img {max-height:60px}
     & .bf-next ul {display:grid;gap:13px}
-    & .bf-chapter > summary {padding:23px 0;gap:18px}
+    & .bf-chapter > summary:not(.chapter-heading) {padding:23px 0;gap:18px}
     & .bf-preview {font-size:15px}
     & .bf-body {padding:8px 0 30px}
     & .bf-day-rows {grid-template-columns:1fr;gap:22px;padding-top:18px}

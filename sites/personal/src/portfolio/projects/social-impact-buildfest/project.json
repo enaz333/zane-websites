@@ -105,5 +105,37 @@
     "galleryEnabled": true,
     "showCaptions": true,
     "slideshowFit": "auto"
-  }
+  },
+  "chapters": [
+    {
+      "id": "weekend",
+      "title": "What does the weekend look like?",
+      "subtitle": "Three days, from an initial idea to a finished presentation.",
+      "showSubtitle": true
+    },
+    {
+      "id": "distinction",
+      "title": "Not a traditional hackathon",
+      "subtitle": "Why we emphasize design, diversity and two kinds of mentorship.",
+      "showSubtitle": true
+    },
+    {
+      "id": "design",
+      "title": "Our design approach",
+      "subtitle": "How we help teams find their project idea.",
+      "showSubtitle": true
+    },
+    {
+      "id": "archive",
+      "title": "Scaling BuildFest + project archive",
+      "subtitle": "How the event becomes locally owned, what participants took away, and what they built.",
+      "showSubtitle": true
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery",
+      "subtitle": "",
+      "showSubtitle": false
+    }
+  ]
 }

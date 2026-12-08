@@ -31,9 +31,9 @@ test('Cicada process loop is physically silent while concert footage retains bro
 });
 
 test('shared renderer generates all nine project pages and excludes private inputs and editor controls',async()=>{
-  const source=await loadLocal(),m=model(source),pages=renderWebsite(source);assert.equal(Object.keys(pages).length,10);
+  const source=await loadLocal(),m=model(source),pages=renderWebsite(source);assert.deepEqual(Object.keys(pages).sort(),['index.html',...m.projects.filter(p=>p.status==='ready'&&!p.hidden).map(p=>p.slug+'/index.html')].sort());
   for(const html of Object.values(pages)){assert.ok(!html.includes('assets/originals'));assert.ok(!html.includes('X-Portfolio-Studio'));}
-  const c=m.projects.find(c=>c.slug==='cicadas');assert.match(renderer(source).standalone(c),/archive-url="\/portfolio-media\//);
+  const c=m.projects.find(c=>c.slug==='cicadas');c.chapters.forEach(ch=>delete ch.visible);assert.match(renderer(source).standalone(c),/archive-url="\/portfolio-media\//);
   if(PDF_ENABLED)assert.doesNotMatch(renderer(source).print(c),/<cicada-tree-map/);
   assert.match(renderer(source,{offline:true}).standalone(c),/requires an HTTP server with byte-range support/);
 });
@@ -158,6 +158,7 @@ test('PDF exports use server credentials, preserve history and track print fresh
 test('streamed website ZIP has relative navigation and valid CRCs',async()=>{
   const env=await fixture(),s=await getState(env);
   for(const [p,a]of Object.entries(env.PORTFOLIO_FIXTURE_SOURCE.assets)){const key='fixture/'+p;await env.PORTFOLIO_DATA.put(key,new Uint8Array([1,2,3]));Object.assign(a,{key,type:a.type??'image/jpeg'});}
+  for(const p of s.projects){p.hidden=false;p.chapters?.forEach(ch=>delete ch.visible)}
   const r=await handler(req('/api/download',{...payload(s),scope:'all'}),env);assert.equal(r.status,200);const dir=await mkdtemp(path.join(tmpdir(),'portfolio-zip-'));try{const file=path.join(dir,'site.zip');await writeFile(file,new Uint8Array(await r.arrayBuffer()));
     execFileSync('python3',['-c',"import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;assert 'index.html' in z.namelist();h=z.read('index.html').decode();assert 'roses-of-the-rubble.html' in h;assert 'byte-range' in h;assert '/studio/media/' not in h",file]);
   }finally{await rm(dir,{recursive:true,force:true});}
@@ -165,7 +166,7 @@ test('streamed website ZIP has relative navigation and valid CRCs',async()=>{
 
 function syntheticPhotography(p){
   const gallery=['10','20','01'].map(id=>({src:'assets/web/photography/p'+id+'-large.webp',thumbSrc:'assets/web/photography/p'+id+'-thumb.webp',name:id+'.webp',alt:'Test photograph '+id,caption:'',width:1280,height:1920,fit:'contain'}));
-  return {...p,gallery,photography:{featured:[gallery[1].src,gallery[0].src],showCaptions:false}};
+  return {...p,chapters:undefined,gallery,photography:{featured:[gallery[1].src,gallery[0].src],showCaptions:false}};
 }
 test('Photography renders the complete library separately from the featured order',async()=>{
   const source=await loadLocal(),m=model(source),live=m.projects.find(x=>x.slug==='photography'),p=syntheticPhotography(live);
@@ -173,7 +174,7 @@ test('Photography renders the complete library separately from the featured orde
   const r=renderer(source),html=r.standalone(p),card=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
   assert.deepEqual(card.gallery.map(x=>x.src),p.photography.featured.map(x=>'/photography/'+x));
   assert.equal((html.match(/data-photo-open aria-label=/g)||[]).length,p.gallery.length);
-  assert.match(html,/<h2>Full Gallery<\/h2>/);
+  assert.match(html,/data-project-gallery open><summary[^>]*>.*?Full Gallery<\/span>/);
   assert.doesNotMatch(r.editorial(p),/photo-thoughts|What makes it cool\?/);
   assert.deepEqual(card.highlights,p.highlights);
   assert.equal((r.editorial(p).match(/<figcaption>/g)||[]).length,0);
@@ -203,14 +204,16 @@ test('Cicada chapters keep card curation independent from Studio-managed documen
   const source=await loadLocal(),m=model(source),c=m.projects.find(p=>p.slug==='cicadas'),r=renderer(source);
   const card=JSON.parse(r.card(c).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
   assert.equal(card.gallery.length,c.photography.featured.length);
-  const story=r.editorial(c),docs=story.split('data-project-gallery')[1];
+  c.chapters.forEach(ch=>delete ch.visible);c.photography.galleryEnabled=true;
+  const galleryBody=html=>html.split('data-project-gallery')[1].split('</details>')[0];
+  const story=r.editorial(c),docs=galleryBody(story);
   assert.equal((story.match(/<details class="cj-chapter"/g)||[]).length,4);
   assert.ok(story.includes('<cicada-tree-map archive-url='));
   assert.equal((docs.match(/data-photo-open/g)||[]).length,c.gallery.length);
   assert.ok(!docs.includes('/cicadas/assets/web/website-1.jpg'));
   const draft=structuredClone(c);draft.gallery.reverse();draft.photography.showCaptions=false;
   assert.equal(JSON.parse(r.card(draft).match(/<script type="application\/json">(.*?)<\/script>/s)[1]).gallery[0].src,card.gallery[0].src);
-  assert.ok(!r.editorial(draft).split('data-project-gallery')[1].includes('data-caption='));
+  assert.ok(!galleryBody(r.editorial(draft)).includes('data-caption='));
   const offline=renderer(source,{offline:true}).editorial(c);
   assert.ok(offline.includes('byte-range'));assert.ok(offline.includes("customElements.get('cicada-chapters')"));
   assert.ok(!offline.includes('type="module"'));

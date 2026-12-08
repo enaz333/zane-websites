@@ -232,5 +232,31 @@
       "bold": true,
       "kind": "custom"
     }
+  ],
+  "chapters": [
+    {
+      "id": "collection",
+      "title": "Collecting 100,000 shells",
+      "subtitle": "Two weeks in Chicago, climbing trees and filling tubs.",
+      "showSubtitle": true
+    },
+    {
+      "id": "art",
+      "title": "Turning them into art (and a gallery show)",
+      "subtitle": "One shell at a time, carefully sorted, flipped, and placed onto burlap.",
+      "showSubtitle": true
+    },
+    {
+      "id": "tree-credits",
+      "title": "Using data to credit trees as creative collaborators",
+      "subtitle": "Each tub had a handwritten label. I turned those records into an interactive map.",
+      "showSubtitle": true
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery",
+      "subtitle": "More moments from the field, the studio, and the show.",
+      "showSubtitle": false
+    }
   ]
 }

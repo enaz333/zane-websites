@@ -15,14 +15,14 @@ test('line breaks and emphasis render as bounded text while HTML stays escaped',
  assert.match(renderer(source).opening(m.opening)[0],/One<br><strong>Two<\/strong> and <em>three<\/em>/);
 });
 
-test('all projects have an optional gallery, with Photography always open',()=>{
+test('all projects have an optional gallery, with Photography initially open',()=>{
  const r=renderer(source);
  for(const project of base.projects){
   // Exercise default disclosure independently of saved editorial settings.
-  const {photography,...p}=project;
+  const {photography,...p}=project;if(p.slug==='photography')delete p.chapters;
   const story=r.editorial(p),settings=gallerySettings(p);
   assert(settings.galleryEnabled);assert.equal(settings.slideshowFit,p.slug==='photography'?'natural':'auto');
-  if(p.slug==='photography'){assert.doesNotMatch(story,/<details/);assert.match(story,/Full Gallery/)}
+  if(p.slug==='photography'){assert.match(story,/data-project-gallery open>/);assert.match(story,/Full Gallery/)}
   else assert.match(story,/<details class="(?:project-gallery-disclosure|cj-chapter)"[^>]*>/);
   const hidden=structuredClone(p);hidden.photography={...settings,galleryEnabled:false};
   assert.doesNotMatch(r.editorial(hidden),/data-project-gallery|project-gallery-disclosure|class="photography-grid"/);
@@ -44,4 +44,29 @@ test('new project gallery and palette settings are eligible content and survive 
  for(const mutate of [p=>p.palette.accent='red; background:url(x)',p=>p.palette.unknown='#123456',p=>p.photography.galleryEnabled='yes',p=>p.photography.slideshowFit='script',p=>p.photography.featured=['assets/web/unknown.jpg'],p=>p.photography.script='x']){
   const bad=structuredClone(m);mutate(bad.projects.find(c=>c.slug===p.slug));assert.throws(()=>merge(source,payload(bad)));
  }
+});
+
+test('Studio orders whole chapters, hides subtitles and can publish an intro alone',()=>{
+ const m=structuredClone(base),p=m.projects.find(p=>p.slug==='social-impact-buildfest');
+ p.hidden=false;p.chapters.forEach(ch=>delete ch.visible);p.photography.galleryEnabled=true;
+ const ids=['weekend','distinction','design','archive','gallery'];
+ p.chapters.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+ p.chapters.find(ch=>ch.id==='distinction').subtitle='Synthetic subtitle';
+ const r=renderer(source),before=r.editorial(p);
+ const transcript=before.match(/<details class="bf-transcript">[\s\S]*?<\/details>/)[0];
+ p.chapters.reverse();
+ p.chapters.find(ch=>ch.id==='distinction').showSubtitle=false;
+ const after=r.editorial(merge(source,payload(m)).projects.find(project=>project.slug===p.slug));
+ assert.ok(after.indexOf('data-chapter-id="gallery"')<after.indexOf('data-chapter-id="archive"'));
+ assert.ok(after.includes(transcript));
+ assert.ok(!after.includes(p.chapters.find(ch=>ch.id==='distinction').subtitle));
+ p.photography.galleryEnabled=false;
+ p.chapters.filter(ch=>ch.id!=='gallery').forEach(ch=>ch.visible=false);
+ assert.doesNotMatch(r.editorial(p),/<details/);
+ assert.ok(r.editorial(p).includes('bf-majors-number'));
+ p.hidden=true;
+ assert.doesNotMatch(r.home(m),/id="social-impact-buildfest"/);
+ assert.ok(r.home(m,{selected:p.slug}).includes('id="social-impact-buildfest"'));
+ p.chapters.pop();
+ assert.throws(()=>merge(source,payload(m)),/registered chapter/);
 });

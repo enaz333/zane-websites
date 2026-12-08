@@ -1,10 +1,17 @@
-/* One web gallery and viewer for every project. Photography stays open. */
-.project-gallery-disclosure{border-block:1px solid #17363835}
-.project-gallery-disclosure>summary{cursor:pointer;font:normal clamp(25px,3vw,36px)/1.2 Georgia,serif;padding:24px 4px;display:flex;justify-content:space-between;list-style:none}
-.project-gallery-disclosure>summary::-webkit-details-marker{display:none}
-.project-gallery-disclosure>summary::after{content:'+'}
-.project-gallery-disclosure[open]>summary::after{content:'−'}
-.project-gallery-disclosure>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Native chapter disclosures share Cicada's type scale and retain the underlying gradient. */
+details[data-chapter-id]{border-block-start:1px solid #17363840;scroll-margin-top:12px}
+details[data-chapter-id]:last-of-type{border-block-end:1px solid #17363840}
+details[data-chapter-id]>.chapter-heading{box-sizing:border-box;display:flex;align-items:center;gap:22px;min-height:108px;padding:25px 6px;list-style:none;cursor:pointer;color:inherit}
+.chapter-heading::-webkit-details-marker{display:none}
+details[data-chapter-id][open]>.chapter-heading{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--blue,#536061) 14%,transparent);box-shadow:inset 0 0 0 1px #17363830;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.chapter-heading:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.chapter-number{font:14px/1.2 Arial,sans-serif;letter-spacing:.08em}
+.chapter-title{flex:1;min-width:0;font:normal clamp(23px,2.7vw,34px)/1.15 Georgia,serif;letter-spacing:-.025em;overflow-wrap:anywhere}
+.chapter-subtitle{display:block;margin-top:9px;font:14px/1.4 Arial,sans-serif;letter-spacing:normal}
+.chapter-state{flex:none;width:32px;text-align:center;font:28px/1 Arial,sans-serif}
+.chapter-state::before{content:'+'}
+details[open]>.chapter-heading .chapter-state::before{content:'−'}
+@media(max-width:760px){details[data-chapter-id]>.chapter-heading{gap:12px;padding:20px 2px}.chapter-number,.chapter-subtitle{font-size:12px}.chapter-state{width:24px;font-size:25px}}
 .project-gallery-disclosure>.photography-grid{padding:12px 0 30px}
 .photography-grid[data-photo-gallery]{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
 .photography-grid[data-photo-gallery] figure{flex:var(--photo-ratio) 1 calc(var(--photo-ratio)*135px);max-width:calc(var(--photo-ratio)*240px);min-width:0;margin:0}

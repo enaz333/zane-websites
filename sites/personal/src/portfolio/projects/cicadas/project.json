@@ -232,5 +232,101 @@
       "bold": true,
       "kind": "custom"
     }
-  ]
+  ],
+  "editorialEdits": {
+    "v-080-t0": {
+      "base": "<p data-studio-key=\"v-080\">I designed and built the exhibition around Diego’s art in The LINE’s ballroom, bringing Populous and smaller studies together with our documentation and collection records.</p>\n@v-080-t0",
+      "text": "We designed and built the exhibition around the cicada painting in The LINE Hotels’s main ballroom, bringing together Populous and smaller studies alongside with our documentation and collection records."
+    },
+    "v-037-t0": {
+      "base": "<span data-studio-key=\"v-037\" class=\"cj-chapter-title\">Turning them into art (and a gallery show)<span data-studio-key=\"v-038\" class=\"cj-preview\">One shell at a time, carefully sorted, flipped, and placed onto burlap.</span></span>\n@v-037-t0",
+      "text": "Turning them into art (+ a gallery show)"
+    },
+    "v-042-t0": {
+      "base": "<p data-studio-key=\"v-042\">During a residency at The LINE Austin, Diego and I turned the collection into a series of cicada paintings. We dyed burlap with coffee collected from local cafés and built custom frames.</p>\n@v-042-t0",
+      "text": "During a residency at The LINE Hotel in Austin, Diego and I turned the collection into a series of cicada paintings. "
+    },
+    "v-052-t0": {
+      "base": "<figcaption data-studio-key=\"v-052\">Coffee gave the burlap its color.</figcaption>\n@v-052-t0",
+      "text": "Coffee grounds from local cafés gave the burlap its color."
+    },
+    "v-094-t0": {
+      "base": "<figcaption data-studio-key=\"v-094\">At a different show, we had a little fun: the band Too Many Insects played a concert in front of Co-Emergence.</figcaption>\n@v-094-t0",
+      "text": "At a different show, we had a little fun and hosted the band \"2m4ny1ns3ctz\" (Aka: Too Many Insects) for a concert in front of Co-Emergence."
+    },
+    "v-092": {
+      "base": "<figcaption data-studio-key=\"v-092\">",
+      "layout": {
+        "desktop": {
+          "x": 9.08088917021793,
+          "y": 11,
+          "scale": 100
+        }
+      }
+    },
+    "v-084": {
+      "base": "<div data-studio-key=\"v-084\" class=\"cj-show-gallery\" data-photo-gallery>",
+      "layout": {
+        "desktop": {
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      }
+    },
+    "v-088": {
+      "base": "<figcaption data-studio-key=\"v-088\">",
+      "layout": {
+        "desktop": {
+          "x": 9.509034684760621,
+          "y": 12,
+          "scale": 100
+        }
+      }
+    },
+    "v-083": {
+      "base": "<figcaption data-studio-key=\"v-083\">",
+      "layout": {
+        "desktop": {
+          "x": 10,
+          "y": -7,
+          "scale": 100
+        }
+      }
+    },
+    "v-083-t0": {
+      "base": "<figcaption data-studio-key=\"v-083\">The collection, the art, and their stories shared the room.</figcaption>\n@v-083-t0",
+      "text": ""
+    },
+    "v-087": {
+      "base": "<img data-studio-key=\"v-087\" src=\"assets/web/story/bellhop.jpg\" alt=\"A small cicada-shell study hangs from a brass hotel luggage cart.\" loading=\"lazy\">",
+      "layout": {
+        "desktop": {
+          "x": 0,
+          "y": 29,
+          "scale": 100
+        }
+      }
+    },
+    "v-091": {
+      "base": "<img data-studio-key=\"v-091\" src=\"assets/web/story/populous.jpg\" alt=\"Diego kneels beside Populous on its stand in front of the ballroom windows.\" loading=\"lazy\">",
+      "layout": {
+        "desktop": {
+          "x": 0,
+          "y": 29,
+          "scale": 100
+        }
+      }
+    },
+    "v-093": {
+      "base": "<figure data-studio-key=\"v-093\" class=\"cj-concert-video\">",
+      "layout": {
+        "desktop": {
+          "x": 0,
+          "y": 29,
+          "scale": 100
+        }
+      }
+    }
+  }
 }

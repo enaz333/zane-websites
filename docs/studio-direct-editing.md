@@ -1,10 +1,10 @@
 # Portfolio Studio direct editing
 
-Engineering upgrade on `codex/studio-direct-editing`, based on main `a89ef34693e4f375ca9daf6aad2dc8979405de1e`. No production activation or deployment is authorized by this implementation PR. Existing production review remains required.
+Initial upgrade: [PR #78](https://github.com/enaz333/zane-websites/pull/78). View stability and multi-selection follow-up: `codex/studio-selection-stability`, based on main `fb4cf83c5900aa4f74382608a63780f0c236c80d`. No production activation or deployment is authorized by this implementation PR. Existing production review remains required.
 
 ## Editing
 
-Viewport and interaction mode are independent. Preview operates the website normally. Edit opens the existing text editor or project photo library. Use a chapter's empty toggle area, or Alt-click, to operate navigation while editing. Align selects content for horizontal spacing, vertical spacing and scale; controls are independent per device. Dragging and sliders give local feedback and reconcile through the shared renderer when finished. Reset clears the selected device's alignment. Custom guides are normalized to the viewport, drag to move, double-click to remove, and remain session-only. Swatches edit their own project without changing the selected project.
+Viewport and interaction mode are independent. Preview operates the website normally. Edit opens the existing text editor or project photo library. Use a chapter's empty toggle area, or Alt-click, to operate navigation while editing. Align selects content for horizontal spacing, vertical spacing and scale; controls are independent per device. Shift-click adds or removes elements from a multi-selection; dragging or numeric controls move/scale the selection together while retaining relative offsets. Selecting a parent replaces its selected descendants to prevent duplicate movement. A metadata label and its text move through their shared line once. Clear selection removes only the Studio selection. Dragging and sliders give local feedback and reconcile through the shared renderer when finished. Reset clears the selected device's alignment. Custom guides are normalized to the viewport, drag to move, double-click to remove, and remain session-only. Swatches edit their own project without changing the selected project.
 
 ## Source contract for future projects
 
@@ -32,4 +32,14 @@ node tests/portfolio-visual-browser.mjs
 
 The browser check starts a loopback fixture with synthetic in-memory drafts and never clicks Publish. Do not use production drafts for test data. Acceptance passed in local Chrome: Cicada headings/paragraphs/captions/labels, photograph replacement/cancellation and caption editing, scaled iframe dragging, numeric alignment/reset/device isolation, modes/custom guides, swatches, private Save/reload/recovery, Photography navigation/replacement, Roses and Arrrduino stories, and opening scroll/focus. The full Node suite passed (102 passed, 2 existing skips), all 96 Python tests passed, source checks passed (611), portfolio checks passed (458), and the private Studio release dry-run passed. These are isolated local checks, not production authentication or deployment verification. The Cicada map archive is not bundled into the fixture; full live map imagery/range-backed acceptance still requires the existing protected release check. PDF work remains paused.
 
-Deferred: multi-selection, snapping and extra universal gradient controls. Future block-based stories should continue using structured block fields; the new canonical-HTML registry does not turn them into generic blocks.
+Deferred: snapping and extra universal gradient controls. Future block-based stories should continue using structured block fields; the new canonical-HTML registry does not turn them into generic blocks.
+
+## View stability follow-up
+
+The regression reproduced the pre-fix selected-project preview jumping from an internal scroll position of 970 to 0 after an alignment update. Restoring scroll while the shelf was still running its expansion animation allowed that position to be clamped to the collapsed document.
+
+Studio now restores native chapters and direct shelf state before scroll, suppresses replayed expansion animations during reconciliation, and uses a stable element anchor plus bounded layout observation for late media. Fresh user input cancels that observation. Restoration never clicks navigation links, moves focus into the iframe, or recreates a focused alignment field. The alignment toolbar keeps a stable height while selecting. Selection and guides remain session-only; multi-selection writes existing per-element or metadata-line layout fields.
+
+`tests/portfolio-studio-view-browser.mjs` covers deep selected-project and All-project Edit/Align updates, the Note label/text group, dragging/scaling/toggling, independent devices, reset and private fixture Save/reload. It can use `PORTFOLIO_STUDIO_BASELINE_HTML` with the old public Studio source to demonstrate the regression. `tests/portfolio-studio-selection.test.mjs` protects relative group movement and parent/child deduplication.
+
+Follow-up validation: both real Chrome scripts passed without JavaScript errors, including the new selected/All-project view assertions and the original direct-editing acceptance run. The pre-fix HTML fails the selected-project view assertion. Node: 105 passed and 2 existing skips; Python: all 96 passed; portfolio/source/registry/path checks and the private release dry-run passed. No production Publish or deployment was performed.

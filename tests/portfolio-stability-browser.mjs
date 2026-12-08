@@ -84,12 +84,12 @@ try{
   selectAlignment(peer,true);
   const r=occupied(el).at(-1),image=doc.createElement('img');image.style.cssText=`position:fixed;left:${r.right+1}px;top:${r.top}px;width:15px;height:${r.height}px`;
   doc.body.append(image);doc.studioVisible.add(image);refreshDirectionWarnings();
-  const button=$('[data-direction=right]'),result={warned:button.hasAttribute('data-risk'),enabled:!button.disabled,mixed:$('[data-align-number=x]').placeholder};
+  const button=$('[data-direction=right]'),result={warned:button.hasAttribute('data-risk'),enabled:!button.disabled,mixed:$('[data-align-number=x]').placeholder,explained:$('[data-align-warning]').title.includes('right — Possible visible content overlap')};
   const initial=alignmentSession().items.map(i=>i.target.read().x);button.click();
   result.distances=alignmentSession().items.map((i,n)=>i.target.read().x-initial[n]);
   travelHistory(false);image.remove();doc.studioVisible.delete(image);selectAlignment(peer,true);return result;
  });
- assert.deepEqual(group,{warned:true,enabled:true,mixed:'Mixed',distances:[5,5]});
+ assert.deepEqual(group,{warned:true,enabled:true,mixed:'Mixed',explained:true,distances:[5,5]});
  console.log('PASS: mixed group offsets, equal travel and a usable red arrow for one affected member');
 
  const x=page.locator('[data-align-number=x]');await x.fill('180');await x.press('Tab');

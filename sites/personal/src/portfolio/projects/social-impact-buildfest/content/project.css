@@ -23,7 +23,6 @@
   & .bf-majors-number {font:normal clamp(80px,10vw,140px)/.91 Georgia,serif;letter-spacing:-.07em}
   & .bf-majors-label {font:normal clamp(26px,3.4vw,42px)/1.15 Georgia,serif;margin:5px 0 17px}
   & .bf-majors p {font:normal 17px/1.5 Arial,Helvetica,sans-serif;max-width:310px;margin:0 auto 10px}
-  & .bf-majors .bf-majors-note {font-size:14px;color:var(--bf-muted);margin:0 auto}
 
   /* University grouping and partner timeline */
   & .bf-collaborators {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.85fr);gap:clamp(30px,5vw,65px);align-items:start;border-top:1px solid var(--bf-rule);padding-top:30px;margin-bottom:44px}
@@ -93,6 +92,7 @@
   & .bf-transcript > summary {cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-align:center}
   & .bf-transcript p {font-size:15px;line-height:1.6;margin:15px 0 0}
   & .bf-mentor-section {border-top:1px solid var(--bf-rule);padding-top:32px}
+  & .bf-mentor-section > h3 {text-align:center}
   & .bf-mentor-chart {display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--bf-rule);margin-top:25px}
   & .bf-mentor-chart article {min-width:0;padding:23px 30px 0 0;display:grid;grid-template-rows:auto 1fr auto;gap:14px}
   & .bf-mentor-chart article + article {border-left:1px solid var(--bf-rule);padding:23px 0 0 30px}
@@ -106,8 +106,9 @@
   /* Design workshop and worked example */
   & .bf-design-intro {margin:0 0 35px;padding:0 0 30px;border-bottom:1px solid var(--bf-rule)}
   & .bf-design-statement {text-align:center;font:normal clamp(24px,2.9vw,38px)/1.25 Georgia,serif;letter-spacing:-.025em;margin:0 auto 26px;max-width:950px}
-  & .bf-design-video-row {display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;max-width:780px;margin:0 auto}
-  & .bf-design-video-row .bf-film {width:100%;max-width:190px;margin:0 auto}
+  & .bf-design-video-row {display:grid;grid-template-columns:minmax(0,clamp(220px,25vw,290px)) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;max-width:1000px;margin:0 auto}
+  & .bf-design-video-row .bf-film {width:100%;max-width:290px;margin:0 auto}
+  & .bf-design-video-row .bf-film > [hidden] {display:none}
   & .bf-design-video-copy h3 {font-size:clamp(23px,2.5vw,30px);margin-bottom:13px}
   & .bf-design-video-copy p {font-size:17px;line-height:1.6;margin:0}
   & .bf-agency-heading {margin-top:26px}
@@ -117,7 +118,7 @@
   & .bf-method-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,4vw,52px);align-items:start}
   & .bf-method-panel {min-width:0;display:flex;flex-direction:column}
   & .bf-method-panel + .bf-method-panel {border-left:1px solid var(--bf-rule);padding-left:clamp(25px,3vw,42px)}
-  & :is(.bf-method-panel,.bf-math-intro) .bf-label {color:var(--bf-accent);margin:0 0 9px}
+  & :is(.bf-method-panel,.bf-math-intro) .bf-label {font-size:clamp(18px,1.6vw,22px);color:var(--bf-accent);margin:0 0 9px}
   & .bf-method-panel h3 {min-height:2.4em;margin-bottom:12px}
   & .bf-problem-notes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:17px 0 26px;align-items:stretch}
   & .bf-problem-notes .bf-sticky-wrap {display:flex;flex-direction:column;min-width:0}
@@ -129,6 +130,8 @@
   & .bf-sticky-pink {background:#ecd0df;transform:rotate(-1deg)}
   & .bf-problem-notes .bf-sticky {display:block;align-content:center;flex:1;aspect-ratio:auto;min-height:178px;font-size:clamp(16px,1.6vw,23px);line-height:1.25;padding:14px 12px}
   & .bf-problem-notes .bf-sticky-wrap:nth-child(2) .bf-sticky {transform:rotate(1.4deg)}
+  & .bf-problem-notes .bf-sticky-bad {position:relative;isolation:isolate}
+  & .bf-problem-notes .bf-sticky-bad::after {content:"";position:absolute;inset:8px;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - 4px),#b92e4245 calc(50% - 4px),#b92e4245 calc(50% + 4px),transparent calc(50% + 4px)),linear-gradient(to top right,transparent calc(50% - 4px),#b92e4245 calc(50% - 4px),#b92e4245 calc(50% + 4px),transparent calc(50% + 4px))}
   & .bf-capability-notes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:17px auto 26px;width:min(100%,380px)}
   & .bf-capability-notes .bf-sticky {min-height:0;aspect-ratio:1.55;font-size:clamp(19px,2vw,27px);padding:12px}
   & .bf-capability-notes .bf-sticky:nth-child(2n) {transform:rotate(-1.7deg)}

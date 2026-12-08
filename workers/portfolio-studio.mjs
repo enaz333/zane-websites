@@ -115,7 +115,12 @@ async function propose(env,ctx,data) {
   checkRevision(data,ctx);assert(ctx.draft,'Save changes before deploying.');
   const previous=await env.PORTFOLIO_DATA.get('deployments/latest.json');
   const prior=previous?await previous.json():null;
-  if(prior?.draftId===ctx.draft.id&&prior.pr)return {...prior,message:'This snapshot already has a publishing request. Continue its progress below.'};
+  if(prior?.draftId===ctx.draft.id&&prior.pr){
+    const status=await deploymentStatus(env);
+    // A failed, unmerged request can be proposed afresh from trusted current main.
+    // Active and merged operations retain their existing provenance and release path.
+    if(!status.retryable)return {...prior,message:'This snapshot already has a publishing request. Continue its progress below.'};
+  }
   if(prior&&prior.draftId!==ctx.draft.id)await requirePublishingIdle(env);
   const working=validateModel(model(ctx.source),ctx.source),canonical=model(ctx.canonical);
   // Unpublished draft projects stay in R2 even when another ready project is deployed.
@@ -166,8 +171,8 @@ async function deploymentStatus(env) {
   const pr=await github(env,'/pulls/'+d.pr);
   const automatic=await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=30');
   const autoRun=automatic.workflow_runs?.find(r=>r.display_title==='Studio publish '+d.head);
-  if(autoRun&&autoRun.status==='completed'&&autoRun.conclusion!=='success')return {...d,url:autoRun.html_url,state:'failure',message:'Automatic publishing stopped. Review the checks; the live website is retained unless the release succeeded.'};
-  if(!pr.merged)return {...d,state:pr.state==='closed'?'cancelled':'queued',message:pr.state==='closed'?'The publishing PR was closed without merging.':'Checking saved changes for automatic publishing. Engineering changes require manual review.'};
+  if(autoRun&&autoRun.status==='completed'&&autoRun.conclusion!=='success')return {...d,url:pr.merged?autoRun.html_url:(pr.html_url??d.url),state:'failure',retryable:!pr.merged,message:pr.merged?'Automatic release stopped. Review the release and rollback details before retrying.':'Checks stopped before publication. No deployment was attempted. Your saved snapshot is retained; retry Publish after the checks are fixed.'};
+  if(!pr.merged)return {...d,state:pr.state==='closed'?'cancelled':'queued',retryable:pr.state==='closed',message:pr.state==='closed'?'The publishing PR was closed without merging.':'Checking saved changes for automatic publishing. Engineering changes require manual review.'};
   if(autoRun) {
     if(autoRun.status==='completed') {
       const jobs=await github(env,'/actions/runs/'+autoRun.id+'/jobs');

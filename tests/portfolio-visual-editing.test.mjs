@@ -25,7 +25,8 @@ test('Studio JavaScript parses, modes are independent and transient state is not
 
 test('all existing HTML stories have stable identities and unchanged authored markup without edits',()=>{
  for(const p of base.projects){const html=source.files[`projects/${p.slug}/content/editorial.html`];assert(html.includes('data-studio-key='));
-  const rendered=applyEditorial(html,p);assert.equal(rendered.replace(/ data-visual-project="[^"]*"/g,''),html);
+  const unedited={...p};delete unedited.editorialEdits;
+  const rendered=applyEditorial(html,unedited);assert.equal(rendered.replace(/ data-visual-project="[^"]*"/g,''),html);
   assert(Object.keys(publicRegistry(html)).length>0);
  }
  const again=publicRegistry(story.replace('class="cj-body"','class="cj-body additional"'));assert.equal(again[textEntries[5][0]].base,textEntries[5][1].base);
@@ -79,4 +80,12 @@ test('photo replacement preserves a valid editable caption and updates only its 
  const html='<figure data-studio-key="v-figure"><a data-studio-key="v-link" href="assets/web/old.jpg" data-photo-open data-caption="Old"><picture><source srcset="assets/web/mobile.jpg"><img data-studio-key="v-photo" src="assets/web/old.jpg" alt="Old" width="200" height="100"></picture></a><figcaption data-studio-key="v-caption">Old caption</figcaption></figure>';
  const r=publicRegistry(html),p={slug:'example',editorialEdits:{'v-photo':{base:r['v-photo'].base,image:{src:'assets/web/new.jpg',alt:'New',caption:'New caption'}}}};
  const out=applyEditorial(html,p,true);assert.match(out,/data-visual-photo-caption="v-photo"/);assert.match(out,/>New caption<\/span><\/figcaption>/);assert.match(out,/href="assets\/web\/new.jpg"/);assert.doesNotMatch(out,/srcset|width="200"|Old caption/);
+});
+
+test('canonical saved overrides render as edits while an unedited fixture preserves original source',()=>{
+ const after=structuredClone(source),p=structuredClone(cicada(base)),[id,entry]=textEntries[0];
+ p.editorialEdits={...(p.editorialEdits??{}),[id]:{base:entry.base,text:'Synthetic canonical heading'}};
+ after.files[`projects/${p.slug}/project.json`]=JSON.stringify(p);validateModel(model(after),after);
+ const canonical=cicada(model(after));assert.match(applyEditorial(story,canonical),/Synthetic canonical heading/);
+ const unedited={...canonical};delete unedited.editorialEdits;assert.equal(applyEditorial(story,unedited).replace(/ data-visual-project="[^"]*"/g,''),story);
 });

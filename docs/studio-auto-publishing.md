@@ -37,3 +37,9 @@ Verify code/path/field/private-media rejection tests, full required CI, the main
 
 
 Release builds use `PORTFOLIO_BUILD_SHA` from the exact merged commit rather than the workflow event SHA, with a built-revision check before upload and the existing live-revision check afterward. The first live test caught a mismatch and restored the prior Worker version; the corrected path then passed. Source loading uses bounded GraphQL batches, tested with the deployed Workers compatibility date and a cold three-request budget. This avoids a paid-plan upgrade for fresh source revisions.
+
+## Saved visual edits and failed CI
+
+The source-preservation regression must render a project **without** `editorialEdits` when comparing it to its original HTML. Canonical manifests may legitimately contain saved overrides; rendering those edits is expected. A synthetic canonical-override case covers this boundary without asserting fixed owner copy.
+
+A failed or closed **unmerged** Studio request is retryable after its checks are fixed. Publish can reuse the unchanged private snapshot while creating a fresh single-commit publishing operation from current trusted main. Earlier operation records and PR evidence remain intact. Active operations still reuse their existing request; merged failed releases require release/rollback review and cannot silently create a new publication. Source revision, draft ETag, lease, field/path eligibility, required CI and production-environment restrictions remain unchanged.

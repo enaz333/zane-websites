@@ -20,7 +20,7 @@ export async function build(output=path.join(root,'sites/personal/public'),revis
   await mkdir(path.join(output,'thanks'),{recursive:true});await writeFile(path.join(output,'thanks/index.html'),utility('Updates are paused.','Project update signups are currently unavailable.'));
   for(const [p,a]of Object.entries(source.assets))if(!a.key){const dest=path.join(output,a.url);await mkdir(path.dirname(dest),{recursive:true});await copyFile(path.join(portfolioRoot,p),dest);}
   const editor=await readFile(path.join(portfolioRoot,'studio-hub/index.html'),'utf8');await mkdir(path.join(output,'__studio'),{recursive:true});await writeFile(path.join(output,'__studio/index.html'),editor);
-  await copyFile(path.join(portfolioRoot,'lib/video.mjs'),path.join(output,'__studio/video.mjs'));
+  for(const name of ['video.mjs','alignment.mjs'])await copyFile(path.join(portfolioRoot,'lib',name),path.join(output,'__studio',name));
   const manifest=Object.fromEntries(Object.values(source.assets).filter(a=>a.key).map(a=>[publicMediaURL(a),a]));await writeFile(path.join(root,'sites/personal/src/portfolio-media.json'),json(manifest));
   await writeFile(path.join(output,'portfolio-version.json'),json({commit:revision,sourceRevision:source.revision}));
   console.log(`Built ${Object.keys(pages).length} portfolio pages from canonical source (${source.revision.slice(0,12)}). No deployment performed.`);

@@ -194,7 +194,7 @@ test('Photography Studio persists independent ordering, featuring, caption prefe
 });
 test('Photography Studio script parses and exposes scoped photo controls',async()=>{
   const html=await readFile(path.join(portfolioRoot,'studio-hub/index.html'),'utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  assert.doesNotThrow(()=>new Function(script));assert.match(html,/function renderPhotoGallery\(/);assert.match(html,/function importPhotoBatch\(/);assert.match(html,/function movePhoto\(/);assert.match(html,/function undoPhoto\(/);
+  assert.doesNotThrow(()=>new Function(script));assert.match(html,/function renderPhotoGallery\(/);assert.match(html,/function importPhotoBatch\(/);assert.match(html,/function movePhoto\(/);assert.match(html,/function travelHistory\(/);
 });
 
 test('Cicada chapters keep card curation independent from Studio-managed documentation',async()=>{

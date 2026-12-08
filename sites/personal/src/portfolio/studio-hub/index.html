@@ -13,30 +13,116 @@
 .color-chip{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:5px}#project-color{width:52px;height:38px;padding:2px;border:1px solid var(--line);border-radius:6px}#inline-text-editor{position:fixed;inset:auto;margin:0;padding:14px;border:1px solid #b7c8c2;border-radius:10px;color:#192a2c;box-shadow:0 12px 40px #19383140;max-height:85vh;overflow:auto}#inline-text-editor::backdrop{background:#192a2c22}#inline-text-editor textarea{min-height:110px;font-size:16px}#inline-text-editor .text-toolbar{margin:10px 0}#inline-text-editor p{margin:8px 0 0}
 #alignment-controls{width:100%;height:150px;overflow:auto;box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:6px}#alignment-controls label{display:inline-block;margin:5px 8px 5px 0;font-size:12px}#alignment-controls input[type=number]{width:72px}.guide-overlay .custom{pointer-events:auto;touch-action:none}.guide-overlay .custom.vertical{width:9px;background:linear-gradient(90deg,transparent 4px,#f12783 4px,#f12783 5px,transparent 5px);cursor:ew-resize}.guide-overlay .custom.horizontal{height:9px;background:linear-gradient(transparent 4px,#f12783 4px,#f12783 5px,transparent 5px);cursor:ns-resize}.photo-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;max-height:40vh;overflow:auto}.photo-picker-grid img{width:100%;height:80px;object-fit:cover}.photo-picker-grid button[aria-pressed=true]{outline:2px solid var(--accent)}.visual-dialog{width:min(560px,90vw);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:16px}.visual-dialog::backdrop{background:#192a2c44}.swatch{padding:0;flex-shrink:0;cursor:pointer}
 .preview-pending{position:absolute;inset:0;visibility:hidden;pointer-events:none}
-</style></head><body><header><div class="brand"><span>Private portfolio workspace</span><h1>Portfolio Studio</h1></div><div class="workspace-tabs" role="group" aria-label="Workspace"><button id="opening-tab" aria-pressed="false">Opening</button><button id="projects-tab" aria-pressed="true">Projects</button><button id="storage-tab" aria-pressed="false">Storage</button></div><div id="status" role="status">Loading project library…</div><div class="top-actions"><button id="reload">Reset</button><select id="download-scope" aria-label="Download scope"><option value="project">Current project</option><option value="all">Entire portfolio</option></select><button id="download">Download Preview</button><button class="primary" id="deploy">Publish</button></div></header><aside id="cloud-notice" role="status" style="padding:12px 24px" hidden></aside><details id="publishing-panel" style="padding:8px 24px" hidden><summary>Publishing and recovery</summary><div id="recovery"></div><p id="deployment-status"></p><button id="refresh-deployment">Refresh deployment status</button><div id="recovery-controls" hidden><button id="history">Download recovery snapshots</button><button id="reconcile">Recover unpublished changes</button><button id="load-canonical">Reset to GitHub</button></div></details><main class="layout"><section class="panel" id="project-pane"><div class="panel-head"><div><h2>Projects</h2><div class="muted">Drag to reorder · click to edit</div></div><div class="editor-actions"><button id="collapse-all" class="small">Collapse all</button><button id="new" class="small">+ New project folder</button></div></div><div class="opening-edit"><h3>Universal card settings</h3><label for="global-gap">Expanded content gap (px)</label><div class="slider-row"><input id="global-gap" type="range" min="-240" max="240" step="1"><input id="global-gap-number" type="number" min="-240" max="240" step="1" aria-label="Expanded content gap in pixels"></div><p class="muted">One setting for every project on desktop and mobile. Negative values pull the story upward toward its card. Check the preview for your preferred spacing.</p></div><div id="projects" class="projects"></div><div class="footer-note">Project colors and bounded spacing are editable; shared type families and interaction rules stay consistent. Adjustments stay in this browser session until Publish. New project folder creates an unpublished scaffold for Codex; it does not design a finished project.</div></section><section class="panel hidden" id="opening-pane"><div class="panel-head"><div><h2>Opening</h2><div class="muted">Video, biography, credentials and philosophy</div></div></div><div class="opening-edit" id="opening-edit"></div></section><section class="panel hidden" id="storage-pane" style="grid-column:1/-1"><div class="panel-head"><h2>Storage</h2><button id="storage-refresh">Refresh usage</button></div><div class="opening-edit"><p class="muted">Private R2 storage · measured on demand and cached for 10 minutes. The 10 GB storage allowance is a reference, not a spending cap.</p><div id="storage-report">Loading…</div><button id="storage-cleanup">Clean Up Unused Storage</button><p id="storage-result" role="status"></p></div></section><section class="panel preview-panel"><div class="panel-head"><div><h2>Live preview</h2><div class="muted">Edit content directly · Alt-click to operate a link or chapter</div></div><button id="refresh" class="small">Refresh</button></div><div class="preview-tools"><div class="flex" id="devices" aria-label="Viewport"><span class="small">Viewport</span><button data-device="desktop" aria-pressed="true">Desktop</button><button data-device="mobile" aria-pressed="false">Mobile</button></div><div class="flex" id="views"><button data-view="project" aria-pressed="true">Selected card</button><button data-view="home" aria-pressed="false">All projects</button><button data-view="full" aria-pressed="false">Full homepage</button></div><div class="flex hidden" id="opening-views"><button data-opening-view="intro" aria-pressed="true">Intro</button><button data-opening-view="philosophy" aria-pressed="false">Philosophy</button></div><div class="flex" id="interaction-modes" aria-label="Interaction mode"><span class="small">Mode</span><button data-mode="preview" aria-pressed="false">Preview</button><button data-mode="edit" aria-pressed="true">Edit</button><button data-mode="align" aria-pressed="false">Align</button></div><div id="alignment-controls" hidden></div><div class="flex hidden" id="guides"><button class="small" id="guide-center" aria-pressed="false">Center lines</button><button class="small" id="guide-thirds" aria-pressed="false">Rule of thirds</button><button class="small" id="guide-horizontal">+ Horizontal guide</button><button class="small" id="guide-vertical">+ Vertical guide</button><button class="small" id="guide-clear">Clear guides</button></div></div><div class="preview-stage" id="stage"><div class="frame-wrap" id="wrap"><iframe id="preview" title="Live preview"></iframe><div class="guide-overlay" id="guide-overlay" aria-hidden="true"></div></div></div><div class="preview-meta"><span id="preview-info">Loading…</span><span id="dims"></span></div></section></main><script>
-const $=s=>document.querySelector(s);let data,working,selected,device='desktop',view='project',tab='copy',dirty=false,timer=0,seq=0,busy=false,workspace='projects',openingView='intro',guideCenter=false,guideThirds=false,publishing=false;const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const current=()=>working.projects.find(p=>p.slug===selected);const imageURL=(s,p)=>'/studio/media/projects/'+encodeURIComponent(s)+'/'+p.split('/').map(encodeURIComponent).join('/');
-async function request(path,payload){const res=await fetch(path.startsWith('/api/')?'/studio'+path:path,payload===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json','X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:JSON.stringify({revision:data?.revision,...payload})});const j=await res.json();if(!res.ok){if(res.status===409)showConflict();throw Error(j.error||res.statusText)}return j}function status(s,error=false){$('#status').textContent=s;$('#status').classList.toggle('error',error)}function updateDirty(){dirty=JSON.stringify({order:working.order,projects:working.projects,opening:working.opening,layout:working.layout})!==JSON.stringify({order:data.order,projects:data.projects,opening:data.opening,layout:data.layout});$('#deploy').disabled=busy||publishing;status(dirty?'Unpublished changes in this browser':'Latest loaded source')}function mark(){++seq;updateDirty();schedule()}function setBusy(v){busy=v;$('#deploy').disabled=v||publishing;$('#new').disabled=v;$('#reload').disabled=v;$('#projects').inert=v;$('#opening-edit').inert=v;$('#opening-tab').disabled=v;$('#projects-tab').disabled=v;$('#storage-tab').disabled=v;$('#storage-cleanup').disabled=v;$('#storage-refresh').disabled=v}function getPayload(){return {revision:data.revision,sourceCommit:data.sourceCommit,order:working.order,projects:working.projects,opening:working.opening,layout:working.layout}}
-function reset(newState,keep=selected){data=newState;working=clone(data);showRecovery();selected=keep===null?null:working.projects.some(x=>x.slug===keep)?keep:(working.projects.find(x=>x.status==='ready')||working.projects[0])?.slug;render();renderOpening();renderSharedLayout();syncViews();updateDirty();schedule(0)}
+.preview-tools{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#devices{justify-self:end}#alignment-controls,#guides{grid-column:1/-1}#alignment-controls{height:158px}.align-pad{display:inline-grid;grid-template-columns:repeat(3,32px);gap:2px;vertical-align:middle;margin-right:8px}.align-pad button{padding:3px}.align-pad [data-direction=up]{grid-column:2}.align-pad [data-direction=left]{grid-column:1}.align-pad [data-direction=right]{grid-column:3}.align-pad [data-direction=down]{grid-column:2}.align-pad [data-risk]{color:#892128;background:#ffe9e6;border-color:#ba6267}#review-notice{padding:12px;background:#fff0d5;color:#6d4000}#deployment-status[data-state=success]{color:#17603f}#deployment-status[data-state=failure]{color:#982c32}@media(max-width:1200px){.preview-tools{display:flex;flex-wrap:wrap;justify-content:space-between}#guides{width:100%}}
+</style></head><body><header><div class="brand"><span>Private portfolio workspace</span><h1>Portfolio Studio</h1></div><div class="workspace-tabs" role="group" aria-label="Workspace"><button id="opening-tab" aria-pressed="false">Opening</button><button id="projects-tab" aria-pressed="true">Projects</button><button id="storage-tab" aria-pressed="false">Storage</button></div><div id="status" role="status">Loading project library…</div><div class="top-actions"><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="reload">Reset</button><select id="download-scope" aria-label="Download scope"><option value="project">Current project</option><option value="all">Entire portfolio</option></select><button id="download">Download Preview</button><button class="primary" id="deploy">Publish</button></div></header><aside id="cloud-notice" role="status" style="padding:12px 24px" hidden></aside><details id="publishing-panel" style="padding:8px 24px" hidden><summary>Publishing and recovery</summary><div id="recovery"></div><p id="deployment-status"></p><aside id="review-notice" hidden><strong>Visual review recommended</strong><p id="review-summary"></p><button id="copy-review">Copy AI review prompt</button> <button id="dismiss-review">Dismiss</button></aside><button id="refresh-deployment">Refresh deployment status</button><div id="recovery-controls" hidden><button id="history">Download recovery snapshots</button><button id="reconcile">Recover unpublished changes</button><button id="load-canonical">Reset to GitHub</button></div></details><main class="layout"><section class="panel" id="project-pane"><div class="panel-head"><div><h2>Projects</h2><div class="muted">Drag to reorder · click to edit</div></div><div class="editor-actions"><button id="collapse-all" class="small">Collapse all</button><button id="new" class="small">+ New project folder</button></div></div><div class="opening-edit"><h3>Universal card settings</h3><label for="global-gap">Expanded content gap (px)</label><div class="slider-row"><input id="global-gap" type="range" min="-240" max="240" step="1"><input id="global-gap-number" type="number" min="-240" max="240" step="1" aria-label="Expanded content gap in pixels"></div><p class="muted">One setting for every project on desktop and mobile. Negative values pull the story upward toward its card. Check the preview for your preferred spacing.</p></div><div id="projects" class="projects"></div><div class="footer-note">Project colors and bounded spacing are editable; shared type families and interaction rules stay consistent. Adjustments stay in this browser session until Publish. New project folder creates an unpublished scaffold for Codex; it does not design a finished project.</div></section><section class="panel hidden" id="opening-pane"><div class="panel-head"><div><h2>Opening</h2><div class="muted">Video, biography, credentials and philosophy</div></div></div><div class="opening-edit" id="opening-edit"></div></section><section class="panel hidden" id="storage-pane" style="grid-column:1/-1"><div class="panel-head"><h2>Storage</h2><button id="storage-refresh">Refresh usage</button></div><div class="opening-edit"><p class="muted">Private R2 storage · measured on demand and cached for 10 minutes. The 10 GB storage allowance is a reference, not a spending cap.</p><div id="storage-report">Loading…</div><button id="storage-cleanup">Clean Up Unused Storage</button><p id="storage-result" role="status"></p></div></section><section class="panel preview-panel"><div class="panel-head"><div><h2>Live preview</h2><div class="muted">Edit content directly · Alt-click to operate a link or chapter</div></div><button id="refresh" class="small">Refresh</button></div><div class="preview-tools"><div class="flex" id="views"><button data-view="project" aria-pressed="false">Selected card</button><button data-view="home" aria-pressed="true">All projects</button><button data-view="full" aria-pressed="false">Full homepage</button></div><div class="flex hidden" id="opening-views"><button data-opening-view="intro" aria-pressed="true">Intro</button><button data-opening-view="philosophy" aria-pressed="false">Philosophy</button></div><div class="flex" id="interaction-modes" aria-label="Interaction mode"><span class="small">Mode</span><button data-mode="preview" aria-pressed="false">Preview</button><button data-mode="edit" aria-pressed="true">Edit</button><button data-mode="align" aria-pressed="false">Align</button></div><div class="flex" id="devices" aria-label="Viewport"><span class="small">Viewport</span><button data-device="desktop" aria-pressed="true">Desktop</button><button data-device="mobile" aria-pressed="false">Mobile</button></div><div id="alignment-controls" hidden></div><div class="flex hidden" id="guides"><button class="small" id="guide-center" aria-pressed="false">Center lines</button><button class="small" id="guide-thirds" aria-pressed="false">Rule of thirds</button><button class="small" id="guide-horizontal">+ Horizontal guide</button><button class="small" id="guide-vertical">+ Vertical guide</button><button class="small" id="guide-clear">Clear guides</button></div></div><div class="preview-stage" id="stage"><div class="frame-wrap" id="wrap"><iframe id="preview" title="Live preview"></iframe><div class="guide-overlay" id="guide-overlay" aria-hidden="true"></div></div></div><div class="preview-meta"><span id="preview-info">Loading…</span><span id="dims"></span></div></section></main><script>
+const $=s=>document.querySelector(s);let data,working,selected,device='desktop',view='home',tab='copy',dirty=false,timer=0,seq=0,busy=false,workspace='projects',openingView='intro',guideCenter=false,guideThirds=false,publishing=false;const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const current=()=>working.projects.find(p=>p.slug===selected);const imageURL=(s,p)=>'/studio/media/projects/'+encodeURIComponent(s)+'/'+p.split('/').map(encodeURIComponent).join('/');
+const undoStack=[],redoStack=[];
+let historyBase,continuousField;
+const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function editableState(model){
+ return {order:model.order,opening:model.opening,layout:model.layout,
+  projects:Object.fromEntries(model.projects.map(p=>[p.slug,p]))};
+}
+// Arrays (gallery order, credentials, metadata) are atomic. A changed array
+// identity/order on a newer source blocks that action instead of guessing indices.
+function historyDiff(before,after,path=[],changes=[]){
+ if(sameValue(before,after))return changes;
+ if(path.at(-1)!=='palette'&&before&&after&&typeof before==='object'&&typeof after==='object'&&!Array.isArray(before)&&!Array.isArray(after)){
+  for(const key of new Set([...Object.keys(before),...Object.keys(after)]))historyDiff(before[key],after[key],[...path,key],changes);
+ }else changes.push({path,before:clone(before),after:clone(after)});
+ return changes;
+}
+function historyButtons(){
+ const pending=continuousField&&historyBase&&!sameValue(editableState(working),historyBase);
+ $('#undo').disabled=busy||(!undoStack.length&&!pending);$('#redo').disabled=busy||!redoStack.length;
+ for(const b of document.querySelectorAll('[data-photo-undo]'))b.disabled=$('#undo').disabled;
+}
+function layoutIdentity(slug,field,id){
+ const p=working.projects.find(p=>p.slug===slug);if(!p)return null;
+ if(field==='editorialEdits'){
+  const registry=data.editorialRegistry[slug];
+  return registry?.[id+'-t0']?.base??registry?.[id]?.base;
+ }
+ const row=id.match(/^card-meta-(\d+)/),highlight=id.match(/^card-highlight-(\d+)/);
+ if(row)return (p.metadata??['role','award'].filter(k=>p[k]).map(k=>({kind:k,text:p[k]})))[Number(row[1])];
+ if(highlight)return p.highlights[Number(highlight[1])];
+ return undefined;
+}
+function guardHistory(action){
+ action.revision=data.sourceCommit;action.identities=[];
+ for(const {path,before,after}of action){
+  const [scope,slug,field,id]=path;if(scope!=='projects'||!['editorialEdits','elementLayout'].includes(field))continue;
+  const ids=id?[id]:new Set([...Object.keys(before??{}),...Object.keys(after??{})]);
+  for(const key of ids){
+   const identity=layoutIdentity(slug,field,key);
+   if(identity!==undefined)action.identities.push({slug,field,id:key,identity:clone(identity)});
+  }
+ }
+ return action;
+}
+function finishHistory(){
+ if(!historyBase||!working)return;
+ const now=editableState(working),changes=historyDiff(historyBase,now);
+ if(changes.length){undoStack.push(guardHistory(changes));if(undoStack.length>60)undoStack.shift();redoStack.length=0;historyBase=clone(now)}
+ historyButtons();
+}
+function travelHistory(redo){
+ if(busy||$('#inline-text-editor')?.open)return;
+ finishHistory();
+ const stack=redo?redoStack:undoStack,action=stack.at(-1);if(!action)return;
+ if(action.revision!==data.sourceCommit&&action.identities.some(g=>!sameValue(layoutIdentity(g.slug,g.field,g.id),g.identity))){
+  status('The selected content changed in newer source. This history action cannot be safely applied.',true);return;
+ }
+ const state=editableState(working),writes=[];
+ for(const change of action){
+  const keys=change.path,parent=keys.slice(0,-1).reduce((v,k)=>v?.[k],state),key=keys.at(-1);
+  if(!parent||!sameValue(parent[key],redo?change.before:change.after)){
+   status('This edit conflicts with newer source at '+keys.join('.')+'. Your current work is preserved.',true);return;
+  }
+  writes.push({parent,key,value:redo?change.after:change.before});
+ }
+ for(const {parent,key,value}of writes){if(value===undefined)delete parent[key];else parent[key]=clone(value)}
+ working.order=state.order;working.layout=state.layout;working.opening=state.opening;
+ (redo?undoStack:redoStack).push(stack.pop());historyBase=clone(state);
+ render();renderOpening();renderSharedLayout();mark();schedule(0);
+}
+function historyKey(e){
+ if(e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.altKey||e.composedPath().some(n=>n.matches?.('input,textarea,[contenteditable=true]')))return;
+ const key=e.key.toLowerCase();
+ if(key==='z'||key==='y'&&e.ctrlKey){e.preventDefault();travelHistory(key==='y'||e.shiftKey)}
+}
+document.addEventListener('keydown',historyKey);
+document.addEventListener('input',e=>{
+ if(e.target.matches('textarea,input:is([type=text],[type=number],[type=color],[type=range])')){
+  if(continuousField!==e.target)finishHistory();
+  continuousField=e.target;
+ }
+},true);
+function endField(e){if(continuousField===e.target){continuousField=null;finishHistory()}}
+document.addEventListener('pointerdown',e=>{if(continuousField&&continuousField!==e.target){continuousField=null;finishHistory()}},true);
+document.addEventListener('focusout',endField);document.addEventListener('change',endField);
+$('#undo').onclick=()=>travelHistory(false);$('#redo').onclick=()=>travelHistory(true);
+
+async function request(path,payload){const res=await fetch(path.startsWith('/api/')?'/studio'+path:path,payload===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json','X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:JSON.stringify({revision:data?.revision,...payload})});const j=await res.json();if(!res.ok){if(res.status===409)showConflict();throw Error(j.error||res.statusText)}return j}function status(s,error=false){$('#status').textContent=s;$('#status').classList.toggle('error',error)}function updateDirty(){if(!continuousField&&!$('#inline-text-editor')?.open)finishHistory();else historyButtons();dirty=JSON.stringify({order:working.order,projects:working.projects,opening:working.opening,layout:working.layout})!==JSON.stringify({order:data.order,projects:data.projects,opening:data.opening,layout:data.layout});$('#deploy').disabled=busy||publishing;status(dirty?'Unpublished changes in this browser':'Latest loaded source')}function mark(){++seq;updateDirty();schedule()}function setBusy(v){busy=v;historyButtons();$('#deploy').disabled=v||publishing;$('#new').disabled=v;$('#reload').disabled=v;$('#projects').inert=v;$('#opening-edit').inert=v;$('#opening-tab').disabled=v;$('#projects-tab').disabled=v;$('#storage-tab').disabled=v;$('#storage-cleanup').disabled=v;$('#storage-refresh').disabled=v}function getPayload(){return {revision:data.revision,sourceCommit:data.sourceCommit,order:working.order,projects:working.projects,opening:working.opening,layout:working.layout}}
+function reset(newState,keep=selected){data=newState;working=clone(data);historyBase=clone(editableState(working));continuousField=null;showRecovery();selected=keep===null?null:working.projects.some(x=>x.slug===keep)?keep:(working.projects.find(x=>x.status==='ready')||working.projects[0])?.slug;render();renderOpening();renderSharedLayout();syncViews();updateDirty();schedule(0)}
 function renderSharedLayout(){working.layout??={expandedContentGap:32};const range=$('#global-gap'),number=$('#global-gap-number');range.value=number.value=working.layout.expandedContentGap;function change(raw){if(raw==='')return;const value=Math.max(-240,Math.min(240,Math.round(+raw)));if(!Number.isFinite(value))return;working.layout.expandedContentGap=value;range.value=number.value=value;mark()}range.oninput=()=>change(range.value);number.oninput=()=>change(number.value);number.onchange=()=>change(number.value)}
-function render(){const order=working.order;$('#projects').innerHTML=order.map((slug,i)=>{const p=working.projects.find(x=>x.slug===slug);return `<article class="project ${slug===selected?'selected':''}" data-slug="${esc(slug)}"><div class="project-row"><span class="handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder">⠿</span><button class="swatch" aria-label="Edit ${esc(p.title)} color" style="background:${esc(p.palette.accent)}"></button><button class="select-project" aria-expanded="${slug===selected}"><strong>${esc(p.title)}</strong><span class="muted">${esc(p.route)}</span></button><span class="tag">${esc(p.status)}</span><button class="small up" ${i===0?'disabled':''} aria-label="Move project up">↑</button><button class="small down" ${i===order.length-1?'disabled':''} aria-label="Move project down">↓</button></div>${slug===selected?`<div class="edit" id="edit"></div>`:''}</article>`}).join('');for(const row of document.querySelectorAll('.project')){const slug=row.dataset.slug;row.querySelector('.swatch').onclick=()=>openColorPicker(slug);row.querySelector('.select-project').onclick=()=>{selected=selected===slug?null:slug;if(!selected)view='home';else view='project';syncViews();tab='copy';render();schedule(0)};row.querySelector('.up').onclick=()=>reorder(slug,-1);row.querySelector('.down').onclick=()=>reorder(slug,1);row.querySelector('.handle').ondragstart=e=>{e.dataTransfer.setData('text/plain',slug);e.dataTransfer.effectAllowed='move'};row.ondragover=e=>{e.preventDefault();row.classList.add('dragover')};row.ondragleave=()=>row.classList.remove('dragover');row.ondrop=e=>{e.preventDefault();row.classList.remove('dragover');const from=e.dataTransfer.getData('text/plain');if(!order.includes(from)||from===slug)return;const target=order.indexOf(slug);order.splice(order.indexOf(from),1);order.splice(target,0,from);render();mark()}}if(selected)renderEdit()}
+function render(){const order=working.order;$('#projects').innerHTML=order.map((slug,i)=>{const p=working.projects.find(x=>x.slug===slug);return `<article class="project ${slug===selected?'selected':''}" data-slug="${esc(slug)}"><div class="project-row"><span class="handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder">⠿</span><button class="swatch" aria-label="Edit ${esc(p.title)} color" style="background:${esc(p.palette.accent)}"></button><button class="select-project" aria-expanded="${slug===selected}"><strong>${esc(p.title)}</strong><span class="muted">${esc(p.route)}</span></button><span class="tag">${esc(p.status)}</span><button class="small up" ${i===0?'disabled':''} aria-label="Move project up">↑</button><button class="small down" ${i===order.length-1?'disabled':''} aria-label="Move project down">↓</button></div>${slug===selected?`<div class="edit" id="edit"></div>`:''}</article>`}).join('');for(const row of document.querySelectorAll('.project')){const slug=row.dataset.slug;row.querySelector('.swatch').onclick=()=>openColorPicker(slug);row.querySelector('.select-project').onclick=()=>{selected=selected===slug?null:slug;if(!selected&&view==='project')view='home';syncViews();tab='copy';render();schedule(0)};row.querySelector('.up').onclick=()=>reorder(slug,-1);row.querySelector('.down').onclick=()=>reorder(slug,1);row.querySelector('.handle').ondragstart=e=>{e.dataTransfer.setData('text/plain',slug);e.dataTransfer.effectAllowed='move'};row.ondragover=e=>{e.preventDefault();row.classList.add('dragover')};row.ondragleave=()=>row.classList.remove('dragover');row.ondrop=e=>{e.preventDefault();row.classList.remove('dragover');const from=e.dataTransfer.getData('text/plain');if(!order.includes(from)||from===slug)return;const target=order.indexOf(slug);order.splice(order.indexOf(from),1);order.splice(target,0,from);render();mark()}}if(selected)renderEdit()}
 function reorder(slug,delta){const a=working.order,i=a.indexOf(slug),j=i+delta;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render();mark()}
 const fields={titleScale:'Title size (%)',bodyScale:'Subtitle size (%)',titleY:'Title offset',subtitleY:'Subtitle offset',roleY:'Role offset',awardY:'Award offset',titleGap:'Title → gallery',subtitleGap:'Gallery → subtitle',metaGap:'Subtitle → credentials',actionsGap:'Credentials → actions'};
 function renderEdit(){const p=current(),av=working.assets[p.slug]||[],edit=$('#edit');const options=av.map(a=>`<option value="${esc(a)}">${esc(a.replace('assets/web/',''))}</option>`).join('');edit.innerHTML=`<div class="edit-tabs" role="group" aria-label="Editing section">${[['copy','Copy'],['gallery','Gallery'],['highlights',"What's cool"],['spacing','Spacing'],...(data.pdfEnabled&&p.slug!=='photography'?[['pdf','PDF']]:[])].map(([key,label])=>`<button class="small" data-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}</div><section class="section" data-panel="copy"><h3>Card copy</h3><p class="muted">Click card or opening text in the preview to edit it there. Enter adds a line break. Use **bold** or *italic* for emphasis.</p><label>Website visibility<select id="project-status">${['ready','draft','archived'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${s==='ready'?'Visible after deployment':s==='draft'?'Private draft':'Hidden / archived'}</option>`).join('')}</select></label><label for="project-title">Title</label><textarea id="project-title" rows="2" maxlength="150">${esc(p.title)}</textarea><label>Desktop title lines (optional, one per line)<textarea id="title-lines" rows="2">${esc((p.titleLines||[]).join('\n'))}</textarea></label><label for="description">Subtitle</label><textarea id="description" rows="3" maxlength="1000">${esc(p.description)}</textarea><h3 style="margin-top:16px">Additional text</h3><div class="muted">Add optional lines with or without a label. Role and award keep their existing spacing.</div><div id="metadata"></div><button class="small" id="add-meta">+ Add line</button>${p.status==='ready'?`<a class="link" href="/studio/view/${esc(p.slug)}" target="_blank" rel="noopener">Open standalone project ↗</a>`:''}</section><section class="section" data-panel="gallery"><h3>Gallery</h3><div class="muted">First image is the default hero. Originals remain private. Published galleries use prepared web copies.</div><div id="gallery"></div><div class="flex"><select id="asset-select" aria-label="Select existing image"><option value="">Choose an existing image…</option>${options}</select><button id="add-image" class="small" ${!av.length?'disabled':''}>Add to gallery</button><button id="import-image" class="small">Import photo…</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div></section><section class="section" data-panel="highlights"><h3>What's cool</h3><p class="muted">Four is recommended; add up to eight when useful.</p><div id="highlights"></div><button id="add-highlight" class="small" ${(p.highlights||[]).length>=8?'disabled':''}>+ Add highlight</button></section><section class="section" data-panel="spacing"><h3>Card spacing</h3><div class="muted" id="tuning-hint"></div><div id="sliders"></div><button class="small" id="reset-tuning">Reset ${device} spacing</button></section>${data.pdfEnabled?`<section class="section" data-panel="pdf"><h3>Portfolio PDF</h3><p class="muted" id="pdf-status">${esc(data.pdfStatus[p.slug])}</p><div class="flex">${p.pdf?.include?`<a class="link" href="/studio/pdf/${esc(p.slug)}" target="_blank" rel="noopener">Open existing PDF</a><button id="pdf-export" class="small">Export current PDF</button>`:''}</div><p class="muted">Save rebuilds HTML. PDF exports are separate so web-only edits never overwrite your approved PDF.</p></section>`:''}`;$('#project-status').onchange=e=>{p.status=e.target.value;mark()};$('#description').oninput=e=>{p.description=e.target.value;mark()};$('#project-title').oninput=e=>{p.title=e.target.value;p.titleLines=[];$('#title-lines').value='';document.querySelector('.project.selected .select-project strong').textContent=p.title;mark()};$('#title-lines').oninput=e=>{p.titleLines=e.target.value.split('\n').filter(x=>x.trim()).slice(0,3);mark()};renderMeta();$('#add-meta').onclick=()=>{ensureMeta(p);if(p.metadata.length<8)p.metadata.push({label:'',text:'',bold:true,kind:'custom'});renderMeta();mark()};renderGallery();renderHighlights();renderSliders();if(hasPhotoLibrary(p)){$('#file').multiple=true;$('#file').accept='image/jpeg,image/png,image/webp,image/gif';$('#import-image').classList.add('hidden');}for(const btn of edit.querySelectorAll('[data-tab]'))btn.onclick=()=>{tab=btn.dataset.tab;showTab()};showTab();$('#add-image').onclick=()=>{const src=$('#asset-select').value;if(src)addImage(src)};$('#import-image').onclick=()=>$('#file').click();$('#file').onchange=async e=>{if(hasPhotoLibrary(p)){const files=[...e.target.files];e.target.value='';await importPhotoBatch(files);return}const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024){status('File exceeds 20 MB',true);return}setBusy(true);try{status('Uploading private original and prepared web copy…');const web=await webJPEG(f),form=new FormData();form.set('revision',data.revision);form.set('slug',p.slug);form.set('original',f,'original');form.set('web',web,'web.jpg');const res=await fetch('/studio/api/import',{method:'POST',headers:{'X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:form});const j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);working.assets[p.slug]=j.assets;data.assets[p.slug]=j.assets;addImage(j.src);status('Image imported. Review its caption and publish when ready.')}catch(e){status(e.message,true)}finally{setBusy(false)}};$('#add-highlight').onclick=()=>{p.highlights??=[];if(p.highlights.length<8)p.highlights.push({title:'',text:''});renderEdit();mark()};$('#reset-tuning').onclick=()=>{if(p.cardTuning){delete p.cardTuning[device];if(!Object.keys(p.cardTuning).length)delete p.cardTuning}renderSliders();mark()};const exp=$('#pdf-export');if(exp)exp.onclick=async()=>{if(dirty){status('Save changes before exporting a PDF.',true);return}if(!confirm('Regenerate this project PDF from saved content? The frozen V29 reference remains unchanged.'))return;setBusy(true);status('Exporting PDF locally…');try{const j=await request('/api/export',{revision:data.revision,slug:p.slug});reset(j,p.slug);status('PDF exported. Review the rendered pages.')}catch(e){status(e.message,true)}finally{setBusy(false)}}}
 function showTab(){for(const section of document.querySelectorAll('[data-panel]'))section.classList.toggle('hidden',section.dataset.panel!==tab);for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab))}
-function addImage(src){const p=current();if(p.gallery.some(a=>a.src===src))return;if(p.gallery.length>=(p.slug==='photography'?120:40)){status('Gallery limit reached.',true);return}rememberPhoto(p);p.gallery.push({src,alt:src.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' '),caption:'',position:'50% 50%'});renderEdit();mark()}
+function addImage(src){const p=current();if(p.gallery.some(a=>a.src===src))return;if(p.gallery.length>=(p.slug==='photography'?120:40)){status('Gallery limit reached.',true);return}p.gallery.push({src,alt:src.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' '),caption:'',position:'50% 50%'});renderEdit();mark()}
 function renderGallery(){renderPhotoGallery()}
 // Photography uses the existing project model, upload API and mark/preview/publish pipeline.
 let photoEditorState;
 function photoState(p){
- if(photoEditorState?.project!==p)photoEditorState={project:p,selected:p.gallery[0]?.src,undo:[],filter:'all'};
+ if(photoEditorState?.project!==p)photoEditorState={project:p,selected:p.gallery[0]?.src,filter:'all'};
  return photoEditorState;
 }
 function hasPhotoLibrary(p){return !!p?.gallery}
 function photoSettings(p){return {featured:p.gallery.map(a=>a.src),showCaptions:p.slug!=='photography',galleryEnabled:true,slideshowFit:p.slug==='photography'?'natural':'auto',...p.photography}}
-function rememberPhoto(p){const st=photoState(p);st.undo.push({gallery:clone(p.gallery),photography:clone(photoSettings(p)),selected:st.selected,photoPlacements:clone(p.photoPlacements),editorialPhotos:clone(Object.fromEntries(Object.entries(p.editorialEdits||{}).filter(([,v])=>v.image).map(([id,v])=>[id,{base:v.base,image:v.image}]))),gridLayout:clone(Object.fromEntries(Object.entries(p.elementLayout||{}).filter(([k])=>k.startsWith('grid:'))))});if(st.undo.length>20)st.undo.shift();p.photography=clone(photoSettings(p))}
-function photoChange(fn){if(busy)return;const p=current();if(!hasPhotoLibrary(p))return;rememberPhoto(p);fn(p,photoState(p));for(const key of Object.keys(p.photoPlacements||{}))if(!p.gallery.some(i=>i.src===key.slice(5)))delete p.photoPlacements[key];for(const key of Object.keys(p.elementLayout||{}))if(key.startsWith('grid:')&&!p.gallery.some(i=>i.src===key.slice(5)))delete p.elementLayout[key];renderPhotoGallery();mark()}
+function photoChange(fn){if(busy)return;const p=current();if(!hasPhotoLibrary(p))return;p.photography=clone(photoSettings(p));fn(p,photoState(p));for(const key of Object.keys(p.photoPlacements||{}))if(!p.gallery.some(i=>i.src===key.slice(5)))delete p.photoPlacements[key];for(const key of Object.keys(p.elementLayout||{}))if(key.startsWith('grid:')&&!p.gallery.some(i=>i.src===key.slice(5)))delete p.elementLayout[key];renderPhotoGallery();mark()}
 function movePhoto(src,target,kind){if(src===target)return;const p=current(),a=kind==='featured'?photoSettings(p).featured:p.gallery.map(x=>x.src);if(!a.includes(src)||!a.includes(target))return;photoChange(p=>{const list=kind==='featured'?p.photography.featured:p.gallery,from=a.indexOf(src),to=a.indexOf(target);list.splice(to,0,list.splice(from,1)[0])})}
-function undoPhoto(){if(busy)return;const p=current(),st=photoState(p),prev=st.undo.pop();if(!prev)return;p.gallery=prev.gallery;p.photography=prev.photography;for(const [id,v]of Object.entries(p.editorialEdits||{})){if(v.image)delete v.image;if(Object.keys(v).length===1)delete p.editorialEdits[id]}for(const [id,v]of Object.entries(prev.editorialPhotos||{})){p.editorialEdits??={};p.editorialEdits[id]={...p.editorialEdits[id],...v}}if(prev.photoPlacements)p.photoPlacements=prev.photoPlacements;else delete p.photoPlacements;const layouts={...Object.fromEntries(Object.entries(p.elementLayout||{}).filter(([k])=>!k.startsWith('grid:'))),...prev.gridLayout};if(Object.keys(layouts).length)p.elementLayout=layouts;else delete p.elementLayout;st.selected=prev.selected;renderPhotoGallery();mark()}
 function photoModal(){let d=$('#photo-manager');if(!d){d=document.createElement('dialog');d.id='photo-manager';d.setAttribute('aria-label','Expanded photography gallery editor');document.body.append(d);d.addEventListener('close',()=>$('#photo-expand')?.focus({preventScroll:true}))}return d}
 function renderPhotoGallery(){
  const p=current(),st=photoState(p),cfg=photoSettings(p),g=p.gallery;
@@ -49,12 +135,12 @@ function renderPhotoGallery(){
  const selected=g.find(a=>a.src===st.selected),i=g.indexOf(selected),fi=selected?cfg.featured.indexOf(selected.src):-1;
  const inspector=selected?`<div class="photo-inspector"><div class="flex"><img class="photo-inspect-thumb" src="${thumb(selected)}" alt=""><div style="flex:1;min-width:0"><strong style="overflow-wrap:anywhere">${name(selected)}</strong><div class="muted">Gallery ${i+1} of ${g.length}${fi>=0?' · Featured '+(fi+1):''}</div></div><button class="small" data-photo-star="${esc(selected.src)}">${fi>=0?'★ Featured':'☆ Feature'}</button></div><label>Move in gallery</label><div class="flex"><button class="small" data-photo-step="-1" ${i===0?'disabled':''}>← Earlier</button><button class="small" data-photo-step="1" ${i===g.length-1?'disabled':''}>Later →</button><input type="number" data-photo-position min="1" max="${g.length}" value="${i+1}" aria-label="Gallery position" style="width:60px"><button class="small" data-photo-go>Move</button></div>${fi>=0?`<label>Move in slideshow</label><div class="flex"><button class="small" data-feature-step="-1" ${fi===0?'disabled':''}>← Earlier</button><button class="small" data-feature-step="1" ${fi===feature.length-1?'disabled':''}>Later →</button></div>`:''}<details><summary>Caption and alternative text</summary><label>Caption (optional)<textarea data-photo-caption rows="2">${esc(selected.caption||'')}</textarea></label><label>Alternative text<input type="text" data-photo-alt value="${esc(selected.alt)}"></label></details><details><summary>Crop and mobile image</summary><label>Crop position<select data-photo-position-crop>${[...new Set(['50% 50%','50% 0%','50% 100%','0% 50%','100% 50%',selected.position||'50% 50%'])].map(v=>`<option ${v===(selected.position||'50% 50%')?'selected':''}>${esc(v)}</option>`).join('')}</select></label><label>Mobile image<select data-photo-mobile><option value="">Same as desktop</option>${(working.assets[p.slug]||[]).map(v=>`<option value="${esc(v)}" ${selected.mobileSrc===v?'selected':''}>${esc(v.split('/').pop())}</option>`).join('')}</select></label></details><button class="small danger" data-photo-remove>Remove photograph</button></div>`:'<p class="muted">Select a photograph to edit its details.</p>';
  const filtered=g.filter(a=>st.filter==='all'||(st.filter==='featured')===cfg.featured.includes(a.src));
- const body=(expanded)=>`<div class="flex photo-toolbar"><div style="flex:1"><h3 style="margin:0">Photo library</h3><span class="muted">${g.length} photos · ${feature.length} featured</span></div><button class="small" data-photo-undo ${!st.undo.length?'disabled':''}>↶ Undo</button>${expanded?'':'<button id="photo-expand" class="small" data-photo-expand>⤢ Expand</button>'}</div><button class="photo-upload" data-photo-upload><strong>+ Add photos</strong><span>Choose multiple files or drop them here</span></button><div class="photo-label"><h3>Featured slideshow</h3><span class="muted">${feature.length} selected</span></div><p class="muted">Drag to reorder the slideshow. Featured photos stay in the photo library. Star any library photo to add it to the slideshow.</p><label>Slideshow image fit<select data-slideshow-fit>${[['auto','Automatic · fill landscapes, preserve portraits'],['cover','Fill frame · crop to fit'],['natural','Natural proportions · no surrounding box']].map(([v,t])=>`<option value="${v}" ${cfg.slideshowFit===v?'selected':''}>${t}</option>`).join('')}</select></label><div class="photo-feature-strip">${feature.map((a,i)=>tile(a,i,'featured')).join('')||'<p class="muted">Star at least one photo before saving a visible project.</p>'}</div><label class="photo-caption-check"><input type="checkbox" data-gallery-enabled ${cfg.galleryEnabled?'checked':''}> Show project gallery</label><p class="muted">${p.slug==='photography'?'Photography stays open, without an expand control.':'The gallery starts collapsed. Hiding it keeps the library and featured slideshow.'}</p><div class="photo-label"><h3>Full Gallery</h3><span class="muted">${g.length} photos</span></div><p class="muted">Drag thumbnails to arrange the public gallery. Select a photo for precise placement.</p><div class="flex photo-filters">${['all','featured','other'].map(f=>`<button class="small" data-photo-filter="${f}" aria-pressed="${st.filter===f}">${f==='all'?'All photos':f==='featured'?'Featured':'Not featured'}</button>`).join('')}</div><div class="photo-grid">${filtered.map(a=>tile(a,g.indexOf(a),'gallery')).join('')||'<p class="muted">No photos in this view.</p>'}</div><label class="photo-caption-check"><input type="checkbox" data-photo-captions ${cfg.showCaptions?'checked':''}> Show captions on website</label>${inspector}`;
+ const body=(expanded)=>`<div class="flex photo-toolbar"><div style="flex:1"><h3 style="margin:0">Photo library</h3><span class="muted">${g.length} photos · ${feature.length} featured</span></div><button class="small" data-photo-undo ${!undoStack.length?'disabled':''}>↶ Undo</button>${expanded?'':'<button id="photo-expand" class="small" data-photo-expand>⤢ Expand</button>'}</div><button class="photo-upload" data-photo-upload><strong>+ Add photos</strong><span>Choose multiple files or drop them here</span></button><div class="photo-label"><h3>Featured slideshow</h3><span class="muted">${feature.length} selected</span></div><p class="muted">Drag to reorder the slideshow. Featured photos stay in the photo library. Star any library photo to add it to the slideshow.</p><label>Slideshow image fit<select data-slideshow-fit>${[['auto','Automatic · fill landscapes, preserve portraits'],['cover','Fill frame · crop to fit'],['natural','Natural proportions · no surrounding box']].map(([v,t])=>`<option value="${v}" ${cfg.slideshowFit===v?'selected':''}>${t}</option>`).join('')}</select></label><div class="photo-feature-strip">${feature.map((a,i)=>tile(a,i,'featured')).join('')||'<p class="muted">Star at least one photo before saving a visible project.</p>'}</div><label class="photo-caption-check"><input type="checkbox" data-gallery-enabled ${cfg.galleryEnabled?'checked':''}> Show project gallery</label><p class="muted">${p.slug==='photography'?'Photography stays open, without an expand control.':'The gallery starts collapsed. Hiding it keeps the library and featured slideshow.'}</p><div class="photo-label"><h3>Full Gallery</h3><span class="muted">${g.length} photos</span></div><p class="muted">Drag thumbnails to arrange the public gallery. Select a photo for precise placement.</p><div class="flex photo-filters">${['all','featured','other'].map(f=>`<button class="small" data-photo-filter="${f}" aria-pressed="${st.filter===f}">${f==='all'?'All photos':f==='featured'?'Featured':'Not featured'}</button>`).join('')}</div><div class="photo-grid">${filtered.map(a=>tile(a,g.indexOf(a),'gallery')).join('')||'<p class="muted">No photos in this view.</p>'}</div><label class="photo-caption-check"><input type="checkbox" data-photo-captions ${cfg.showCaptions?'checked':''}> Show captions on website</label>${inspector}`;
  const host=$('#gallery');host.innerHTML=body(false);wire(host);
  const d=$('#photo-manager');if(d?.open){d.innerHTML='<div class="photo-modal-head"><div><h2>Photography gallery</h2><div class="muted">Drag to arrange · star to feature</div></div><button class="small" data-photo-close>Done</button></div><div class="photo-modal-content">'+body(true)+'</div>';wire(d);d.querySelector('[data-photo-close]').onclick=()=>d.close()}
  if(focusAttr){const target=[...document.querySelectorAll(focusRoot+' ['+focusAttr+']')].find(x=>x.getAttribute(focusAttr)===focusValue);target?.focus({preventScroll:true})}
  function wire(el){
-  el.querySelector('[data-photo-undo]').onclick=undoPhoto;
+  el.querySelector('[data-photo-undo]').onclick=()=>travelHistory(false);
   const expand=el.querySelector('[data-photo-expand]');if(expand)expand.onclick=()=>{const d=photoModal();d.showModal();renderPhotoGallery();d.querySelector('[data-photo-close]')?.focus({preventScroll:true})};
   const upload=el.querySelector('[data-photo-upload]');upload.onclick=()=>{if(!busy)$('#file').click()};upload.ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();upload.classList.add('photo-drop')}};upload.ondragleave=()=>upload.classList.remove('photo-drop');upload.ondrop=e=>{e.preventDefault();upload.classList.remove('photo-drop');if(e.dataTransfer.files.length)importPhotoBatch([...e.dataTransfer.files])};
   for(const b of el.querySelectorAll('[data-photo-filter]'))b.onclick=()=>{st.filter=b.dataset.photoFilter;renderPhotoGallery()};
@@ -75,8 +161,8 @@ function renderPhotoGallery(){
  }
 }
 async function importPhotoBatch(files){
- if(busy||!files.length)return;const p=current();if(!hasPhotoLibrary(p))return;const st=photoState(p);rememberPhoto(p);setBusy(true);const d=$('#photo-manager');if(d?.open)d.inert=true;const errors=[];let added=0;
- try{for(const f of files){const limit=p.slug==='photography'?120:40;if(p.gallery.length>=limit){errors.push('Gallery limit reached ('+limit+' photos).');break}try{if(f.size>20*1024*1024)throw Error('File exceeds 20 MB');status('Importing '+(added+errors.length+1)+' of '+files.length+' · '+f.name);const web=await webJPEG(f),bitmap=await createImageBitmap(web),width=bitmap.width,height=bitmap.height;bitmap.close();const form=new FormData();form.set('revision',data.revision);form.set('slug',p.slug);form.set('original',f,'original');form.set('web',web,'web.jpg');const res=await fetch('/studio/api/import',{method:'POST',headers:{'X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:form}),j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);working.assets[p.slug]=j.assets;data.assets[p.slug]=j.assets;if(p.gallery.some(a=>a.src===j.src))continue;p.gallery.push({src:j.src,name:f.name.slice(0,255),width,height,alt:f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').slice(0,1000)||'Photograph',caption:'',fit:'contain',position:'50% 50%'});st.selected=j.src;added++}catch(e){errors.push(f.name+': '+e.message)}}}finally{if(d)d.inert=false;setBusy(false);if(!added)st.undo.pop();st.filter='all';renderPhotoGallery();mark();status('Added '+added+' photograph(s). '+(errors.length?errors.join(' · '):'Publish when ready.'),!!errors.length)}
+ if(busy||!files.length)return;const p=current();if(!hasPhotoLibrary(p))return;const st=photoState(p);setBusy(true);const d=$('#photo-manager');if(d?.open)d.inert=true;const errors=[];let added=0;
+ try{for(const f of files){const limit=p.slug==='photography'?120:40;if(p.gallery.length>=limit){errors.push('Gallery limit reached ('+limit+' photos).');break}try{if(f.size>20*1024*1024)throw Error('File exceeds 20 MB');status('Importing '+(added+errors.length+1)+' of '+files.length+' · '+f.name);const web=await webJPEG(f),bitmap=await createImageBitmap(web),width=bitmap.width,height=bitmap.height;bitmap.close();const form=new FormData();form.set('revision',data.revision);form.set('slug',p.slug);form.set('original',f,'original');form.set('web',web,'web.jpg');const res=await fetch('/studio/api/import',{method:'POST',headers:{'X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:form}),j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);working.assets[p.slug]=j.assets;data.assets[p.slug]=j.assets;if(p.gallery.some(a=>a.src===j.src))continue;p.gallery.push({src:j.src,name:f.name.slice(0,255),width,height,alt:f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').slice(0,1000)||'Photograph',caption:'',fit:'contain',position:'50% 50%'});st.selected=j.src;added++}catch(e){errors.push(f.name+': '+e.message)}}}finally{if(d)d.inert=false;setBusy(false);st.filter='all';renderPhotoGallery();mark();status('Added '+added+' photograph(s). '+(errors.length?errors.join(' · '):'Publish when ready.'),!!errors.length)}
 }
 function renderHighlights(){const p=current();$('#highlights').innerHTML=(p.highlights||[]).map((h,i)=>`<div class="gallery-row" data-i="${i}"><div class="flex"><strong style="flex:1">Insight ${i+1}</strong><button class="small danger remove">Remove</button></div><label>Lead line<textarea data-key="title" rows="2" maxlength="600">${esc(h.title)}</textarea></label><label>Explanation<textarea data-key="text" rows="2">${esc(h.text)}</textarea></label></div>`).join('');for(const row of $('#highlights').querySelectorAll('.gallery-row')){const i=+row.dataset.i;for(const f of row.querySelectorAll('[data-key]'))f.oninput=()=>{p.highlights[i][f.dataset.key]=f.value;mark()};row.querySelector('.remove').onclick=()=>{p.highlights.splice(i,1);renderEdit();mark()}}}
 function renderSliders(){const p=current(),defs=data.tuning[device];$('#tuning-hint').textContent=device==='desktop'?'Bounded title/subtitle size (%) and vertical offsets in px relative to V29 at 1440px. Actions stay anchored.':'Bounded title/subtitle size (%) and absolute gaps in px at 390px. The card grows naturally.';$('#sliders').innerHTML=Object.entries(defs).map(([key,[min,max,base]])=>{const val=p.cardTuning?.[device]?.[key]??base;return `<label for="r-${key}">${fields[key]}</label><div class="slider-row"><input type="range" id="r-${key}" min="${min}" max="${max}" step="1" value="${val}"><input type="number" id="n-${key}" aria-label="${fields[key]}" min="${min}" max="${max}" step="1" value="${val}"></div>`}).join('');for(const [key,[min,max,base]] of Object.entries(defs)){const r=$('#r-'+key),n=$('#n-'+key);function change(raw){if(raw==='')return;const val=Math.max(min,Math.min(max,Math.round(+raw)));if(!Number.isFinite(val))return;r.value=n.value=val;p.cardTuning??={};p.cardTuning[device]??={};p.cardTuning[device][key]=val;mark()}r.oninput=()=>change(r.value);n.onchange=()=>change(n.value)}}
@@ -99,7 +185,7 @@ function replacePreview(html,context,section,id){
   pendingPreview={frame:next,cancel};
   const commit=()=>{
    if(settled)return;if(id!==seq||preparedDevice!==device||context!==workspace+':'+(workspace==='opening'?'opening':view==='full'?'full':'projects')+':'+(view==='project'?selected:'')){cancel();return}const doc=next.contentDocument;if(!previewReady(doc))return;
-   if(current.contentDocument?.querySelector(':active')){requestAnimationFrame(commit);return}
+   if(dragging||$('#inline-text-editor')?.open||current.contentDocument?.querySelector(':active')){requestAnimationFrame(commit);return}
    try{
     // Capture at commit time so scrolling/gallery navigation during preparation
     // is retained. The visible iframe is never navigated or cleared.
@@ -119,12 +205,19 @@ function replacePreview(html,context,section,id){
   next.srcdoc=html.replace('</head>','<style data-studio-restore>html{overflow-anchor:none}.project-shelf,.inline-details,.collapse-dock{transition:none!important;animation:none!important}</style></head>');$('#wrap').append(next);
  });
 }
-function previewSpacingWarning(frame,id){setTimeout(()=>{if(frame!==$('#preview')||id!==seq||workspace==='opening'||device!=='desktop')return;try{const doc=frame.contentDocument,c=doc.querySelector(view==='project'?'portfolio-card':`#${CSS.escape(selected)} portfolio-card`),root=c?.shadowRoot;if(!root)return;const parts=['.summary-panel>.title','.summary-panel>.deck','.summary-panel>.meta','.summary-panel>.footer'].map(s=>root.querySelector(s)).filter(Boolean).map(el=>el.getBoundingClientRect()).filter(b=>b.height>0);if(parts.some((b,i)=>i>0&&parts[i-1].bottom>b.top+2))$('#preview-info').textContent='Spacing warning: text elements overlap. Reduce offsets or shorten copy.'}catch{}},250)}
+function previewSpacingWarning(frame,id){
+ setTimeout(()=>{
+  if(frame!==$('#preview')||id!==seq||workspace==='opening'||device!=='desktop'||!selected)return;
+  const doc=frame.contentDocument,root=doc.querySelector(view==='project'?'portfolio-card':`#${CSS.escape(selected)} portfolio-card`)?.shadowRoot;if(!root)return;
+  const groups=['.summary-panel>.title','.summary-panel>.deck','.summary-panel>.meta','.summary-panel>.footer'].map(s=>root.querySelector(s)).filter(Boolean).map(occupied);
+  if(groups.some((group,i)=>group.some(r=>groups.slice(0,i).some(previous=>previous.some(p=>area(r,p)>8)))))$('#preview-info').textContent='Possible visible overlap in card copy. Check the preview.';
+ },250);
+}
 function schedule(delay=220){clearTimeout(timer);timer=setTimeout(preview,delay)}
 async function preview(){
- if(!data)return;const id=++seq;pendingPreview?.cancel();resize();$('#preview-info').textContent='Rendering…';
+ if(!data)return;if(dragging||$('#inline-text-editor')?.open){schedule(150);return}const id=++seq;pendingPreview?.cancel();resize();$('#preview-info').textContent='Rendering…';
  try{
-  const sec=workspace==='opening'?'opening':view==='full'?'full':'projects',j=await request('/api/preview',{...getPayload(),section:sec,selected:workspace==='projects'&&view==='project'?selected:null});if(id!==seq)return;
+  const sec=workspace==='opening'?'opening':view==='full'?'full':'projects',j=await request('/api/preview',{...getPayload(),section:sec,selected:workspace==='projects'&&view==='project'?selected:null});if(id!==seq)return;if(dragging||$('#inline-text-editor')?.open){schedule(150);return}
   const frame=$('#preview'),doc=frame.contentDocument,incoming=new DOMParser().parseFromString(j.html,'text/html'),currentVideo=doc?.querySelector('.opening-video source'),nextVideo=incoming.querySelector('.opening-video source');
   if(sec==='opening'&&doc?.querySelector('.opening-screen')?.classList.contains('bio-first')===incoming.querySelector('.opening-screen')?.classList.contains('bio-first')&&frame.dataset.section==='opening'&&currentVideo&&nextVideo&&currentVideo.getAttribute('src')===nextVideo.getAttribute('src')){
    const scroll=frame.contentWindow.scrollY;doc.querySelector('head style').textContent=incoming.querySelector('head style').textContent;
@@ -132,11 +225,11 @@ async function preview(){
   }else{
    const context=workspace+':'+sec+':'+(view==='project'?selected:'');if(!await replacePreview(j.html,context,sec,id))return;
   }
-  if(id!==seq)return;$('#preview-info').textContent=workspace==='opening'?'Opening · video, biography and philosophy':view==='project'?'Live card · try the gallery and actions':'Live project order and gradients';
+  if(id!==seq)return;$('#preview').renderedSequence=id;$('#preview-info').textContent=workspace==='opening'?'Opening · video, biography and philosophy':view==='project'?'Live card · try the gallery and actions':'Live project order and gradients';
  }catch(error){if(id===seq)$('#preview-info').textContent='Preview: '+error.message}
 }
 for(const b of $('#devices').querySelectorAll('button'))b.onclick=()=>{device=b.dataset.device;for(const x of $('#devices').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));if(selected){renderSliders();$('#reset-tuning').textContent='Reset '+device+' spacing'}renderOpeningSliders();resize();schedule(0)};for(const b of $('#views').querySelectorAll('button'))b.onclick=()=>{view=b.dataset.view;if(view==='project'&&!selected)view='home';syncViews();schedule(0)};$('#refresh').onclick=()=>schedule(0);window.addEventListener('resize',resize);window.addEventListener('beforeunload',e=>{if(dirty||data?.hasDraft&&!data.canonicalEditing&&!publishing){e.preventDefault();e.returnValue=''}});$('#reload').onclick=resetCanonical;
-async function resetCanonical(){if(busy)return;if(!confirm('Discard unpublished adjustments and retrieve the latest GitHub source? Recovery snapshots remain available.'))return;setBusy(true);try{reset(await request('/api/state?canonical=1'));status('Reset to latest GitHub source')}catch(e){status(e.message,true)}finally{setBusy(false)}}
+async function resetCanonical(){if(busy)return;if(!confirm('Discard unpublished adjustments and retrieve the latest GitHub source? Recovery snapshots remain available.'))return;setBusy(true);try{const next=await request('/api/state?canonical=1');undoStack.length=redoStack.length=0;reset(next);status('Reset to latest GitHub source')}catch(e){status(e.message,true)}finally{setBusy(false)}}
 $('#new').onclick=async()=>{if(busy)return;const slug=prompt('New project slug (lowercase, hyphenated):');if(!slug)return;setBusy(true);try{if(dirty)reset(await request('/api/save',getPayload()));reset(await request('/api/new',{revision:data.revision,slug}),slug);status('Private draft created. Publish existing projects when ready.')}catch(e){status(e.message,true)}finally{setBusy(false)}};function ensureMeta(p){if(!Array.isArray(p.metadata))p.metadata=['role','award'].filter(k=>p[k]).map(k=>({kind:k,label:k==='role'?'Role':'Award',text:p[k],bold:true}));return p.metadata}
 function renderMeta(){const p=current(),rows=p.metadata??['role','award'].filter(k=>p[k]).map(k=>({kind:k,label:k==='role'?'Role':'Award',text:p[k],bold:true}));$('#metadata').innerHTML=rows.map((r,i)=>`<div class="meta-row" data-row="${i}"><div class="flex"><strong style="flex:1">Line ${i+1}</strong><button class="small meta-up" ${i===0?'disabled':''}>↑</button><button class="small meta-down" ${i===rows.length-1?'disabled':''}>↓</button><button class="small danger meta-remove">Remove</button></div><label>Optional label<input data-meta="label" type="text" value="${esc(r.label)}"></label><label>Text<textarea data-meta="text" rows="2">${esc(r.text)}</textarea></label><div class="flex"><label><input data-meta="bold" type="checkbox" ${r.bold!==false?'checked':''}> Bold label</label><label>Spacing type <select data-meta="kind">${['custom','role','award'].map(k=>`<option ${k===(r.kind||'custom')?'selected':''}>${k}</option>`)}</select></label></div></div>`).join('');$('#add-meta').disabled=rows.length>=8;for(const el of $('#metadata').querySelectorAll('.meta-row')){const i=+el.dataset.row;for(const f of el.querySelectorAll('[data-meta]'))f.oninput=()=>{ensureMeta(p)[i][f.dataset.meta]=f.type==='checkbox'?f.checked:f.value;mark()};el.querySelector('.meta-remove').onclick=()=>{ensureMeta(p).splice(i,1);renderMeta();mark()};for(const [cls,delta] of [['.meta-up',-1],['.meta-down',1]])el.querySelector(cls).onclick=()=>{const a=ensureMeta(p);[a[i],a[i+delta]]=[a[i+delta],a[i]];renderMeta();mark()}}}
 function syncViews(){for(const b of $('#views').querySelectorAll('button')){b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='project')b.disabled=!selected}}
@@ -160,12 +253,24 @@ function showRecovery(){
 }
 function showConflict(message='GitHub or another Studio session changed. Your browser adjustments are preserved. Download Preview before Reset, or retry Publish after reviewing the newer source.'){const notice=$('#cloud-notice');notice.hidden=false;notice.textContent=message;$('#publishing-panel').hidden=false;$('#publishing-panel').open=true;$('#recovery-controls').hidden=false}
 $('#deploy').onclick=async()=>{if(busy||publishing)return;setBusy(true);try{
- status('Preparing and validating changes…');const j=await request('/api/publish',getPayload());
+ finishHistory();try{reconcileVisibleWarnings()}catch{/* Geometry is advisory. Keep existing records if a frame changed. */}status('Preparing and validating changes…');const j=await request('/api/publish',getPayload());
  if(j.editor)reset(j.editor);showDeployment(j);
  if(j.state==='unchanged'){status(j.message);return}
  publishing=true;$('#publishing-panel').hidden=false;$('#publishing-panel').open=true;status('Publishing queued · checks and deployment run automatically');startPublishingPoll();
  }catch(e){showConflict('Publishing did not finish. Browser adjustments remain here. Download Preview before Reset; any prepared snapshot remains recoverable.');status(e.message+' Your browser work is preserved; a prepared snapshot can be recovered below.',true)}finally{setBusy(false)}};
-function showDeployment(j){$('#deployment-status').textContent=j.message;if(j.url){const a=document.createElement('a');a.href=j.url;a.target='_blank';a.rel='noopener';a.textContent=' View publishing details';$('#deployment-status').append(a)}}
+let dismissedReview,verifiedReviewSource,reviewPrompt='';
+function showReview(j,canonical){
+ const notice=$('#review-notice');notice.hidden=true;
+ if(j.state!=='success'||dismissedReview===j.id||!canonical||canonical.sourceCommit!==j.sourceCommit)return;
+ const items=alignment.visualReviewQueue(canonical);if(!items.length)return;
+ const summary=items.length+' flagged adjustment'+(items.length===1?'':'s')+' in '+[...new Set(items.map(i=>i.project))].join(', ')+'.';
+ $('#review-summary').textContent='Your changes are live. '+summary+' Review these estimates in context.';
+ reviewPrompt='Review the outstanding Portfolio Studio visual review queue in enaz333/zane-websites against current main. Run node scripts/studio_visual_review.mjs. Published revision '+j.sourceCommit+'. '+summary+' Inspect the flagged elements and nearby text and images at relevant desktop, mobile and intermediate widths. Preserve my Studio adjustments and original composition. Check visible text overlap, clipping, overflow and surrounding layout. Account for unused box space, transparent wrappers and intentional layering. Propose the smallest effective correction. Clear false positives or stale records only with evidence and flag decisions for me. Follow the existing authorization and deployment workflow.';
+ notice.hidden=false;$('#publishing-panel').hidden=false;$('#publishing-panel').open=true;
+ $('#dismiss-review').onclick=()=>{dismissedReview=j.id;notice.hidden=true};
+}
+$('#copy-review').onclick=async()=>{try{await navigator.clipboard.writeText(reviewPrompt);status('AI review prompt copied')}catch{prompt('Copy this AI review prompt',reviewPrompt)}};
+function showDeployment(j){$('#deployment-status').dataset.state=j.state;$('#deployment-status').textContent=j.state==='success'?'Successfully published. '+j.message:j.message;showReview(j,verifiedReviewSource?.sourceCommit===j.sourceCommit?verifiedReviewSource:data);if(j.url){const a=document.createElement('a');a.href=j.url;a.target='_blank';a.rel='noopener';a.textContent=' View publishing details';$('#deployment-status').append(a)}}
 let publishingTimer,lastPublished;
 async function refreshPublishing(initial=false){
  const j=await request('/api/deployment');showDeployment(j);if(initial&&j.state==='success')lastPublished=j.id;
@@ -173,23 +278,31 @@ async function refreshPublishing(initial=false){
  if(j.state==='review')publishing=true;
  $('#deploy').disabled=busy||publishing;
  if(j.state!=='none'){$('#publishing-panel').hidden=false;if(['failure','recovery'].includes(j.state)){$('#publishing-panel').open=true;$('#recovery-controls').hidden=false}}
+ if(j.state==='success'&&lastPublished!==j.id&&(dragging||continuousField||document.querySelector('dialog[open]')))return true;
  if(j.state==='success'&&lastPublished!==j.id&&!busy){
    // Rebase adjustments made while CI ran, rather than replacing them with an older snapshot.
    const pending=clone(working),baseline=clone(data),hadEdits=dirty,next=await request('/api/state?canonical=1');
-   if(busy||JSON.stringify(working)!==JSON.stringify(pending))return true;
+   if(busy||dragging||continuousField||document.querySelector('dialog[open]')||JSON.stringify(working)!==JSON.stringify(pending))return true;
+   verifiedReviewSource=next;
    if(!hadEdits){reset(next);lastPublished=j.id}
    else {const conflicts=[],rebased=rebaseBrowser(baseline,pending,next,'',conflicts);
      if(conflicts.length){showConflict();status('Published. Newer browser adjustments remain here; review conflicting fields: '+conflicts.join(', '),true)}
-     else {reset(next);working={...working,order:rebased.order,projects:rebased.projects,opening:rebased.opening,layout:rebased.layout};render();renderOpening();renderSharedLayout();updateDirty();schedule(0)}
+     else {reset(next);working={...working,order:rebased.order,projects:rebased.projects,opening:rebased.opening,layout:rebased.layout};historyBase=clone(editableState(working));render();renderOpening();renderSharedLayout();updateDirty();schedule(0)}
      lastPublished=j.id;
    }
  }
+ if(j.state==='success'){$('#publishing-panel').hidden=false;showReview(j,verifiedReviewSource?.sourceCommit===j.sourceCommit?verifiedReviewSource:data)}
  if(!dirty&&!busy)status(j.message,j.state==='failure');
  return publishing||j.state==='success'&&busy;
 }
 function rebaseBrowser(base,ours,theirs,path='',conflicts=[]){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  if(same(ours,base))return clone(theirs);if(same(theirs,base)||same(ours,theirs))return clone(ours);
+ if(path==='projects'&&[base,ours,theirs].every(Array.isArray)){
+  const bySlug=list=>Object.fromEntries(list.map(p=>[p.slug,p]));
+  const result=rebaseBrowser(bySlug(base),bySlug(ours),bySlug(theirs),'projectsBySlug',conflicts);
+  return Object.values(result).filter(Boolean);
+ }
  if(base&&ours&&theirs&&typeof base==='object'&&!Array.isArray(base)&&!Array.isArray(ours)&&!Array.isArray(theirs)){
  const out={};for(const k of new Set([...Object.keys(base),...Object.keys(ours),...Object.keys(theirs)]))out[k]=rebaseBrowser(base[k],ours[k],theirs[k],path?path+'.'+k:k,conflicts);return out}
  conflicts.push(path);return clone(ours);
@@ -197,7 +310,7 @@ function rebaseBrowser(base,ours,theirs,path='',conflicts=[]){
 function startPublishingPoll(){clearTimeout(publishingTimer);publishingTimer=setTimeout(async()=>{try{if(await refreshPublishing())startPublishingPoll()}catch(e){status(e.message,true);startPublishingPoll()}},5000)}
 $('#refresh-deployment').onclick=()=>refreshPublishing().then(active=>{if(active)startPublishingPoll()}).catch(e=>status(e.message,true));
 $('#history').onclick=async()=>{try{const j=await request('/api/history');$('#recovery').replaceChildren(...j.drafts.map(d=>{const p=document.createElement('p'),a=document.createElement('a');a.href='/studio/recovery/'+d.id+'.json';a.textContent='Download recovery snapshot '+d.savedAt;p.append(a);return p}));if(!j.drafts.length)$('#recovery').textContent='No recovery snapshots yet.'}catch(e){status(e.message,true)}};
-$('#reconcile').onclick=async()=>{if(busy)return;try{if(dirty)throw Error('Download your unpublished preview before recovering other work.');setBusy(true);reset(await request('/api/reconcile',{revision:data.revision}));status('Recovered changes. Review and Publish when ready.')}catch(e){status(e.message,true)}finally{setBusy(false)}};
+$('#reconcile').onclick=async()=>{if(busy)return;try{if(dirty)throw Error('Download your unpublished preview before recovering other work.');setBusy(true);const next=await request('/api/reconcile',{revision:data.revision});undoStack.length=redoStack.length=0;reset(next);status('Recovered changes. Review and Publish when ready.')}catch(e){status(e.message,true)}finally{setBusy(false)}};
 $('#load-canonical').onclick=resetCanonical;
 
 function videoMessage(message,error=false){const el=$('#video-message');if(el){el.textContent=message;el.classList.toggle('error',error)}status(message,error)}
@@ -276,7 +389,11 @@ function editPreviewText(element,label,get,set,max=1000){
  dialog.addEventListener('close',()=>{dialog.remove();if(workspace==='projects')render();else renderOpening();updateDirty();schedule(0)},{once:true});
  dialog.showModal();input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
 }
-function previewDetailKey(detail){const shelf=detail.closest('.project-shelf');return (shelf?.dataset.project||'opening')+':'+[...(shelf||detail.ownerDocument).querySelectorAll('details')].indexOf(detail)}
+function previewDetailKey(detail){
+ const shelf=detail.closest('.project-shelf'),summary=detail.querySelector(':scope>summary');
+ const id=detail.id||detail.dataset.studioKey||summary?.querySelector('[data-studio-key]')?.dataset.studioKey||(detail.hasAttribute('data-project-gallery')?'gallery':summary?.textContent.trim());
+ return (shelf?.dataset.project||shelf?.id||'opening')+':'+(id||[...(shelf||detail.ownerDocument).querySelectorAll('details')].indexOf(detail));
+}
 function previewElementKey(element){
  if(element.dataset.visualText)return {type:'text',slug:element.dataset.visualProject,id:element.dataset.visualText};
  const target=element._studioAlign;return target?{type:'alignment',slug:target.slug,id:target.id}:null;
@@ -309,14 +426,14 @@ function restorePreview(frame=$('#preview'),beforeScroll=()=>{}){
  const cancel=()=>{if(!active)return;active=false;cancelAnimationFrame(raf);observer.disconnect();controller.abort();clearTimeout(timeout);doc.querySelector('style[data-studio-restore]')?.remove();if(frame.cancelPreviewRestore===cancel)frame.cancelPreviewRestore=null};
  frame.cancelPreviewRestore=cancel;observer.observe(doc.body);doc.addEventListener('load',scheduleRestore,{capture:true,signal:controller.signal});
  // Never fight a new user gesture, or let an old frame overwrite a newer view.
- for(const surface of [window,doc])for(const type of ['wheel','touchstart','pointerdown','keydown'])surface.addEventListener(type,cancel,{capture:true,passive:true,signal:controller.signal});
+ for(const surface of [window,doc])for(const type of ['wheel','touchstart','pointermove','pointerdown','keydown','focusin'])surface.addEventListener(type,cancel,{capture:true,passive:true,signal:controller.signal});
  const timeout=setTimeout(cancel,2000);restoreScroll();scheduleRestore();
 }
 
 function bindPreviewText(doc=$('#preview').contentDocument){
  if(!doc||!working)return;
  const decorate=root=>{if(root.querySelector('style[data-studio-text]'))return;const style=doc.createElement('style');style.dataset.studioText='';style.textContent=(root.host?':host([data-studio-mode=edit]) ': 'html[data-studio-mode=edit] ')+'.studio-text-edit{cursor:text;pointer-events:auto}';style.textContent+=(root.host?':host([data-studio-mode=edit]) ':'html[data-studio-mode=edit] ')+'.studio-text-edit:hover{outline:1px dashed currentColor;outline-offset:3px}';(root.head||root).append(style)};
- const bind=(element,label,get,set,max)=>{if(!element)return;decorate(element.getRootNode());element.classList.add('studio-text-edit');element.tabIndex=0;element.title='Click to edit '+label.toLowerCase();const open=e=>{if(busy||interactionMode==='preview'||e.altKey)return;if(interactionMode==='align'&&!element._studioAlign)return;e.preventDefault();e.stopImmediatePropagation();if(interactionMode==='align'){selectAlignment(element._studioAlign,e.shiftKey);return}editPreviewText(element,label,get,set,max)};element.onclick=open;element.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){open(e)}}};
+ const bind=(element,label,get,set,max)=>{if(!element)return;decorate(element.getRootNode());element.classList.add('studio-text-edit');element.tabIndex=0;element.title='Click to edit '+label.toLowerCase();const open=e=>{if(busy||interactionMode==='preview'||e.altKey)return;if(interactionMode==='align'&&(!element._studioAlign||e.type==='click'&&!hitTarget(element._studioAlign,e)))return;e.preventDefault();e.stopImmediatePropagation();if(interactionMode==='align'){selectAlignment(element._studioAlign,e.shiftKey);return}editPreviewText(element,label,get,set,max)};element.onclick=open;element.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){open(e)}}};
  for(const card of doc.querySelectorAll('portfolio-card')){
   const cfg=JSON.parse(card.querySelector('script[type="application/json"]').textContent),p=working.projects.find(x=>x.slug===cfg.slug),root=card.shadowRoot;if(!p||!root)continue;
   for(const el of root.querySelectorAll('.title,.mobile-title'))bind(el,'Project title',()=>p.titleLines?.length?p.titleLines.join('\n'):p.title,value=>{if(p.titleLines?.length)p.titleLines=value.split('\n').slice(0,3);else{p.title=value;p.titleLines=[]}},p.titleLines?.length?450:150);
@@ -363,20 +480,139 @@ function photoPicker(p,src,apply){
  const alt=dialog.querySelector('[data-alt]'),caption=dialog.querySelector('[data-caption]');
  function choose(s){chosen=s;const item=p.gallery.find(i=>i.src===s);alt.value=item?.alt||s.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');caption.value=item?.caption||'';for(const b of dialog.querySelectorAll('[data-photo]'))b.setAttribute('aria-pressed',String(b.dataset.photo===s))}
  for(const b of dialog.querySelectorAll('[data-photo]'))b.onclick=()=>choose(b.dataset.photo);
- dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-apply]').onclick=()=>{if(!alt.value.trim()){alt.focus({preventScroll:true});return}const item=p.gallery.find(i=>i.src===chosen);rememberPhoto(p);apply({...clone(item||{}),src:chosen,alt:alt.value,caption:caption.value});dialog.close();updateDirty();schedule(0)};
+ dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-apply]').onclick=()=>{if(!alt.value.trim()){alt.focus({preventScroll:true});return}const item=p.gallery.find(i=>i.src===chosen);apply({...clone(item||{}),src:chosen,alt:alt.value,caption:caption.value});dialog.close();updateDirty();schedule(0)};
  dialog.onclose=()=>dialog.remove();document.body.append(dialog);choose(src);dialog.showModal();
 }
 function bindPhoto(el,p,src,apply){if(!el)return;el.classList.add('studio-photo-edit');el.onclick=e=>{if(interactionMode!=='edit'||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();photoPicker(p,src(),apply)}}
-function alignTarget(owner,id,element,label,editorial=false,tune={}){
- const target={owner,id,element,label,editorial,tune,slug:owner.slug||'opening'};
- target.ranges=()=>{const ranges={x:[-10,10],y:[-48,48],scale:[85,115]},defs=owner.slug?data.tuning[device]:data.openingTuning[device];for(const [key,field]of Object.entries(tune))ranges[key]=defs[field];return ranges};
- target.read=()=>{const v=editorial?owner.editorialEdits?.[id]?.layout?.[device]:owner.elementLayout?.[id]?.[device];const out={x:0,y:0,scale:100,...v};for(const [key,field]of Object.entries(tune)){const values=owner.slug?owner.cardTuning:owner.tuning;out[key]=values?.[device]?.[field]??(key==='scale'?100:0)}return out};
- target.write=(values,reset=false)=>{const field=editorial?'editorialEdits':'elementLayout';owner[field]??={};if(editorial)owner[field][id]??={base:data.editorialRegistry[owner.slug][id].base};else owner[field][id]??={};const entry=owner[field][id],layout=editorial?(entry.layout??={}):entry;if(reset)delete layout[device];else{layout[device]={...values};for(const [key,field]of Object.entries(tune))delete layout[device][key]}
-  for(const [key,field]of Object.entries(tune)){const name=owner.slug?'cardTuning':'tuning';owner[name]??={};owner[name][device]??={};if(reset)delete owner[name][device][field];else owner[name][device][field]=values[key]}
-  // Empty overrides are removed so reset returns to canonical appearance.
-  if(!Object.keys(layout).length){if(editorial)delete entry.layout;else delete owner[field][id]}if(editorial&&Object.keys(entry).length===1)delete owner[field][id];if(!Object.keys(owner[field]).length)delete owner[field];
+// Only measured text runs and replaced media count as occupied. This is also
+// used for hit testing and the non-interactive, iframe-local selection overlay.
+function mediaInk(el){
+ const r=el.getBoundingClientRect(),style=el.ownerDocument.defaultView.getComputedStyle(el);
+ const width=el.naturalWidth||el.videoWidth,height=el.naturalHeight||el.videoHeight;
+ if(!width||!height||!['contain','scale-down'].includes(style.objectFit))return r;
+ const fit=Math.min(el.clientWidth/width,el.clientHeight/height,style.objectFit==='scale-down'?1:Infinity);
+ const w=width*fit*r.width/el.clientWidth,h=height*fit*r.height/el.clientHeight;
+ const parts=style.objectPosition.split(' ');
+ if(!parts.every(p=>/^-?[\d.]+%$/.test(p)))return r;
+ const left=r.left+(r.width-w)*parseFloat(parts[0])/100,top=r.top+(r.height-h)*parseFloat(parts[1]||'50%')/100;
+ return {left,top,right:left+w,bottom:top+h,width:w,height:h};
+}
+function occupied(el){
+ const doc=el.ownerDocument,win=doc.defaultView;
+ if(!el.checkVisibility?.({checkOpacity:true,checkVisibilityCSS:true})&&el.checkVisibility)return [];
+ if(el.matches('img,video,canvas,svg'))return [mediaInk(el)];
+ const rects=[],walker=doc.createTreeWalker(el,win.NodeFilter.SHOW_TEXT);
+ for(let node=walker.nextNode();node;node=walker.nextNode()){
+  const text=node.textContent,first=text.search(/\S/);
+  if(first<0||node.parentElement.closest('script,style,[hidden]')||node.parentElement.checkVisibility?.({checkOpacity:true,checkVisibilityCSS:true})===false)continue;
+  const range=doc.createRange();range.setStart(node,first);range.setEnd(node,text.trimEnd().length);
+  rects.push(...[...range.getClientRects()].filter(r=>r.width>1&&r.height>1));
+ }
+ for(const image of el.querySelectorAll('img,video,svg,canvas'))if(image.checkVisibility?.({checkOpacity:true,checkVisibilityCSS:true})!==false)rects.push(mediaInk(image));
+ return rects;
+}
+function hitTarget(target,event){
+ if(event.altKey||event.composedPath().some(n=>n.matches?.('button,input,video,cicada-tree-map')))return false;
+ if(!event.detail&&event.type==='click')return true;
+ return occupied(target.element).some(r=>event.clientX>=r.left-2&&event.clientX<=r.right+2&&event.clientY>=r.top-2&&event.clientY<=r.bottom+2);
+}
+function drawOutlines(doc){
+ const layer=doc.getElementById('studio-selection-rects');if(!layer)return;
+ const fragment=doc.createDocumentFragment();
+ if(interactionMode==='align')for(const {element}of previewSelections){
+  if(element.ownerDocument!==doc)continue;
+  for(const rect of occupied(element)){
+   if(rect.bottom<0||rect.top>doc.defaultView.innerHeight)continue;
+   const box=doc.createElement('i');Object.assign(box.style,{position:'absolute',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',outline:'1px solid #bd296a'});fragment.append(box);
+  }
+ }
+ layer.replaceChildren(fragment);
+}
+function prepareGeometry(doc){
+ if(doc.getElementById('studio-selection-rects'))return;
+ const layer=doc.createElement('div');layer.id='studio-selection-rects';layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483646';doc.body.append(layer);
+ const visible=new Set(),win=doc.defaultView;doc.studioVisible=visible;
+ const observer=new win.IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target)}redraw()},{rootMargin:'160px'});
+ const observe=()=>{for(const root of [doc,...[...doc.querySelectorAll('portfolio-card')].map(c=>c.shadowRoot).filter(Boolean)]){
+  for(const el of root.querySelectorAll('p,h1,h2,h3,h4,dt,dd,li,figcaption,span,img,video,canvas,svg,.studio-alignable'))observer.observe(el);
+ }};
+ doc.refreshGeometry=()=>{observer.disconnect();visible.clear();observe()};observe();
+ let frame=0;const redraw=()=>{if(!frame)frame=win.requestAnimationFrame(()=>{frame=0;drawOutlines(doc);if(previewSelection?.element.ownerDocument===doc&&interactionMode==='align')refreshDirectionWarnings()})};
+ win.addEventListener('scroll',redraw,{passive:true});win.addEventListener('resize',redraw);doc.addEventListener('load',redraw,true);doc.addEventListener('keydown',historyKey);
+}
+const issueLabels={overlap:'Possible visible content overlap',clipping:'Possible clipping',overflow:'Extends beyond the page boundary',responsive:'Check this adjustment at nearby viewport widths'};
+const area=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)-1)*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)-1);
+const shiftRect=(r,x,y)=>({left:r.left+x,right:r.right+x,top:r.top+y,bottom:r.bottom+y});
+function geometryContext(target,targets){
+ const el=target.element,doc=el.ownerDocument,win=doc.defaultView,near=el.getBoundingClientRect(),neighbors=[];
+ for(const other of doc.studioVisible||[]){
+  if(!other.isConnected||targets.some(t=>t.element.contains(other)||other.contains(t.element)))continue;
+  const r=other.getBoundingClientRect();
+  if(r.right<near.left-140||r.left>near.right+140||r.bottom<near.top-140||r.top>near.bottom+140)continue;
+  // Measure leaf runs once. Group boxes and transparent layout wrappers add no ink.
+  if(other.matches('img,video,canvas,svg')||!other.children.length||[...other.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))neighbors.push(...occupied(other));
+ }
+ const clips=[];for(let p=el.parentElement||el.getRootNode().host;p;p=p.parentElement||p.getRootNode().host){
+  const style=win.getComputedStyle(p),x=/hidden|clip|auto|scroll/.test(style.overflowX),y=/hidden|clip|auto|scroll/.test(style.overflowY);
+  if((x||y)&&p!==doc.body&&p!==doc.documentElement)clips.push({r:p.getBoundingClientRect(),x,y});
+ }
+ return {neighbors,clips,width:doc.documentElement.clientWidth};
+}
+function geometryIssues(before,after,context){
+ const issues=new Set(),{neighbors,clips,width}=context;
+ const spill=(r,c,x,y)=>(x?Math.max(0,c.left-r.left)+Math.max(0,r.right-c.right):0)+(y?Math.max(0,c.top-r.top)+Math.max(0,r.bottom-c.bottom):0);
+ for(let i=0;i<after.length;i++){
+  const a=after[i],b=before[i];if(!b)continue;
+  if(spill(a,{left:0,right:width},true,false)>spill(b,{left:0,right:width},true,false)+.5)issues.add('overflow');
+  if(clips.some(c=>spill(a,c.r,c.x,c.y)>spill(b,c.r,c.x,c.y)+.5))issues.add('clipping');
+  if(neighbors.some(n=>area(a,n)>Math.max(5,area(b,n)+3)))issues.add('overlap');
+ }
+ return [...issues];
+}
+const directions={up:[0,-1],left:[-1,0],right:[1,0],down:[0,1]};
+let alignmentStep=5,dragging=false;
+function refreshDirectionWarnings(){
+ if(!previewSelection||interactionMode!=='align')return;
+ const targets=effectiveAlignmentTargets(),samples=targets.map(t=>({rects:occupied(t.element),context:geometryContext(t,targets)}));
+ const messages=[];
+ for(const [name,[x,y]]of Object.entries(directions)){
+  const button=$('[data-direction='+name+']');if(!button)continue;
+  const issues=new Set(samples.flatMap(({rects,context})=>geometryIssues(rects,rects.map(r=>shiftRect(r,x*alignmentStep,y*alignmentStep)),context)));
+  button.toggleAttribute('data-risk',!!issues.size);button.title=[...issues].map(k=>issueLabels[k]).join('. ')||'Move '+name;
+  button.setAttribute('aria-label','Move '+name+(issues.size?' · '+button.title:''));
+  if(issues.size)messages.push(name+' — '+button.title);
+ }
+ const summary=$('[data-direction-risks]');if(summary)summary.textContent=messages.join(' · ');
+}
+function alignTarget(owner,id,element,label,editorial=false){
+ const target={owner,id,element,label,editorial,inline:element.ownerDocument.defaultView.getComputedStyle(element).display==='inline'&&!element.matches('img'),slug:owner.slug||'opening'};
+ const getDevice=()=>editorial?owner.editorialEdits?.[id]?.layout?.[device]:owner.elementLayout?.[id]?.[device];
+ target.read=()=>{const {x,y,scale}=getDevice()?.visual||alignment.neutralAlignment;return {x,y,scale}};
+ target.ranges=()=>({...alignment.alignmentRanges,scale:target.inline?[100,100]:alignment.alignmentRanges.scale});
+ target.write=(values,issues=[])=>{
+  const field=editorial?'editorialEdits':'elementLayout',previous=getDevice();
+  const neutral=sameValue(values,alignment.neutralAlignment);
+  if(neutral&&!previous?.visual)return;
+  owner[field]??={};const entry=owner[field][id]??=(editorial?{base:data.editorialRegistry[owner.slug][id].base}:{});
+  const layout=editorial?(entry.layout??={}):entry,settings=layout[device]??={};
+  // Even an empty historical object imposed all legacy flow declarations.
+  if(previous&&!Object.keys(previous).length&&!neutral)Object.assign(settings,{x:0,y:0,scale:100});
+  if(neutral)delete settings.visual;
+  else {
+   settings.visual=target.inline?{...values,inline:true}:{...values};
+   if(issues.length&&/^[a-f0-9]{40}$/.test(data.sourceCommit))settings.visual.review={revision:data.sourceCommit,issues};
+  }
+  if(!Object.keys(settings).length)delete layout[device];
+  if(!Object.keys(layout).length){if(editorial)delete entry.layout;else delete owner[field][id]}
+  if(editorial&&Object.keys(entry).length===1)delete owner[field][id];
+  if(!Object.keys(owner[field]).length)delete owner[field];
  };
- element._studioAlign=target;element.classList.add('studio-alignable');if(!element._studioAlignBound){element._studioAlignBound=true;element.addEventListener('click',e=>{if(interactionMode!=='align'||e.altKey||e.defaultPrevented)return;e.preventDefault();e.stopImmediatePropagation();selectAlignment(element._studioAlign,e.shiftKey)});}bindAlignmentDrag(target);return target;
+ element._studioAlign=target;element.classList.add('studio-alignable');
+ if(!element._studioAlignBound){element._studioAlignBound=true;element.addEventListener('click',e=>{
+  if(interactionMode!=='align'||e.defaultPrevented||!hitTarget(element._studioAlign,e))return;
+  e.preventDefault();e.stopImmediatePropagation();selectAlignment(element._studioAlign,e.shiftKey);
+ })}
+ bindAlignmentDrag(target);return target;
 }
 const alignmentKey=target=>target.slug+':'+target.id;
 function selectAlignment(target,toggle=false){
@@ -397,60 +633,152 @@ function effectiveAlignmentTargets(){
  for(const line of lines){const label=line.querySelector('.meta-label'),text=line.querySelector('.meta-text');if(label&&text&&targets.some(t=>t.element===label)&&targets.some(t=>t.element===text)&&line._studioAlign){for(let i=targets.length-1;i>=0;i--)if(line.contains(targets[i].element))targets.splice(i,1);targets.push(line._studioAlign)}}
  return targets.filter(t=>!targets.some(other=>other!==t&&other.element.contains(t.element)));
 }
+function movementUnits(target){
+ const el=target.element,css=el.style.cssText,start=target.read();
+ localAlignment(target,start);const base=el.getBoundingClientRect();localAlignment(target,{...start,x:start.x+16,y:start.y+16});
+ const moved=el.getBoundingClientRect();el.style.cssText=css;
+ return {x:(moved.left-base.left)/16||1,y:(moved.top-base.top)/16||1};
+}
 function alignmentSession(){
- const targets=effectiveAlignmentTargets(),multiple=previewSelections.length>1;
- const items=targets.map(target=>({target,start:target.read(),ranges:target.ranges(),unitX:target.tune.x?1:(target.element.parentElement?.getBoundingClientRect().width||390)/100}));
- if(!multiple)return {multiple,items,values:{...items[0].start},ranges:items[0].ranges,xLabel:items[0].target.tune.x?'Horizontal (px)':'Horizontal (%)'};
- const origin={x:items[0].start.x*items[0].unitX,y:items[0].start.y,scale:items[0].start.scale},ranges={x:[-Infinity,Infinity],y:[-Infinity,Infinity],scale:[0,Infinity]};
- for(const {start,ranges:r,unitX}of items){for(const key of ['x','y']){const unit=key==='x'?unitX:1;ranges[key][0]=Math.max(ranges[key][0],(r[key][0]-start[key])*unit+origin[key]);ranges[key][1]=Math.min(ranges[key][1],(r[key][1]-start[key])*unit+origin[key])}ranges.scale[0]=Math.max(ranges.scale[0],r.scale[0]/start.scale*origin.scale);ranges.scale[1]=Math.min(ranges.scale[1],r.scale[1]/start.scale*origin.scale)}
- return {multiple,items,values:{...origin},origin,ranges,xLabel:'Horizontal (px)'};
+ const items=effectiveAlignmentTargets().map(target=>({target,start:target.read(),ranges:target.ranges(),unit:movementUnits(target)}));
+ const first=items[0],origin={x:first.start.x*first.unit.x,y:first.start.y*first.unit.y,scale:first.start.scale};
+ const ranges={x:[-Infinity,Infinity],y:[-Infinity,Infinity],scale:[0,Infinity]};
+ for(const item of items)for(const key of ['x','y','scale']){
+  const limits=item.ranges[key].map(n=>key==='scale'?origin.scale*n/item.start.scale:origin[key]+(n-item.start[key])*item.unit[key]);
+  ranges[key]=[Math.max(ranges[key][0],limits[0]),Math.min(ranges[key][1],limits[1])];
+ }
+ return {items,origin,ranges,values:{...origin},multiple:items.length>1};
 }
 function sessionValues(session,item,values){
- if(!session.multiple)return {...values};const next={x:item.start.x+(values.x-session.origin.x)/item.unitX,y:item.start.y+values.y-session.origin.y,scale:item.start.scale*values.scale/session.origin.scale};for(const key of ['x','y','scale'])next[key]=Math.max(item.ranges[key][0],Math.min(item.ranges[key][1],next[key]));return next;
+ const result={};for(const key of ['x','y','scale']){
+  const n=key==='scale'?item.start.scale*values.scale/session.origin.scale:item.start[key]+(values[key]-session.origin[key])/item.unit[key];
+  result[key]=Math.round(Math.max(item.ranges[key][0],Math.min(item.ranges[key][1],n))*1000)/1000;
+ }return result;
+}
+function localAlignment(target,values){
+ const el=target.element;el._studioFeedback??=el.style.cssText;
+ for(const [name,value]of Object.entries(alignment.alignmentProperties({...values,inline:target.inline})))el.style.setProperty(name,value);
+}
+function measureAdjustment(target,next,targets){
+ localAlignment(target,alignment.neutralAlignment);const before=occupied(target.element);
+ localAlignment(target,next);const after=occupied(target.element),context=geometryContext(target,targets);
+ const issues=geometryIssues(before,after,context);
+ if(Math.abs(next.x)>context.width*.06||Math.abs(next.y)>target.element.ownerDocument.defaultView.innerHeight*.08||Math.abs(next.scale-100)>15||!after.length)issues.push('responsive');
+ return issues;
 }
 function applyAlignmentSession(session,values,commit){
- for(const item of session.items){const next=sessionValues(session,item,values);localAlignment(item.target,next);if(commit)item.target.write(next)}if(commit)mark();
+ const targets=session.items.map(i=>i.target);
+ for(const item of session.items){
+  const {target}=item,next=sessionValues(session,item,values);
+  if(commit)target.write(next,measureAdjustment(target,next,targets));else localAlignment(target,next);
+ }
+ drawOutlines(targets[0].element.ownerDocument);
+ if(commit){mark();renderAlignmentControls()}
+}
+// When another edit moves an obstruction, an existing warning can disappear.
+// Recheck only previously flagged, visible targets in a reconciled frame.
+// Missing/off-screen geometry stays available for the revision-aware agent review.
+function reconcileVisibleWarnings(){
+ const frame=$('#preview'),doc=frame.contentDocument;
+ if(!dirty||!undoStack.length||redoStack.length||frame.renderedSequence!==seq||dragging||!doc?.studioVisible?.size)return;
+ const records=alignment.visualReviewQueue(working).filter(r=>r.device===device);
+ if(!records.length)return;
+ const visible=new Map();
+ for(const el of doc.studioVisible){const t=el._studioAlign;if(t&&t.element===el)visible.set(alignmentKey(t),t)}
+ let revised=false;
+ for(const record of records.filter(r=>visible.has(r.project+':'+r.id)).slice(0,24)){
+  const t=visible.get(record.project+':'+record.id);if(!t||!occupied(t.element).length)continue;
+  const next=t.read(),issues=measureAdjustment(t,next,[t]);
+  // This pass retires disproved categories. Direction/group evaluation owns new ones.
+  const remaining=record.issues.filter(i=>issues.includes(i));
+  if(remaining.length!==record.issues.length){t.write(next,remaining);revised=true}
+ }
+ if(revised){
+  // Keep QA bookkeeping in the same transaction as the edit it describes.
+  const before=clone(historyBase);
+  for(const {path,before:value}of undoStack.at(-1)){
+   const parent=path.slice(0,-1).reduce((v,k)=>v[k],before),key=path.at(-1);
+   if(value===undefined)delete parent[key];else parent[key]=clone(value);
+  }
+  historyBase=clone(editableState(working));const action=historyDiff(before,historyBase);undoStack.pop();if(action.length)undoStack.push(guardHistory(action));historyButtons();
+ }
 }
 function renderAlignmentControls(){
  for(const target of previewSelections)target.element.classList.toggle('studio-alignment-selected',interactionMode==='align');
- const host=$('#alignment-controls');host.hidden=interactionMode!=='align';if(!previewSelection){host.dataset.selection='';host.innerHTML='<span class=muted>Select an element. Shift-click to select and move multiple elements together.</span>';return}
- const session=alignmentSession(),values=session.values,ranges=session.ranges,signature=device+':'+previewSelections.map(alignmentKey).join('|');
- // Keep focused numeric fields alive while a preview response reconciles.
- if(host.dataset.selection!==signature){host.dataset.selection=signature;host.innerHTML=`<strong>${previewSelections.length>1?previewSelections.length+' selected':esc(previewSelection.label)}</strong> <span class="muted">${device} · Shift-click to select together · drag to move</span><div>${[['x',session.xLabel],['y','Vertical (px)'],['scale','Scale (%)']].map(([key,label])=>`<label>${label}<input data-align-range="${key}" type="range" step="1"><input data-align-number="${key}" aria-label="${label}" type="number" step="1"></label>`).join('')}<button data-align-reset>Reset alignment</button><button data-align-clear>Clear selection</button></div>`}
- for(const key of ['x','y','scale']){const range=$(`[data-align-range="${key}"]`),number=$(`[data-align-number="${key}"]`);for(const input of [range,number]){input.min=Math.ceil(ranges[key][0]-1e-7);input.max=Math.floor(ranges[key][1]+1e-7);if(input!==document.activeElement)input.value=values[key]}
-  const change=(input,commit)=>{if(input.value==='')return;const n=Number(input.value);if(!Number.isFinite(n))return;values[key]=Math.max(+input.min,Math.min(+input.max,n));range.value=number.value=values[key];applyAlignmentSession(session,values,commit)};range.oninput=()=>change(range,false);range.onchange=()=>change(range,true);number.onchange=()=>change(number,true);
+ const doc=previewSelection?.element.ownerDocument||$('#preview').contentDocument;if(doc)drawOutlines(doc);
+ const host=$('#alignment-controls');host.hidden=interactionMode!=='align';if(!previewSelection){host.dataset.selection='';host.innerHTML='<span class=muted>Select text, a photograph or a content group. Shift-click to select together.</span>';return}
+ if(host.hidden)return;
+ const session=alignmentSession(),signature=device+':'+previewSelections.map(alignmentKey).join('|');
+ if(host.dataset.selection!==signature){
+  host.dataset.selection=signature;
+  host.innerHTML=`<strong>${previewSelections.length>1?previewSelections.length+' selected':esc(previewSelection.label)}</strong> <span class="muted">${device} · red arrows indicate estimated visual risks</span><div><span class="align-pad">${Object.keys(directions).map((d,i)=>`<button data-direction="${d}" aria-label="Move ${d}">${['↑','←','→','↓'][i]}</button>`).join('')}</span><label>Step<select data-align-step>${[1,5,10].map(n=>`<option value="${n}" ${alignmentStep===n?'selected':''}>${n} px</option>`).join('')}</select></label>${[['x','Horizontal (px)'],['y','Vertical (px)'],['scale','Scale (%)']].map(([key,label])=>`<label>${label}<input data-align-number="${key}" aria-label="${label}" type="number" step="any"></label>`).join('')}<button data-scale="-1" aria-label="Decrease scale">−</button><button data-scale="1" aria-label="Increase scale">+</button><button data-align-reset>Reset alignment</button><button data-align-group>Select group</button><button data-align-clear>Clear selection</button></div><small data-direction-risks></small>`;
  }
- $('[data-align-reset]').onclick=()=>{for(const target of effectiveAlignmentTargets())target.write({},true);mark()};
- $('[data-align-clear]').onclick=()=>preserveStudioScroll(()=>{for(const target of previewSelections)target.element.classList.remove('studio-alignment-selected');previewSelections=[];previewSelection=null;renderAlignmentControls()});
+ const adjust=(key,value)=>{
+  if(busy||dragging)return;const s=alignmentSession(),[min,max]=s.ranges[key];if(!Number.isFinite(value)||min===max)return;
+  applyAlignmentSession(s,{...s.origin,[key]:Math.max(min,Math.min(max,value))},true);
+ };
+ for(const key of ['x','y','scale']){
+  const number=$('[data-align-number='+key+']'),mixed=session.items.some(i=>Math.abs(i.start[key]*(i.unit[key]??1)-session.origin[key])>.01);
+  number.min=session.ranges[key][0];number.max=session.ranges[key][1];number.placeholder=mixed?'Mixed':'';
+  number.disabled=mixed||number.min===number.max;number.title=mixed?'Use the arrows or scale buttons to preserve relative values.':'';
+  if(number!==document.activeElement)number.value=mixed?'':Math.round(session.origin[key]*1000)/1000;
+  number.onchange=()=>{if(number.value!=='')adjust(key,number.valueAsNumber)};
+ }
+ const parent=previewSelections.length===1&&previewSelection.element.parentElement?.closest('.studio-alignable')?._studioAlign;
+ const group=$('[data-align-group]');group.hidden=!parent;group.onclick=()=>{if(parent)selectAlignment(parent)};
+ $('[data-align-step]').onchange=e=>{alignmentStep=Number(e.target.value);refreshDirectionWarnings()};
+ for(const [name,[x,y]]of Object.entries(directions))$('[data-direction='+name+']').onclick=()=>{
+  const key=x?'x':'y';adjust(key,alignmentSession().origin[key]+(x||y)*alignmentStep);
+ };
+ for(const button of host.querySelectorAll('[data-scale]')){button.disabled=session.ranges.scale[0]===session.ranges.scale[1];button.onclick=()=>adjust('scale',alignmentSession().origin.scale+Number(button.dataset.scale))}
+ $('[data-align-reset]').onclick=()=>{for(const {target}of alignmentSession().items){localAlignment(target,alignment.neutralAlignment);target.write({...alignment.neutralAlignment})}mark();renderAlignmentControls()};
+ $('[data-align-clear]').onclick=()=>preserveStudioScroll(()=>{for(const t of previewSelections)t.element.classList.remove('studio-alignment-selected');previewSelections=[];previewSelection=null;renderAlignmentControls()});
+ refreshDirectionWarnings();
 }
-function localAlignment(target,values){
- const el=target.element;el._studioFeedback??={translate:el.style.translate,scale:el.style.scale};const dx=(values.x-target.read().x)*(target.tune.x?1:(el.parentElement?.getBoundingClientRect().width||390)/100);el.style.translate=`${dx}px ${values.y-target.read().y}px`;el.style.scale=String(values.scale/target.read().scale);
+function bindAlignmentDrag(target){
+ const el=target.element;if(el._studioDragBound)return;el._studioDragBound=true;
+ el.addEventListener('pointerdown',e=>{
+  target=el._studioAlign;
+  if(busy||interactionMode!=='align'||e.button!==0||!hitTarget(target,e))return;
+  e.preventDefault();e.stopPropagation();if(e.shiftKey)return;
+  selectAlignment(target);el.setPointerCapture(e.pointerId);dragging=true;
+  const session=alignmentSession(),sx=e.clientX,sy=e.clientY;let values,moved=false;
+  const finish=commit=>{
+   dragging=false;el.onpointermove=el.onpointerup=el.onpointercancel=el.onlostpointercapture=null;
+   if(moved&&commit)applyAlignmentSession(session,values,true);
+   else if(moved)for(const {target,start}of session.items)localAlignment(target,start);
+   drawOutlines(el.ownerDocument);
+  };
+  el.onpointermove=e=>{
+   const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<3)return;moved=true;
+   values={...session.origin,x:Math.min(session.ranges.x[1],Math.max(session.ranges.x[0],session.origin.x+Math.round(dx))),y:Math.min(session.ranges.y[1],Math.max(session.ranges.y[0],session.origin.y+Math.round(dy)))};
+   applyAlignmentSession(session,values,false);
+  };
+  el.onpointerup=()=>finish(true);el.onpointercancel=el.onlostpointercapture=()=>finish(false);
+ });
 }
-function bindAlignmentDrag(target){const el=target.element;if(el._studioDragBound)return;el._studioDragBound=true;el.addEventListener('pointerdown',e=>{
- target=el._studioAlign;if(interactionMode!=='align'||e.altKey||e.button!==0)return;const path=e.composedPath();if(path.slice(0,path.indexOf(el)).some(n=>n._studioAlign?.element===n))return;e.preventDefault();e.stopPropagation();if(e.shiftKey)return;selectAlignment(target);el.setPointerCapture(e.pointerId);const session=alignmentSession(),start={...session.values},sx=e.clientX,sy=e.clientY;let values=start,moved=false;
- el.onpointermove=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)<3&&!moved)return;moved=true;const unitX=session.multiple?1:session.items[0].unitX;values={...start,x:Math.max(session.ranges.x[0],Math.min(session.ranges.x[1],start.x+dx/unitX)),y:Math.max(session.ranges.y[0],Math.min(session.ranges.y[1],Math.round(start.y+dy)))};applyAlignmentSession(session,values,false)};
- const end=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;if(moved)applyAlignmentSession(session,values,true)};el.onpointerup=end;el.onpointercancel=()=>{for(const {target}of session.items){Object.assign(target.element.style,target.element._studioFeedback);delete target.element._studioFeedback;}el.onpointermove=el.onpointerup=el.onpointercancel=null};
- })}
-
 function bindVisualElements(doc,bind){
- const previous=previewSelections.map(alignmentKey),available=new Map();previewSelection=null;previewSelections=[];for(const el of [doc,...doc.querySelectorAll('portfolio-card')].flatMap(root=>[...(root.shadowRoot||root).querySelectorAll('.studio-alignable')]))if(el._studioFeedback){Object.assign(el.style,el._studioFeedback);delete el._studioFeedback;}
- function style(root){if(root.querySelector('style[data-visual-tools]'))return;const s=doc.createElement('style');s.dataset.visualTools='';const prefix=root.host?':host([data-studio-mode=align]) ':'html[data-studio-mode=align] ',edit=root.host?':host([data-studio-mode=edit]) ':'html[data-studio-mode=edit] ';s.textContent=prefix+'.studio-alignable{cursor:move}'+prefix+'.studio-alignment-selected{outline:1px solid #d12679;outline-offset:3px}'+edit+'.studio-photo-edit:hover{outline:1px dashed #d12679;cursor:pointer}';(root.head||root).append(s)}
+ const previous=previewSelections.map(alignmentKey),available=new Map();previewSelection=null;previewSelections=[];for(const el of [doc,...doc.querySelectorAll('portfolio-card')].flatMap(root=>[...(root.shadowRoot||root).querySelectorAll('.studio-alignable')]))if(el._studioFeedback!==undefined){el.style.cssText=el._studioFeedback;delete el._studioFeedback;}
+ function style(root){if(root.querySelector('style[data-visual-tools]'))return;const s=doc.createElement('style');s.dataset.visualTools='';const prefix=root.host?':host([data-studio-mode=align]) ':'html[data-studio-mode=align] ',edit=root.host?':host([data-studio-mode=edit]) ':'html[data-studio-mode=edit] ';s.textContent=alignment.alignmentKeyframes+prefix+'.studio-alignable{cursor:move}'+edit+'.studio-photo-edit:hover{outline:1px dashed #d12679;cursor:pointer}';(root.head||root).append(s)}
  style(doc);
- function align(owner,id,el,label,editorial=false,tune={}){if(!el)return;if(!el._studioAlign||el._studioAlign.owner!==owner)alignTarget(owner,id,el,label,editorial,tune);if(previous.includes(alignmentKey(el._studioAlign))&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height)available.set(alignmentKey(el._studioAlign),el._studioAlign)}
- for(const el of doc.querySelectorAll('[data-studio-key][data-visual-project]')){const p=working.projects.find(p=>p.slug===el.dataset.visualProject),id=el.dataset.studioKey,entry=data.editorialRegistry?.[p?.slug]?.[id];if(!entry)continue;align(p,id,el,el.tagName.toLowerCase(),true);if(entry.kind==='image')bindPhoto(el,p,()=>p.editorialEdits?.[id]?.image?.src||entry.src,image=>{p.editorialEdits??={};p.editorialEdits[id]??={base:entry.base};p.editorialEdits[id].image={src:image.src,alt:image.alt,caption:image.caption||''}})}
+ function align(owner,id,el,label,editorial=false){if(!el)return;const css=doc.defaultView.getComputedStyle(el);if(css.animationName!=='none'&&!css.animationName.includes('portfolio-visual-offset'))return;if(!el._studioAlign||el._studioAlign.owner!==owner)alignTarget(owner,id,el,label,editorial);if(previous.includes(alignmentKey(el._studioAlign))&&el.getBoundingClientRect().width&&el.getBoundingClientRect().height)available.set(alignmentKey(el._studioAlign),el._studioAlign)}
+ for(const el of doc.querySelectorAll('[data-studio-key][data-visual-project]')){const p=working.projects.find(p=>p.slug===el.dataset.visualProject),id=el.dataset.studioKey,entry=data.editorialRegistry?.[p?.slug]?.[id];if(!entry)continue;
+  if(entry.alignmentRole)align(p,id,el,entry.alignmentRole==='text'?el.tagName.toLowerCase():entry.alignmentRole,true);if(entry.kind==='image')bindPhoto(el,p,()=>p.editorialEdits?.[id]?.image?.src||entry.src,image=>{p.editorialEdits??={};p.editorialEdits[id]??={base:entry.base};p.editorialEdits[id].image={src:image.src,alt:image.alt,caption:image.caption||''}})}
  for(const el of doc.querySelectorAll('[data-visual-text]')){const p=working.projects.find(p=>p.slug===el.dataset.visualProject),id=el.dataset.visualText,entry=data.editorialRegistry?.[p?.slug]?.[id];if(!entry)continue;el._studioAlign=el.closest('[data-studio-key]')?._studioAlign;bind(el,'Story text',()=>p.editorialEdits?.[id]?.text??entry.text,value=>{p.editorialEdits??={};p.editorialEdits[id]={...p.editorialEdits[id],base:entry.base,text:value}},6000)}
  for(const el of doc.querySelectorAll('[data-visual-photo-caption]')){const p=working.projects.find(p=>p.slug===el.dataset.visualProject),id=el.dataset.visualPhotoCaption;bind(el,'Photo caption',()=>p.editorialEdits[id].image.caption,value=>p.editorialEdits[id].image.caption=value,1000)}
  for(const card of doc.querySelectorAll('portfolio-card')){const root=card.shadowRoot;if(!root)continue;style(root);const cfg=JSON.parse(card.querySelector('script').textContent),p=working.projects.find(p=>p.slug===cfg.slug);if(!p)continue;
-  for(const [id,selector,label,tune]of [['card-title','.title,.mobile-title','Card title',{scale:'titleScale',...(device==='desktop'?{y:'titleY'}:{})}],['card-subtitle','.deck','Card subtitle',{scale:'bodyScale',...(device==='desktop'?{y:'subtitleY'}:{})}],['card-photo','.gallery','Card photograph',{}],['card-meta','.meta','Card credentials',{}],['card-highlights','.insight-list','Highlights',{}]])for(const el of root.querySelectorAll(selector))align(p,id,el,label,false,tune);
-  for(const line of root.querySelectorAll('.meta-line')){const i=Number(line.dataset.metaIndex),kind=(p.metadata??['role','award'].filter(k=>p[k]).map(kind=>({kind})))[i]?.kind;align(p,'card-meta-'+i,line,'Credential',false,device==='desktop'&&['role','award'].includes(kind)?{y:kind+'Y'}:{});for(const key of ['label','text'])align(p,`card-meta-${i}-${key}`,line.querySelector('.meta-'+key),'Credential '+key);}
+  for(const [id,selector,label]of [['card-title','.title,.mobile-title','Card title'],['card-subtitle','.deck','Card subtitle'],['card-photo','.gallery','Card photograph'],['card-meta','.meta','Card credentials'],['card-highlights','.insight-list','Highlights']])for(const el of root.querySelectorAll(selector))align(p,id,el,label);
+  for(const line of root.querySelectorAll('.meta-line')){const i=Number(line.dataset.metaIndex);align(p,'card-meta-'+i,line,'Credential');for(const key of ['label','text'])align(p,`card-meta-${i}-${key}`,line.querySelector('.meta-'+key),'Credential '+key);}
   for(const list of root.querySelectorAll('.insight-list'))[...list.children].forEach((li,i)=>{for(const key of ['title','text'])align(p,`card-highlight-${i}-${key}`,li.querySelector('.insight-'+key),'Highlight '+key)});
   const images=[...root.querySelectorAll('.slide img')];if(!images.length){const el=root.querySelector('.photo-frame img');if(el)images.push(el)}
   images.forEach((el,i)=>{const item=()=>cfg.gallery[images.length===1&&p.slug==='photography'?(card.getGalleryIndex?.()||0):i];if(!item())return;bindPhoto(el,p,()=>p.photoPlacements?.['card:'+item().placement]?.src||item().placement,image=>{p.photoPlacements??={};p.photoPlacements['card:'+item().placement]=image})});
  }
  for(const el of doc.querySelectorAll('[data-photo-placement]')){const p=working.projects.find(p=>p.slug===el.dataset.visualProject),src=el.dataset.photoPlacement;if(p){bindPhoto(el,p,()=>p.photoPlacements?.['grid:'+src]?.src||src,image=>{p.photoPlacements??={};p.photoPlacements['grid:'+src]=image});align(p,'grid:'+src,el,'Gallery photograph');const caption=el.closest('figure')?.querySelector('figcaption');if(caption)bind(caption,'Photo caption',()=>(p.photoPlacements?.['grid:'+src]||p.gallery.find(i=>i.src===src)).caption||'',value=>(p.photoPlacements?.['grid:'+src]||p.gallery.find(i=>i.src===src)).caption=value,1000)}}
- for(const [id,selector,key]of [['opening-title','.bio-copy h2','title'],['opening-body','.bio-copy','body'],['opening-credentials','.bio-credentials','credentials'],['opening-photo','.philosophy-photo','photo'],['opening-heading','.philosophy-copy h2','phTitle'],['opening-intro','.philosophy-origin','phIntro'],['opening-steps','.philosophy-steps','steps'],['opening-bridge','.philosophy-bridge','bridge']])align(working.opening,id,doc.querySelector(selector),id.replaceAll('-',' '),false,{x:key+'X',y:key+'Y',scale:key+'Scale'});
+ for(const [id,selector,key]of [['opening-title','.bio-copy h2','title'],['opening-body','.bio-copy','body'],['opening-credentials','.bio-credentials','credentials'],['opening-photo','.philosophy-photo','photo'],['opening-heading','.philosophy-copy h2','phTitle'],['opening-intro','.philosophy-origin','phIntro'],['opening-steps','.philosophy-steps','steps'],['opening-bridge','.philosophy-bridge','bridge']])align(working.opening,id,doc.querySelector(selector),id.replaceAll('-',' '));
+ if(doc.refreshGeometry)doc.refreshGeometry();else prepareGeometry(doc);
  previewSelections=previous.map(key=>available.get(key)).filter(Boolean);previewSelection=previewSelections.at(-1)||null;renderAlignmentControls();
 }
 
-request('/api/state?canonical=1').then(async j=>{reset(j);if(await refreshPublishing(true))startPublishingPoll()}).catch(e=>status(e.message,true));
+let alignment;
+Promise.all([import('/studio/alignment.mjs'),request('/api/state?canonical=1')]).then(async ([module,j])=>{alignment=module;reset(j);if(await refreshPublishing(true))startPublishingPoll()}).catch(e=>status(e.message,true));
 </script></body></html>

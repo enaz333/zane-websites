@@ -1,5 +1,6 @@
 // Canonical HTML owns structure and identity. Browser edits can only supply escaped
 // text, approved photo references and bounded layout data against these source slots.
+import {alignmentKeyframes,alignmentProperties,validateVisual} from './alignment.mjs';
 import {inlineText} from './text.mjs';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const decode=s=>s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|rdquo|ldquo|mdash|ndash);/gi,(_,x)=>x[0]==='#'?String.fromCodePoint(parseInt(x.slice(x[1]==='x'?2:1),x[1]==='x'?16:10)):({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:'\u00a0',rsquo:'’',lsquo:'‘',rdquo:'”',ldquo:'“',mdash:'—',ndash:'–'}[x]??_));
@@ -19,13 +20,24 @@ function nodes(html){
 }
 const formatting=n=>n.tag==='#text'||n.tag==='br'||['strong','em','b','i'].includes(n.tag)&&!Object.keys(n.attrs).length&&n.children.every(formatting);
 const markdown=s=>decode(s.replace(/<(strong|b)>/g,'**').replace(/<\/(strong|b)>/g,'**').replace(/<(em|i)>/g,'*').replace(/<\/(em|i)>/g,'*').replace(/<br\s*\/?>/g,'\n'));
+function alignmentRole(node,html,image){
+ if(image)return 'photograph';
+ if(['figure','li'].includes(node.tag)){
+  if(/<(?:video|iframe|cicada-tree-map)\b/i.test(html.slice(node.open,node.close)))return null;
+  return 'group';
+ }
+ if(node.tag==='figcaption')return 'caption';
+ if(['h1','h2','h3','h4','p','span'].includes(node.tag))return 'text';
+ if((node.tag==='a'||node.tag==='div')&&node.children.every(formatting)&&markdown(html.slice(node.open,node.close)).trim())return 'text';
+ return null;
+}
 export function editorialRegistry(html=''){
  const entries={},tree=nodes(html);
  function walk(n,parent){
   const key=n.attrs?.['data-studio-key'];if(key){
    if(!/^v-[a-z0-9-]{1,60}$/.test(key)||entries[key])throw Error('Invalid or duplicate editorial identity.');
    const image=n.tag==='img'&&/^assets\/web\/.+\.(jpg|jpeg|png|webp|gif|avif)$/i.test(n.attrs.src??'');
-   entries[key]={kind:image?'image':'group',base:html.slice(n.start,n.open),node:n,parent,src:image?n.attrs.src:undefined};
+   entries[key]={kind:image?'image':'group',alignmentRole:alignmentRole(n,html,image),base:html.slice(n.start,n.open),node:n,parent,src:image?n.attrs.src:undefined};
    let run=[],slot=0;
    function flush(){if(!run.length)return;const start=run[0].start,end=run.at(-1).end,raw=html.slice(start,end);if(markdown(raw).trim()){const id=key+'-t'+slot++;entries[id]={kind:'text',base:html.slice(n.start,n.end)+'\n@'+id,raw,text:markdown(raw),start,end,owner:key};}run=[];}
    for(const child of n.children){if(formatting(child))run.push(child);else flush();}flush();
@@ -39,7 +51,7 @@ export function validateLayout(value){
  check(value&&typeof value==='object'&&!Array.isArray(value),'Invalid element layout.');
  for(const [device,values]of Object.entries(value)){
   check(['desktop','mobile'].includes(device)&&values&&typeof values==='object'&&!Array.isArray(values),'Invalid layout device.');
-  for(const [key,n]of Object.entries(values)){const r={x:[-10,10],y:[-48,48],scale:[85,115]}[key];check(r&&Number.isFinite(n)&&n>=r[0]&&n<=r[1],'Invalid element alignment.');}
+  for(const [key,n]of Object.entries(values)){if(key==='visual'){check(validateVisual(n),'Invalid visual alignment.');continue}const r={x:[-10,10],y:[-48,48],scale:[85,115]}[key];check(r&&Number.isFinite(n)&&n>=r[0]&&n<=r[1],'Invalid element alignment.');}
  }
 }
 export function validateEditorial(c,source){
@@ -50,12 +62,24 @@ export function validateEditorial(c,source){
   const entry=registry[id];check(Object.hasOwn(registry,id)&&entry&&v&&Object.keys(v).every(k=>['base','text','image','layout'].includes(k))&&v.base===entry.base,'Editorial source changed or unknown element.');
   if('text'in v)check(entry.kind==='text'&&typeof v.text==='string'&&v.text.length<=6000,'Invalid editorial text.');
   if('image'in v){const image=v.image;check(entry.kind==='image'&&image&&Object.keys(image).every(k=>['src','alt','caption'].includes(k))&&typeof image.alt==='string'&&image.alt.trim()&&image.alt.length<=1000&&typeof image.caption==='string'&&image.caption.length<=1000,'Invalid editorial photograph.');check(/^assets\/web\/.+\.(jpg|jpeg|png|webp|gif|avif)$/i.test(image.src??'')&&source.assets[`projects/${c.slug}/${image.src}`],'Select an approved project photograph.');}
-  if('layout'in v){check(entry.kind!=='text','Align the containing element.');validateLayout(v.layout);}
+  if('layout'in v){check(entry.kind!=='text','Align the containing element.');validateLayout(v.layout);if(Object.values(v.layout).some(d=>d.visual))check(entry.alignmentRole,'Select a content element for alignment.');}
  }
 }
-// Flow-aware spacing and zoom retain aspect ratio and participate in layout.
-export function layoutDeclarations(v){const x=v.x??0;return `margin-inline-start:${x}%!important;max-inline-size:${100-Math.abs(x)}%!important;margin-block-start:${v.y??0}px!important;zoom:${(v.scale??100)/100};`;}
-export function layoutCSS(selector,layout){return Object.entries(layout??{}).map(([d,v])=>`@media ${d==='desktop'?'(min-width:761px)':'(max-width:760px)'}{${selector}{${layoutDeclarations(v)}}}`).join('');}
+// A historical empty device entry also emitted all four legacy declarations.
+export function layoutDeclarations(v){
+ const {visual,...legacy}=v;
+ let css='';
+ if(!visual || Object.keys(legacy).length){
+  const x=v.x??0;
+  css=`margin-inline-start:${x}%!important;max-inline-size:${100-Math.abs(x)}%!important;margin-block-start:${v.y??0}px!important;zoom:${(v.scale??100)/100};`;
+ }
+ if(visual)for(const [key,value] of Object.entries(alignmentProperties(visual)))css+=key+':'+value+';';
+ return css;
+}
+export function layoutCSS(selector,layout){
+ const entries=Object.entries(layout??{});
+ return (entries.some(([,v])=>v.visual)?alignmentKeyframes:'')+entries.map(([d,v])=>`@media ${d==='desktop'?'(min-width:761px)':'(max-width:760px)'}{${selector}{${layoutDeclarations(v)}}}`).join('');
+}
 export const cardElements={'card-title':'.title,.mobile-title','card-subtitle':'.deck','card-photo':'.gallery','card-meta':'.meta','card-highlights':'.insight-list'};
 export function projectElements(c){
  const elements={...cardElements,...Object.fromEntries(c.gallery.map(i=>['grid:'+i.src,`[data-photo-placement="${i.src}"]`]))};

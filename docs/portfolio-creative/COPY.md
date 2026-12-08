@@ -29,6 +29,8 @@ Observed change: the revised caption replaces a punchy but ambiguous two-fragmen
 
 **Cicada Art — process labels and material detail** ([decision record](CICADAS.md), same revised source). “Label,” “Digitize,” and “Map” are compact action labels with supporting captions; “Coffee gave the burlap its color.” supplies a material detail the image cannot reliably convey on its own. These are final-source examples, not before/after edits; they support role-appropriate brevity and specificity, not a universal requirement that all labels be verbs or all captions reveal a hidden fact.
 
+The BuildFest card changed “Program designer & facilitator” to “Founder & Lead Facilitator” through its displayed Role metadata. Keep the specific, owner-supplied contribution credit for that project. The capitalization and title carry no broader style rule. [Studio PR #81](https://github.com/enaz333/zane-websites/pull/81)
+
 ## Public examples and early observations
 
 **Photography — personal meaning over catalog description** ([before](https://github.com/enaz333/zane-websites/blob/c050fad3d5599233ff26640cc2abd4ebb36eeb04/sites/personal/src/portfolio/projects/photography/project.json), [after](https://github.com/enaz333/zane-websites/blob/1da0e0b22ebd3c17428be13c57eb80654ad2c52d/sites/personal/src/portfolio/projects/photography/project.json), `description`).

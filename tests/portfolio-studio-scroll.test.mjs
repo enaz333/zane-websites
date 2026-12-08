@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const html=readFileSync(new URL('../sites/personal/src/portfolio/studio-hub/index.html',import.meta.url),'utf8');
-const helper=html.slice(html.indexOf('function scrollOpeningPreview('),html.indexOf('function schedule('));
+const helper=html.slice(html.indexOf('function scrollOpeningPreview('),html.indexOf('let pendingPreview='));
 
 test('opening navigation scrolls only the preview window',()=>{
   const calls=[];
@@ -18,7 +18,7 @@ test('opening navigation scrolls only the preview window',()=>{
 });
 
 test('opening preview refresh and controls use iframe-only scrolling',()=>{
-  assert.equal((html.match(/scrollOpeningPreview\('philosophy'\)/g)||[]).length,1);
+  assert.equal((html.match(/scrollOpeningPreview\('philosophy',next\)/g)||[]).length,1);
   assert.match(html,/scrollOpeningPreview\(openingView\)/);assert.match(html,/frame.contentWindow.scrollTo\(\{top:scroll,behavior:'instant'\}\)/);
   assert.doesNotMatch(html,/\.scrollIntoView\s*\(/);
 });

@@ -68,5 +68,20 @@
       "bold": true,
       "kind": "custom"
     }
-  ]
+  ],
+  "cardTuning": {
+    "desktop": {
+      "bodyScale": 100
+    }
+  },
+  "photography": {
+    "featured": [
+      "assets/web/website-1.jpg",
+      "assets/web/website-2.jpg",
+      "assets/web/website-3.jpg"
+    ],
+    "showCaptions": true,
+    "galleryEnabled": true,
+    "slideshowFit": "natural"
+  }
 }

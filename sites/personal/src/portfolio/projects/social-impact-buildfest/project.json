@@ -72,5 +72,13 @@
   "titleLines": [
     "Social Impact",
     "BuildFest"
+  ],
+  "metadata": [
+    {
+      "kind": "role",
+      "label": "Role",
+      "text": "Founder & Lead Facilitator",
+      "bold": true
+    }
   ]
 }

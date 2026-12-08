@@ -32,7 +32,7 @@ const formatting=n=>n.tag==='#text'||n.tag==='br'||['strong','em','b','i'].inclu
 const markdown=s=>decode(s.replace(/<(strong|b)>/g,'**').replace(/<\/(strong|b)>/g,'**').replace(/<(em|i)>/g,'*').replace(/<\/(em|i)>/g,'*').replace(/<br\s*\/?>/g,'\n'));
 function alignmentRole(node,html,image){
  if(image)return 'photograph';
- if(['figure','li'].includes(node.tag)){
+ if(['figure','li'].includes(node.tag)||node.tag==='div'&&node.attrs['data-studio-align']==='group'){
   if(/<(?:video|iframe|cicada-tree-map)\b/i.test(html.slice(node.open,node.close)))return null;
   return 'group';
  }

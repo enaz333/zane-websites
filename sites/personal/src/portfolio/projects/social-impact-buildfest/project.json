@@ -36,6 +36,20 @@
       "caption": "The event brings participants and facilitators together around shared tables.",
       "fit": "cover",
       "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/design-workshop.jpg",
+      "alt": "Zane presents a workshop slide connecting a social-impact problem with a technology capability.",
+      "caption": "Teaching the design framework at UT Austin’s 2023 BuildFest.",
+      "fit": "cover",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/story/maryland-collaboration.jpg",
+      "alt": "Two participants collaborate at a laptop during the Maryland BuildFest.",
+      "caption": "A project conversation at the 2026 University of Maryland BuildFest.",
+      "fit": "cover",
+      "position": "50% 50%"
     }
   ],
   "highlights": [
@@ -80,5 +94,16 @@
       "text": "Founder & Lead Facilitator",
       "bold": true
     }
-  ]
+  ],
+  "photography": {
+    "featured": [
+      "assets/web/website-1.jpg",
+      "assets/web/website-2.jpg",
+      "assets/web/website-3.jpeg",
+      "assets/web/website-4.jpeg"
+    ],
+    "galleryEnabled": true,
+    "showCaptions": true,
+    "slideshowFit": "auto"
+  }
 }

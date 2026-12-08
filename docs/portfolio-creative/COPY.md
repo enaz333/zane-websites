@@ -6,9 +6,9 @@ Living preferences; apply to the right context, not mechanically. The existing p
 
 - Favor direct, concrete language with a point of view. Explain what happened and why it matters. Avoid generic promotional phrasing, vague abstractions, filler adjectives and invented significance. Keep meaningful existing phrasing.
 - Personal creative practices can be written in first person, with details of lived behavior rather than a generic definition of the medium. Collaborative work should distinguish personal contribution from team outcomes.
-- Let individual highlights express a memorable idea in their own right; use supporting text to make the idea specific, rather than restating the heading. Vary rhythm and length to suit the idea. Chapter titles can also name the action and scale directly: Cicada Art’s owner-directed headings move from collecting 100,000 shells, to making art, to using data to credit creative collaborators. Let subtitles supply the concrete process.
+- Let individual highlights express a memorable idea in their own right; use supporting text to make the idea specific, rather than restating the heading. Vary rhythm and length to suit the idea. Chapter titles can also name the action and scale directly: Cicada Art’s owner-directed headings move from collecting 100,000 shells, to making art, to using data to credit creative collaborators. Let a chapter subtitle answer the question or set the practical scope that the title introduces.
 - Prefer a single clear heading to an eyebrow that repeats a metaphorical headline (Cicada Art: “Building a show” replaces “Building a show” + “Give the work a room.”). Give unfamiliar interactive media an explicit, short action cue alongside the explanation, rather than relying on a reader to infer it from the visual.
-- Make claims only when supported. Copy density should serve the story and the space; shorter is not always better. Preserve copy in layout-only requests.
+- Use a supported fact and concrete examples when they carry an abstract value. Give a distinct idea room to stand on its own, even in a compact layout. Preserve copy in layout-only requests.
 
 ## Captions, labels and short-form copy
 
@@ -29,7 +29,7 @@ Observed change: the revised caption replaces a punchy but ambiguous two-fragmen
 
 **Cicada Art — process labels and material detail** ([decision record](CICADAS.md), same revised source). “Label,” “Digitize,” and “Map” are compact action labels with supporting captions; “Coffee gave the burlap its color.” supplies a material detail the image cannot reliably convey on its own. These are final-source examples, not before/after edits; they support role-appropriate brevity and specificity, not a universal requirement that all labels be verbs or all captions reveal a hidden fact.
 
-The BuildFest card changed “Program designer & facilitator” to “Founder & Lead Facilitator” through its displayed Role metadata. Keep the specific, owner-supplied contribution credit for that project. The capitalization and title carry no broader style rule. [Studio PR #81](https://github.com/enaz333/zane-websites/pull/81)
+The BuildFest card changed “Program designer & facilitator” to “Founder & Lead Facilitator” through its displayed Role metadata. Keep the specific, owner-supplied contribution credit for that project. The capitalization belongs to that credit. The [BuildFest decision record](BUILDFEST.md) also documents the shift from an aspirational opening to a specific invitation and the separate jobs of a disclosure title and subtitle. [Studio PR #81](https://github.com/enaz333/zane-websites/pull/81)
 
 ## Public examples and early observations
 

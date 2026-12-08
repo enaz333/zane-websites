@@ -181,7 +181,9 @@ test('Photography renders the complete library separately from the featured orde
   assert.deepEqual(p.gallery.map(x=>x.src),old);
   const featured=p.photography.featured.slice();p.gallery.reverse();assert.deepEqual(p.photography.featured,featured);
   const moved=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);assert.deepEqual(moved.gallery.map(x=>x.src),featured.map(x=>'/photography/'+x));
-  const other=m.projects.find(x=>x.slug!=='photography');assert.equal(JSON.parse(r.card(other).match(/<script type="application\/json">(.*?)<\/script>/s)[1]).gallery.length,other.gallery.length);
+  const defaults=m.projects.find(project=>project.slug!=='photography'&&!project.photography);
+  const defaultCard=JSON.parse(r.card(defaults).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
+  assert.equal(defaultCard.gallery.length,defaults.gallery.length);
 });
 test('Photography Studio persists independent ordering, featuring, caption preference and rejects invalid references',async()=>{
   const env=await fixture(),state=await getState(env),data=payload(state),i=data.projects.findIndex(x=>x.slug==='photography'),p=data.projects[i]=syntheticPhotography(data.projects[i]);

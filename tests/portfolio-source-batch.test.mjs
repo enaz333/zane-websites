@@ -66,6 +66,8 @@ test('cold batching works in the deployed Workers compatibility runtime',async()
    {type:'ESModule',path:'source.mjs',contents:await readFile(new URL('../sites/personal/src/portfolio/lib/source.mjs',import.meta.url),'utf8')},
    {type:'ESModule',path:'video.mjs',contents:await readFile(new URL('../sites/personal/src/portfolio/lib/video.mjs',import.meta.url),'utf8')},
    {type:'ESModule',path:'model.mjs',contents:await readFile(new URL('../sites/personal/src/portfolio/lib/model.mjs',import.meta.url),'utf8')},
+   {type:'ESModule',path:'visual.mjs',contents:await readFile(new URL('../sites/personal/src/portfolio/lib/visual.mjs',import.meta.url),'utf8')},
+   {type:'ESModule',path:'text.mjs',contents:(await readFile(new URL('../sites/personal/src/portfolio/design-system/components/inline-text.mjs',import.meta.url),'utf8'))},
    {type:'ESModule',path:'features.mjs',contents:await readFile(new URL('../sites/personal/src/portfolio/lib/features.mjs',import.meta.url),'utf8')},
   ]},
   {name:'github',modules:true,bindings:{tree,blobs,commit},script:`let n=0;export default {async fetch(r,env){if(++n>3)return new Response('Request budget exceeded',{status:429});if(r.url.endsWith('/git/ref/heads/main'))return Response.json({object:{sha:env.commit}});if(r.url.includes('/git/trees/'))return Response.json({tree:env.tree,truncated:false});if(r.url!=='https://api.github.com/graphql')return new Response(null,{status:404});const query=(await r.json()).query,data={};for(const m of query.matchAll(/(f\\d+):object\\(oid:"([a-f0-9]{40})"\\)/g))data[m[1]]=env.blobs[m[2]];return Response.json({data:{repository:data}})}}`},

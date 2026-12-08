@@ -2,13 +2,13 @@
   "title": "Zane Giordano — Portfolio",
   "baseUrl": "",
   "projectOrder": [
-    "roses-of-the-rubble",
-    "cicadas",
-    "neighbors-of-the-past",
     "social-impact-buildfest",
+    "cicadas",
+    "roses-of-the-rubble",
     "arrrduino",
-    "moonlight-opera",
+    "neighbors-of-the-past",
     "presidio",
+    "moonlight-opera",
     "tedx",
     "photography"
   ],

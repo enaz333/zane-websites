@@ -13,7 +13,7 @@
   }
   .inline-details .np-question {
     --np-question-lead: 0px;
-    --np-question-top: color-mix(in srgb, var(--start) 15%, transparent);
+    --np-question-top: color-mix(in srgb, var(--start) 27%, transparent);
     --np-question-bottom: color-mix(in srgb, var(--start) 48%, transparent);
   }
   @media (max-width: 760px) {

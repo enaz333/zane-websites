@@ -753,23 +753,36 @@ details[open]>.chapter-heading .chapter-state::before{content:'−'}
 
 .np-question { max-width: 960px; }
 .np-question h2 { margin: .3em 0 .65em; font: bold clamp(34px, 4.4vw, 64px)/1.07 Georgia, serif; letter-spacing: -.035em; }
-.np-start { display: grid; grid-template-columns: auto minmax(0, 68ch); gap: clamp(12px, 2.5vw, 36px); align-items: start; border-top: 1px solid #3f719c55; padding-block: clamp(24px, 4vw, 48px); }
-.np-dot { box-sizing: border-box; width: 28px; height: 28px; margin-top: .25em; border: 6px solid #d6eafc; background: #2177ca; border-radius: 50%; box-shadow: 0 0 0 1px #2177ca55; }
+.np-start { display: grid; justify-content: center; grid-template-columns: max-content minmax(0, 68ch); gap: clamp(10px, 1.2vw, 16px); align-items: center; border-top: 1px solid #3f719c55; padding-block: clamp(24px, 4vw, 48px); }
+.np-dot { box-sizing: border-box; width: 68px; height: 68px; border: 11px solid #d6eafc; background: #2177ca; border-radius: 50%; box-shadow: 0 0 0 1px #2177ca55; }
 [data-editorial="neighbors-of-the-past"] h3 { margin: 0 0 .45em; font: bold clamp(24px, 2.5vw, 36px)/1.15 Georgia, serif; }
 .np-start p, .np-journey p { margin: 0; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; }
-.np-steps, .np-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px); }
-.np-steps { margin: 1.6em 0 0; padding: 0; list-style: none; counter-reset: step; }
-.np-steps li { counter-increment: step; display: flex; flex-direction: column; }
+.np-steps { display: grid; gap: clamp(26px, 4vw, 52px); margin: 1.6em 0 0; padding: 0; list-style: none; counter-reset: step; }
+.np-steps li { counter-increment: step; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 clamp(12px, 2vw, 26px); align-items: center; }
+.np-steps figure {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  width: 90%;
+}
+.np-steps img {
+  box-sizing: border-box;
+  border: 2px solid #000;
+}
+.np-step-copy { grid-column: 2; grid-row: 1; }
 .np-steps h4 { margin: 0 0 .35em; font-size: clamp(20px, 1.7vw, 26px); line-height: 1.25; }
 .np-steps h4::before { content: counter(step) ". "; color: #315879; }
 .np-steps p { margin-bottom: .8em; }
 [data-editorial="neighbors-of-the-past"] figure { margin: 0; }
 [data-editorial="neighbors-of-the-past"] img { display: block; width: 100%; height: auto; }
 .np-explore { border-top: 1px solid #3f719c55; margin-top: clamp(32px, 5vw, 70px); padding-top: clamp(24px, 3vw, 44px); }
-.np-extras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 1.4em; }
+.np-extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 1.4em; }
+.np-deck-link { margin: 1.5rem 0 0; }
 @media (max-width: 760px) {
-  .np-steps, .np-extras { grid-template-columns: minmax(0, 1fr); }
-  .np-dot { width: 22px; height: 22px; border-width: 5px; }
+  .np-extras { grid-template-columns: minmax(0, 1fr); }
+  .np-steps li { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .np-steps figure { width: 82.8%; }
+  .np-dot { width: 40px; height: 40px; border-width: 7px; }
 }
 
 [data-project="moonlight-opera"]{--gallery-surface:#E0E4F2}[data-editorial="moonlight-opera"] .moonlight-opening{max-width:840px;margin:0 0 42px}[data-editorial="moonlight-opera"] .moonlight-opening h2{font-family:Georgia,serif;font-weight:normal;font-size:clamp(36px,4.8vw,68px);line-height:1.08;letter-spacing:-.04em}[data-editorial="moonlight-opera"] .moonlight-score{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #747fb966;border-bottom:1px solid #747fb966;position:relative}[data-editorial="moonlight-opera"] .moonlight-act{padding:32px 40px 32px 0}[data-editorial="moonlight-opera"] .moonlight-act+.moonlight-act{padding-left:40px;border-left:1px solid #747fb966}[data-editorial="moonlight-opera"] .moonlight-act h3{max-width:430px;margin:15px 0}[data-editorial="moonlight-opera"] .moonlight-act p:last-child{margin-bottom:0}[data-editorial="moonlight-opera"] .moonlight-role{display:grid;grid-template-columns:.7fr 1.3fr;gap:60px;margin-top:36px;align-items:start}[data-editorial="moonlight-opera"] .moonlight-role h3{font:italic 29px/1.2 Georgia,serif;letter-spacing:-.025em;margin:0}[data-editorial="moonlight-opera"] .moonlight-role p{margin:0}@media(max-width:760px){[data-editorial="moonlight-opera"] .moonlight-opening{margin-bottom:25px}[data-editorial="moonlight-opera"] .moonlight-score{grid-template-columns:1fr}[data-editorial="moonlight-opera"] .moonlight-act{padding:24px 0}[data-editorial="moonlight-opera"] .moonlight-act+.moonlight-act{padding:24px 0;border-left:0;border-top:1px solid #747fb933}[data-editorial="moonlight-opera"] .moonlight-role{grid-template-columns:1fr;gap:15px;margin-top:28px}}
@@ -1633,8 +1646,8 @@ if (!customElements.get('cicada-chapters')) customElements.define('cicada-chapte
       <h2 data-visual-project="neighbors-of-the-past" data-studio-key="v-004">How do we get seventh and eighth graders to care about Austin’s history?</h2>
     </header>
     <section data-visual-project="neighbors-of-the-past" data-studio-key="v-005" class="np-start">
-      <span data-visual-project="neighbors-of-the-past" data-studio-key="v-006" class="np-dot" aria-hidden="true"></span>
-      <div data-visual-project="neighbors-of-the-past" data-studio-key="v-007">
+      <div data-visual-project="neighbors-of-the-past" data-studio-key="v-006" data-studio-align="group" class="np-dot" aria-hidden="true"></div>
+      <div data-visual-project="neighbors-of-the-past" data-studio-key="v-007" data-studio-align="group">
         <h3 data-visual-project="neighbors-of-the-past" data-studio-key="v-008">Playing as the blue dot</h3>
         <p data-visual-project="neighbors-of-the-past" data-studio-key="v-009">I kept thinking about the first thing people do when they see a map of their city. They zoom in on their own house. And when the blue dot shows up on a street they recognize, they say, “That’s me.” We made that dot the player. Once you’ve found yourself on the map, there’s a question worth asking about Austin’s past. Who lived closest to me?</p>
       </div>
@@ -1642,45 +1655,54 @@ if (!customElements.get('cicada-chapters')) customElements.define('cicada-chapte
     <section class="np-journey">
       <h3 data-visual-project="neighbors-of-the-past" data-studio-key="v-journey-title">How it works</h3>
       <p data-visual-project="neighbors-of-the-past" data-studio-key="v-010">Our team at the Texas Immersive Institute prototyped one neighbor’s story.</p>
-      <ol class="np-steps">
-        <li>
-          <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-1">Enter your address</h4>
-          <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-1">Start at home, or pick your school on the Austin map.</p>
-          <figure><img data-visual-project="neighbors-of-the-past" data-studio-key="v-address" src="/neighbors-of-the-past/assets/web/address-entry.jpg" width="722" height="352" loading="lazy" alt="An address field over a street map offers the option to pick a school."></figure>
+      <ol class="np-steps" aria-label="Four steps through the prototype">
+        <li data-visual-project="neighbors-of-the-past" data-studio-key="v-step-1-row">
+          <div data-visual-project="neighbors-of-the-past" data-studio-key="v-step-1-copy-group" data-studio-align="group" class="np-step-copy">
+            <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-1">Enter your address</h4>
+            <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-1">Start at home, or pick your school on the Austin map.</p>
+          </div>
+          <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-step-1-figure"><img data-visual-project="neighbors-of-the-past" data-studio-key="v-address" src="/neighbors-of-the-past/assets/web/address-entry.jpg" width="722" height="352" loading="lazy" alt="An address field over a street map offers the option to pick a school."></figure>
         </li>
-        <li>
-          <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-2">Find your historic neighbor</h4>
-          <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-2">The game introduces the person who lived closest to where you live today. Here, Jacob Fontaine invites you to his house.</p>
-          <figure><img data-visual-project="neighbors-of-the-past" data-studio-key="v-012" src="/neighbors-of-the-past/assets/web/website-3.jpg" width="1800" height="1013" loading="lazy" alt="Fontaine greets the player beside a route to his home on San Gabriel Street."></figure>
+        <li data-visual-project="neighbors-of-the-past" data-studio-key="v-step-2-row">
+          <div data-visual-project="neighbors-of-the-past" data-studio-key="v-step-2-copy-group" data-studio-align="group" class="np-step-copy">
+            <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-2">Find your historic neighbor</h4>
+            <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-2">The game introduces the person who lived closest to where you live today. Here, Jacob Fontaine invites you to his house.</p>
+          </div>
+          <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-step-2-figure"><img data-visual-project="neighbors-of-the-past" data-studio-key="v-012" src="/neighbors-of-the-past/assets/web/website-3.jpg" width="1800" height="1013" loading="lazy" alt="Fontaine greets the player beside a route to his home on San Gabriel Street."></figure>
         </li>
-        <li>
-          <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-3">Ask him a question</h4>
-          <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-3">Ask Fontaine why he named his paper the Gold Dollar, or how churches helped Austin’s Black community.</p>
-          <figure><img data-visual-project="neighbors-of-the-past" data-studio-key="v-027" src="/neighbors-of-the-past/assets/web/website-2.jpg" width="1620" height="914" loading="lazy" alt="Fontaine pauses the conversation and offers two questions the player can ask."></figure>
+        <li data-visual-project="neighbors-of-the-past" data-studio-key="v-step-3-row">
+          <div data-visual-project="neighbors-of-the-past" data-studio-key="v-step-3-copy-group" data-studio-align="group" class="np-step-copy">
+            <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-3">Ask him a question</h4>
+            <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-3">Ask Fontaine why he named his paper the Gold Dollar, or how churches helped Austin’s Black community.</p>
+          </div>
+          <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-step-3-figure"><img data-visual-project="neighbors-of-the-past" data-studio-key="v-027" src="/neighbors-of-the-past/assets/web/website-2.jpg" width="1620" height="914" loading="lazy" alt="Fontaine pauses the conversation and offers two questions the player can ask."></figure>
         </li>
-        <li>
-          <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-4">Help deliver his newspapers</h4>
-          <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-4">Take the blue dot from door to door along Fontaine’s paper route.</p>
-          <figure><img data-visual-project="neighbors-of-the-past" data-studio-key="v-delivery" src="/neighbors-of-the-past/assets/web/newspaper-delivery.jpg" width="1440" height="810" loading="lazy" alt="Red pins mark delivery stops. The player has delivered two of seven newspapers."><figcaption class="ed-caption" data-visual-project="neighbors-of-the-past" data-studio-key="v-paper-caption">In 1876, Jacob Fontaine founded the <i>Austin Gold Dollar</i>, Austin’s first Black-owned newspaper.</figcaption></figure>
+        <li data-visual-project="neighbors-of-the-past" data-studio-key="v-step-4-row">
+          <div data-visual-project="neighbors-of-the-past" data-studio-key="v-step-4-copy-group" data-studio-align="group" class="np-step-copy">
+            <h4 data-visual-project="neighbors-of-the-past" data-studio-key="v-step-4">Help deliver his newspapers</h4>
+            <p data-visual-project="neighbors-of-the-past" data-studio-key="v-step-copy-4">Take the blue dot from door to door along Fontaine’s paper route.</p>
+          </div>
+          <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-step-4-figure"><img data-visual-project="neighbors-of-the-past" data-studio-key="v-delivery" src="/neighbors-of-the-past/assets/web/newspaper-delivery.jpg" width="1440" height="810" loading="lazy" alt="Red pins mark delivery stops. The player has delivered two of seven newspapers."><figcaption class="ed-caption" data-visual-project="neighbors-of-the-past" data-studio-key="v-paper-caption">In 1876, Jacob Fontaine founded the <i>Austin Gold Dollar</i>, Austin’s first Black-owned newspaper.</figcaption></figure>
         </li>
       </ol>
     </section>
     <section class="np-explore">
       <h3 data-visual-project="neighbors-of-the-past" data-studio-key="v-explore-title">Explore other neighbors</h3>
       <div class="np-extras">
-        <figure>
+        <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-overworld-figure">
           <img data-visual-project="neighbors-of-the-past" data-studio-key="v-overworld" src="/neighbors-of-the-past/assets/web/overworld.jpg" width="1440" height="811" loading="lazy" alt="Portraits and question marks identify neighbors across the Austin map.">
           <figcaption class="ed-caption" data-visual-project="neighbors-of-the-past" data-studio-key="v-overworld-caption">Back on the city map, each question mark is a neighbor you can still meet.</figcaption>
         </figure>
-        <figure>
+        <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-historical-photo-figure">
           <img data-visual-project="neighbors-of-the-past" data-studio-key="v-historical-photo" src="/neighbors-of-the-past/assets/web/historical-photo.jpg" width="1440" height="810" loading="lazy" alt="A black-and-white photograph of Wesley Chapel appears over the modern Austin street map.">
           <figcaption class="ed-caption" data-visual-project="neighbors-of-the-past" data-studio-key="v-historical-photo-caption">Historical photos show familiar streets as a neighbor would have known them.</figcaption>
         </figure>
-        <figure>
+        <figure data-visual-project="neighbors-of-the-past" data-studio-key="v-bevo-market-figure">
           <img data-visual-project="neighbors-of-the-past" data-studio-key="v-bevo-market" src="/neighbors-of-the-past/assets/web/bevo-market.jpg" width="1440" height="810" loading="lazy" alt="The market shows Bevo equipped as the player’s steed, with an acorn balance at the top.">
           <figcaption class="ed-caption" data-visual-project="neighbors-of-the-past" data-studio-key="v-bevo-market-caption">Spend the acorns you earn on missions to ride Bevo around town.</figcaption>
         </figure>
       </div>
+      <p class="np-deck-link"><a data-visual-project="neighbors-of-the-past" data-studio-key="v-deck-link" href="/assets/downloads/neighbors-of-the-past-deck.pdf" download>Download the full deck (PDF)</a></p>
     </section>
   </div>
 </section>

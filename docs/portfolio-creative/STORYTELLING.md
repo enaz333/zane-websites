@@ -29,4 +29,4 @@ Use a genuine alternative to give a choice stakes. Who would have used the origi
 
 See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major choices and detailed refinements, with source evidence and project scope.
 
-For Neighbors of the Past, the owner wanted the City’s question up front and the design reasoning concentrated in the blue-dot paragraph. Follow one neighbor through the prototype so each screen can carry a short player action. Introduce optional features after that first story is complete.
+For Neighbors of the Past, the owner wanted the City’s question up front and the design reasoning concentrated in the blue-dot paragraph. Follow one neighbor through the prototype so each screen can carry a short player action. Four screens across made the prototype too small to read. Give each screen a row with its explanation close alongside. The owner preferred slightly smaller screenshots with a black border to shorten the walkthrough and retain a crisp edge. Introduce optional features after that first story is complete.

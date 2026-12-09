@@ -2,21 +2,34 @@
 
 .np-question { max-width: 960px; }
 .np-question h2 { margin: .3em 0 .65em; font: bold clamp(34px, 4.4vw, 64px)/1.07 Georgia, serif; letter-spacing: -.035em; }
-.np-start { display: grid; grid-template-columns: auto minmax(0, 68ch); gap: clamp(12px, 2.5vw, 36px); align-items: start; border-top: 1px solid #3f719c55; padding-block: clamp(24px, 4vw, 48px); }
-.np-dot { box-sizing: border-box; width: 28px; height: 28px; margin-top: .25em; border: 6px solid #d6eafc; background: #2177ca; border-radius: 50%; box-shadow: 0 0 0 1px #2177ca55; }
+.np-start { display: grid; justify-content: center; grid-template-columns: max-content minmax(0, 68ch); gap: clamp(10px, 1.2vw, 16px); align-items: center; border-top: 1px solid #3f719c55; padding-block: clamp(24px, 4vw, 48px); }
+.np-dot { box-sizing: border-box; width: 68px; height: 68px; border: 11px solid #d6eafc; background: #2177ca; border-radius: 50%; box-shadow: 0 0 0 1px #2177ca55; }
 [data-editorial="neighbors-of-the-past"] h3 { margin: 0 0 .45em; font: bold clamp(24px, 2.5vw, 36px)/1.15 Georgia, serif; }
 .np-start p, .np-journey p { margin: 0; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; }
-.np-steps, .np-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px); }
-.np-steps { margin: 1.6em 0 0; padding: 0; list-style: none; counter-reset: step; }
-.np-steps li { counter-increment: step; display: flex; flex-direction: column; }
+.np-steps { display: grid; gap: clamp(26px, 4vw, 52px); margin: 1.6em 0 0; padding: 0; list-style: none; counter-reset: step; }
+.np-steps li { counter-increment: step; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 clamp(12px, 2vw, 26px); align-items: center; }
+.np-steps figure {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  width: 90%;
+}
+.np-steps img {
+  box-sizing: border-box;
+  border: 2px solid #000;
+}
+.np-step-copy { grid-column: 2; grid-row: 1; }
 .np-steps h4 { margin: 0 0 .35em; font-size: clamp(20px, 1.7vw, 26px); line-height: 1.25; }
 .np-steps h4::before { content: counter(step) ". "; color: #315879; }
 .np-steps p { margin-bottom: .8em; }
 [data-editorial="neighbors-of-the-past"] figure { margin: 0; }
 [data-editorial="neighbors-of-the-past"] img { display: block; width: 100%; height: auto; }
 .np-explore { border-top: 1px solid #3f719c55; margin-top: clamp(32px, 5vw, 70px); padding-top: clamp(24px, 3vw, 44px); }
-.np-extras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 1.4em; }
+.np-extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: 1.4em; }
+.np-deck-link { margin: 1.5rem 0 0; }
 @media (max-width: 760px) {
-  .np-steps, .np-extras { grid-template-columns: minmax(0, 1fr); }
-  .np-dot { width: 22px; height: 22px; border-width: 5px; }
+  .np-extras { grid-template-columns: minmax(0, 1fr); }
+  .np-steps li { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .np-steps figure { width: 82.8%; }
+  .np-dot { width: 40px; height: 40px; border-width: 7px; }
 }

@@ -60,5 +60,6 @@
   "role": "Creative Director",
   "titleLines": [
     "TEDx Events"
-  ]
+  ],
+  "hidden": true
 }

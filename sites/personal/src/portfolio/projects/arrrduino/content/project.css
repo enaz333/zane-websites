@@ -1,7 +1,7 @@
 [data-editorial="arrrduino"] .ar-opening {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(40%, 456px);
-  column-gap: clamp(24px, 3vw, 44px);
+  grid-template-columns: minmax(0, 1fr) min(42%, 480px);
+  column-gap: clamp(20px, 2vw, 24px);
   row-gap: 16px;
   align-items: center;
   margin-bottom: 32px;
@@ -64,7 +64,7 @@
   [data-editorial="arrrduino"] .ar-opening,
   [data-editorial="arrrduino"] .ar-walkthrough,
   [data-editorial="arrrduino"] .ar-section { grid-template-columns: 1fr; gap: 16px; }
-  [data-editorial="arrrduino"] .ar-opening-art { width: min(100%, 390px); justify-self: start; }
+  [data-editorial="arrrduino"] .ar-opening-art { width: min(100%, 410px); justify-self: start; }
   [data-editorial="arrrduino"] .ar-team-photo { width: min(46%, 168px); }
   [data-editorial="arrrduino"] .ar-walkthrough li { grid-row: auto; grid-template-rows: auto; gap: 8px; }
 }

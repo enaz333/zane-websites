@@ -10,12 +10,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-production
+  # Only potential Studio releases need the shared lock from eligibility through deploy.
+  group: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'codex/portfolio-') && 'cloudflare-production' || github.run_id }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   content:
-    if: vars.PORTFOLIO_STUDIO_AUTO_PUBLISH_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    if: vars.PORTFOLIO_STUDIO_AUTO_PUBLISH_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && startsWith(github.event.workflow_run.head_branch, 'codex/portfolio-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -169,6 +169,14 @@ async function deploymentStatus(env) {
   }
   if(!d.pr)return {...d,state:'recovery',message:'Publishing preparation was interrupted or is still finishing. The snapshot is preserved. Recover it below and retry Publish if no request appears.'};
   const pr=await github(env,'/pulls/'+d.pr);
+  if(!pr.merged && pr.state==='open' && d.head){
+    const runs=await github(env,'/actions/workflows/validate.yml/runs?event=pull_request&head_sha='+d.head+'&per_page=1');
+    const latest=runs.workflow_runs?.[0];
+    if(latest?.head_sha===d.head && latest.status==='completed' &&
+       ['failure','cancelled','timed_out','action_required','startup_failure','stale'].includes(latest.conclusion)){
+      return {...d,url:pr.html_url??d.url,state:'failure',retryable:true,message:'Validation stopped before publication. No deployment was attempted. Your saved snapshot is retained; retry Publish after the checks are fixed.'};
+    }
+  }
   const automatic=await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=30');
   const autoRun=automatic.workflow_runs?.find(r=>r.display_title==='Studio publish '+d.head);
   if(autoRun&&autoRun.status==='completed'&&autoRun.conclusion!=='success')return {...d,url:pr.merged?autoRun.html_url:(pr.html_url??d.url),state:'failure',retryable:!pr.merged,message:pr.merged?'Automatic release stopped. Review the release and rollback details before retrying.':'Checks stopped before publication. No deployment was attempted. Your saved snapshot is retained; retry Publish after the checks are fixed.'};

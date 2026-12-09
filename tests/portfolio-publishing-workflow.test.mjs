@@ -13,7 +13,7 @@ const req=(path,data,canonical=true)=>new Request(origin+'/studio'+path,{headers
 const state=async env=>(await handler(req('/api/state?canonical=1'),env)).json();
 const payload=s=>({revision:s.revision,sourceCommit:s.sourceCommit,projects:structuredClone(s.projects),order:s.order,opening:structuredClone(s.opening),layout:s.layout});
 async function fixture(){const source=await editorSource();source.commit='a'.repeat(40);return {PORTFOLIO_DATA:new MemoryBucket(),PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},PORTFOLIO_GITHUB_TOKEN:'synthetic'};}
-async function mockPublishing(run,{interrupt=false,failed=false,merged=false}={}){
+async function mockPublishing(run,{interrupt=false,failed=false,merged=false,validationFailure=false}={}){
  const old=globalThis.fetch,calls=[];let prCreated=false,fail=interrupt,prCount=0,commitCount=0;const refs=new Map();
  globalThis.fetch=async(url,options)=>{
   calls.push({url,method:options.method,body:options.body&&JSON.parse(options.body)});
@@ -25,6 +25,10 @@ async function mockPublishing(run,{interrupt=false,failed=false,merged=false}={}
   if(url.includes('/pulls?head='))return Response.json(prCreated?[{number:123,html_url:'https://github.com/enaz333/zane-websites/pull/123',head:{sha:'d'.repeat(40)}}]:[]);
   if(url.endsWith('/pulls')){prCreated=true;prCount++;if(fail){fail=false;throw Error('Synthetic connection interrupted after PR creation')}return Response.json({number:122+prCount,html_url:'https://github.com/enaz333/zane-websites/pull/'+(122+prCount)})}
   if(/\/pulls\/\d+$/.test(url))return Response.json({state:merged?'closed':'open',merged,html_url:url.replace('api.github.com/repos/','github.com/').replace('/pulls/','/pull/')});
+  if(url.includes('/actions/workflows/validate.yml/runs?')){
+   const sha=new URL(url).searchParams.get('head_sha');
+   return Response.json({workflow_runs:validationFailure&&sha==='d'.repeat(40)?[{head_sha:sha,event:'pull_request',status:'completed',conclusion:'failure'}]:[]});
+  }
   if(url.includes('/actions/workflows/'))return Response.json({workflow_runs:failed?[{display_title:'Studio publish '+'d'.repeat(40),status:'completed',conclusion:'failure',html_url:'https://github.com/enaz333/zane-websites/actions/runs/1'}]:[]});
   throw Error('Unexpected request '+url);
  };
@@ -131,7 +135,7 @@ test('completion refresh retains edits arriving while canonical source is loadin
  assert.equal(await runInNewContext(helper+';refreshPublishing()',ctx),true);assert.equal(ctx.working.opening.title,'Typed while refresh was loading');
 });
 
-test('a failed unmerged request can retry the same saved snapshot against current main',async()=>{
+for(const failure of ['failed','validationFailure'])test(`an unmerged request can retry its snapshot after ${failure}`,async()=>{
  const env=await fixture(),s=await state(env),edit=payload(s);edit.projects[0].description+=' retry fixture';const p=edit.projects.find(p=>p.slug==='cicadas'),registry=publicRegistry(env.PORTFOLIO_FIXTURE_SOURCE.files['projects/cicadas/content/editorial.html']),[id,entry]=Object.entries(registry).find(([,v])=>v.kind==='text');p.editorialEdits={...(p.editorialEdits??{}),[id]:{base:entry.base,text:'Synthetic retry of a custom story edit'}};
  await mockPublishing(async calls=>{
   const firstResponse=await handler(req('/api/publish',edit),env);assert.equal(firstResponse.status,200,await firstResponse.clone().text());const first=await firstResponse.json();
@@ -143,7 +147,7 @@ test('a failed unmerged request can retry the same saved snapshot against curren
   assert.equal((await (await env.PORTFOLIO_DATA.get('drafts/current.json')).json()).id,oldDraft.id);assert.equal((await env.PORTFOLIO_DATA.get('drafts/current.json')).etag,oldSnapshot.etag);
   assert(env.PORTFOLIO_DATA.objects.has('deployments/operations/'+first.id+'.json'));assert(env.PORTFOLIO_DATA.objects.has('deployments/operations/'+retry.id+'.json'));
   const commits=calls.filter(c=>c.url.endsWith('/git/commits')&&c.method==='POST');assert.equal(commits.length,2);assert.deepEqual(commits[1].body.parents,['b'.repeat(40)]);const trees=calls.filter(c=>c.url.endsWith('/git/trees')&&c.method==='POST');const story=JSON.parse(trees[1].body.tree.find(f=>f.path.endsWith('/cicadas/project.json')).content);assert.equal(story.editorialEdits[id].text,'Synthetic retry of a custom story edit');
- },{failed:true});
+ },{[failure]:true});
 });
 
 test('a merged failed release cannot silently create a new publication request',async()=>{

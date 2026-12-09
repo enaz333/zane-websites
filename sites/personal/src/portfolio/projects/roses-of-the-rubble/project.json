@@ -5,7 +5,7 @@
     "Roses of",
     "the Rubble."
   ],
-  "description": " The audience enters an immersive story world and becomes members of a rebellion.",
+  "description": "A live immersive production where the audience becomes a part of the story. ",
   "role": "Production Lead",
   "award": "2023 Yugo BAFTA Student Awards Shortlisted — Immersive",
   "context": "Capstone project for Texas Immersive Institute",
@@ -19,10 +19,18 @@
   },
   "gallery": [
     {
+      "src": "assets/web/guests-by-wanted-posters.jpg",
+      "alt": "Two guests pose with a drink in front of Damon’s wanted poster.",
+      "caption": "Guests at Trixi’s Quarter.",
+      "width": 1680,
+      "height": 1116,
+      "position": "50% 50%"
+    },
+    {
       "src": "assets/web/hero.jpg",
       "alt": "Guests exploring in-world graphics in the green-lit immersive environment",
       "position": "50% 50%",
-      "caption": "An audience member reads character backstories posted inside the fictional world.",
+      "caption": "An audience member reads character backstories posted inside the world.",
       "mobileSrc": "assets/web/hero-mobile.jpg"
     },
     {
@@ -41,19 +49,7 @@
       "src": "assets/web/flowers.jpg",
       "alt": "Illuminated Valens flowers at the speakeasy bar",
       "position": "50% 50%",
-      "caption": "Glowing flowers built into the bar represent a resource collected by the audience."
-    },
-    {
-      "src": "assets/web/automaton.jpg",
-      "alt": "Guest interacting near the physical BEN-i automaton",
-      "position": "50% 35%",
-      "caption": "A guest interacts with a physical robot character in the story."
-    },
-    {
-      "src": "assets/web/virtual.jpg",
-      "alt": "Virtual characters displayed on a screen",
-      "position": "50% 35%",
-      "caption": "Virtual characters help explain the story world."
+      "caption": "Glowing flowers of \"Valens\" built into the bar."
     },
     {
       "src": "assets/web/arrival.jpg",
@@ -85,14 +81,6 @@
       "caption": "A visitor leans in beside BEN-i.",
       "width": 1450,
       "height": 1056,
-      "position": "50% 50%"
-    },
-    {
-      "src": "assets/web/warehouse.jpg",
-      "alt": "Inside the warehouse during the build.",
-      "caption": "Inside the warehouse during the build.",
-      "width": 1450,
-      "height": 791,
       "position": "50% 50%"
     },
     {
@@ -144,14 +132,6 @@
       "position": "50% 50%"
     },
     {
-      "src": "assets/web/guests-by-wanted-posters.jpg",
-      "alt": "Two guests pose with a drink in front of Damon’s wanted poster.",
-      "caption": "Guests at Trixi’s Quarter.",
-      "width": 1680,
-      "height": 1116,
-      "position": "50% 50%"
-    },
-    {
       "src": "assets/web/nox-wanted-posters.jpg",
       "alt": "Green-lit wanted posters for Trixi, Thyme, Lynx, Glenn and Damon.",
       "caption": "Nox Corp. wanted posters introduce the cast.",
@@ -165,6 +145,38 @@
       "caption": "Recruits gather around Trixi and Ben-i.",
       "width": 1680,
       "height": 821,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/import-479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg",
+      "name": "Screenshot 2026-12-09 at 2.41.50 AM.png",
+      "width": 2024,
+      "height": 1350,
+      "alt": "Screenshot 2026 12 09 at 2.41.50 AM",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/virtual.jpg",
+      "alt": "Virtual characters displayed on a screen",
+      "position": "50% 35%",
+      "caption": "Virtual characters help explain the story world."
+    },
+    {
+      "src": "assets/web/automaton.jpg",
+      "alt": "Guest interacting near the physical BEN-i automaton",
+      "position": "50% 35%",
+      "caption": "A guest interacts with a physical robot character in the story."
+    },
+    {
+      "src": "assets/web/import-e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg",
+      "name": "Screenshot 2026-12-09 at 2.55.29 AM.png",
+      "width": 2218,
+      "height": 1478,
+      "alt": "Screenshot 2026 12 09 at 2.55.29 AM",
+      "caption": "",
+      "fit": "contain",
       "position": "50% 50%"
     }
   ],
@@ -210,16 +222,20 @@
   "legacyPaths": [],
   "photography": {
     "featured": [
-      "assets/web/hero.jpg",
-      "assets/web/actor.jpg",
+      "assets/web/nox-wanted-posters.jpg",
       "assets/web/puzzles.jpg",
+      "assets/web/arrival.jpg",
+      "assets/web/hero.jpg",
+      "assets/web/glenn-in-character.jpg",
+      "assets/web/ben-i.jpg",
       "assets/web/flowers.jpg",
-      "assets/web/automaton.jpg",
-      "assets/web/virtual.jpg"
+      "assets/web/import-e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg",
+      "assets/web/nox-mark.jpg",
+      "assets/web/guests-by-wanted-posters.jpg"
     ],
-    "galleryEnabled": true,
     "showCaptions": true,
-    "slideshowFit": "auto"
+    "galleryEnabled": false,
+    "slideshowFit": "cover"
   },
   "chapters": [
     {
@@ -230,5 +246,108 @@
       "id": "gallery",
       "title": "Gallery"
     }
-  ]
+  ],
+  "editorialEdits": {
+    "v-018-t0": {
+      "base": "<h3 data-studio-key=\"v-018\">Puzzles &amp; Technology Activations</h3>\n@v-018-t0",
+      "text": "Escape Room Puzzles & Tech Activations"
+    },
+    "v-005-t0": {
+      "base": "<p data-studio-key=\"v-005\">In 2022, Nox Corp. runs the world on Valens, a mineral its citizens mine under constant surveillance. Hidden in an abandoned extraction site is Trixi’s Quarter, the speakeasy where Damon and Trixi recruit guests into the rebellion.</p>\n@v-005-t0",
+      "text": "The oppressive Nox Corp. runs the world on Valens, a mineral its citizens mine under constant surveillance. Hidden in an abandoned extraction site is Trixi’s Quarter, the speakeasy where Damon and Trixi recruit guests into their rebellion."
+    },
+    "v-006-t0": {
+      "base": "<p data-studio-key=\"v-006\">When Nox hacks the speakeasy, recruits meet its patrons, help solve their problems, and collect enough Valens to wake Ben-i. The rebellion has hidden a virus inside the automaton that could bring down Nox’s surveillance system.</p>\n@v-006-t0",
+      "text": "Recruits meet the regular patrons of the bar, help them solve their problems, and collect enough Valens to wake up \"Ben-i\" the automaton with a hidden a virus inside that could bring down Nox’s surveillance system."
+    },
+    "v-019-t0": {
+      "base": "<p data-studio-key=\"v-019\">Recruits advanced the story through small technology-enabled interactions and larger collaborative escape room puzzles, collecting Valens to power Ben-i.</p>\n@v-019-t0",
+      "text": "Recruits advanced the story by completing technology-enabled collaborative escape room puzzles related to the different characters and their backstory. Smaller tech activations let the audience discover interesting details about the world and how it got this way."
+    },
+    "v-013-t0": {
+      "base": "<p data-studio-key=\"v-013\">We built a world audiences could step into, with physical sets, in-world graphics and live characters with distinct personalities who could engage with guests beyond the script. We gave each actor a character sheet with a backstory, so they could answer a recruit’s unexpected question in character.</p>\n@v-013-t0",
+      "text": "We built a world audiences could step into, with physical sets, in-world graphics and live characters with distinct personalities who could engage with guests beyond the script. We gave each actor a character sheet with a backstory, so they could improv an answer to a recruit’s question while remaining in character."
+    },
+    "v-011-t0": {
+      "base": "<figcaption data-studio-key=\"v-011\" class=\"ed-caption\">A conversation with a recruit / Trixi addresses the crowd beside Ben-i</figcaption>\n@v-011-t0",
+      "text": "\"Lynx\" has a conversation with a recruit / Trixi addresses the crowd beside Ben-i"
+    },
+    "v-017-t0": {
+      "base": "<figcaption data-studio-key=\"v-017\" class=\"ed-caption\">Collaborative puzzles / interactive station / virtual characters</figcaption>\n@v-017-t0",
+      "text": "Recruits collaborate on a puzzle  / Interact with an activation / virtual characters help tell the story"
+    },
+    "v-reflection-photo": {
+      "base": "<img data-studio-key=\"v-reflection-photo\" src=\"assets/web/hero.jpg\" loading=\"lazy\" alt=\"Two recruits lean in to read the notices posted inside the speakeasy.\">",
+      "image": {
+        "src": "assets/web/recruits-at-terminal.jpg",
+        "alt": "Two recruits lean over a laptop surrounded by wanted posters.",
+        "caption": "Recruits investigate a terminal where they will have to solve a puzzle."
+      }
+    },
+    "v-004-t0": {
+      "base": "<h3 data-studio-key=\"v-004\">Participation is a design decision.</h3>\n@v-004-t0",
+      "text": "How do you use participation to tell a good story?"
+    },
+    "v-020-t0": {
+      "base": "<p data-studio-key=\"v-020\">I learned to be intentional about when to give an audience freedom and when to give them structure. We needed certain moments to be shared, but we also wanted people to feel like members of the rebellion, not spectators. Participation became a storytelling element in itself.</p>\n@v-020-t0",
+      "text": "This project taught me the delicate balance of when to give an audience freedom and when to give them structure. We needed certain moments to be shared and story beats to be scripted, but we also wanted people to feel like members of the rebellion, not spectators. \n\nParticipation became a storytelling element in itself."
+    },
+    "v-016": {
+      "base": "<img data-studio-key=\"v-016\" src=\"assets/web/puzzles-editorial.jpg\" loading=\"lazy\" alt=\"Recruits gather around a puzzle table.\">",
+      "image": {
+        "src": "assets/web/import-479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg",
+        "alt": "Screenshot 2026 12 09 at 2.41.50 AM",
+        "caption": ""
+      },
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 0,
+            "y": -20,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-roses-station": {
+      "base": "<img data-studio-key=\"v-roses-station\" src=\"assets/web/station.jpg\" loading=\"lazy\" alt=\"Two recruits inspect a red-lit interactive station.\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 0,
+            "y": -20,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-roses-virtual": {
+      "base": "<img data-studio-key=\"v-roses-virtual\" src=\"assets/web/virtual.jpg\" loading=\"lazy\" alt=\"Animated characters speak to a recruit from a screen.\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 0,
+            "y": -20,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-build-copy-t0": {
+      "base": "<p data-studio-key=\"v-build-copy\">Our whole class at the Texas Immersive Institute made the show together. I led the production team that turned an East Austin warehouse into Trixi’s Quarter. I sketched a little Valens farm into the front of the bar. We used blacklights to make the flowers glow beneath the counter.</p>\n@v-build-copy-t0",
+      "text": "While I was the Production Lead for this project, it was done in collaboration with my entire cohort at the Texas Immersive Institute. We worked together to turn an East Austin venue into Trixi’s Quarter. Write the script. Cast the actors. Build the tech. Sell the tickets and ultimately pull off two successful shows to sold out crowds."
+    },
+    "v-built-caption-t0": {
+      "base": "<figcaption data-studio-key=\"v-built-caption\" class=\"ed-caption\">The Valens farm after we installed it in the warehouse.</figcaption>\n@v-built-caption-t0",
+      "text": "The Valens farm after we installed it in the venue."
+    },
+    "v-caption-electronics-t0": {
+      "base": "<figcaption data-studio-key=\"v-caption-electronics\" class=\"ed-caption\">A push button wired to a breadboard.</figcaption>\n@v-caption-electronics-t0",
+      "text": "Building BEN-i's guts using and Arduino and some programable LED strips"
+    },
+    "v-caption-lighting-t0": {
+      "base": "<figcaption data-studio-key=\"v-caption-lighting\" class=\"ed-caption\">Testing colored lights against the warehouse wall.</figcaption>\n@v-caption-lighting-t0",
+      "text": "Testing lighting ques against the venue wall."
+    }
+  }
 }

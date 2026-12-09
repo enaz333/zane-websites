@@ -28,5 +28,17 @@
     "sha256": "d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56",
     "type": "image/jpeg",
     "size": 127167
+  },
+  "projects/roses-of-the-rubble/assets/web/import-479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg": {
+    "key": "draft-media/roses-of-the-rubble/479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg",
+    "sha256": "479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4",
+    "type": "image/jpeg",
+    "size": 567251
+  },
+  "projects/roses-of-the-rubble/assets/web/import-e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg": {
+    "key": "draft-media/roses-of-the-rubble/e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg",
+    "sha256": "e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130",
+    "type": "image/jpeg",
+    "size": 631981
   }
 }

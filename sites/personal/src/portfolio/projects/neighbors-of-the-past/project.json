@@ -77,7 +77,134 @@
       "assets/web/website-3.jpg"
     ],
     "showCaptions": true,
-    "galleryEnabled": true,
+    "galleryEnabled": false,
     "slideshowFit": "natural"
+  },
+  "editorialEdits": {
+    "v-004-t0": {
+      "base": "<h2 data-studio-key=\"v-004\">How do we get seventh and eighth graders to care about Austin’s history?</h2>\n@v-004-t0",
+      "text": "How do we get 7th and 8th grade students to care about Austin’s history?"
+    },
+    "v-003": {
+      "base": "<p data-studio-key=\"v-003\" class=\"ed-kicker\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 155,
+            "y": 0,
+            "scale": 132,
+            "review": {
+              "revision": "333980d8bf5c313340b844bf5a37e8c364c323fe",
+              "issues": [
+                "responsive"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "v-003-t0": {
+      "base": "<p data-studio-key=\"v-003\" class=\"ed-kicker\">The City of Austin asked us</p>\n@v-003-t0",
+      "text": "The City of Austin asked us:"
+    },
+    "v-009": {
+      "base": "<p data-studio-key=\"v-009\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 80,
+            "y": 0,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-008": {
+      "base": "<h3 data-studio-key=\"v-008\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 80,
+            "y": 0,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-006": {
+      "base": "<img data-studio-key=\"v-006\" class=\"np-dot\" src=\"assets/web/blue-dot.png\" width=\"70\" height=\"70\" alt=\"Blue location dot\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 39,
+            "y": 1,
+            "scale": 114
+          }
+        }
+      }
+    },
+    "v-009-t0": {
+      "base": "<p data-studio-key=\"v-009\">I kept thinking about the first thing people do when they see a map of their city. They zoom in on their own house. And when the blue dot shows up on a street they recognize, they say, “That’s me.” We made that dot the player. Once you’ve found yourself on the map, there’s a question worth asking about Austin’s past. Who lived closest to me?</p>\n@v-009-t0",
+      "text": "I kept thinking about the first thing people do when they see a map of their city. They zoom in on their own house. And when they see a little blue dot on that same map they say, “That’s me!” \n\nWe made that blue dot the character in a video game. You spawn in at your house and then the game asks: Who from Austin’s past lived closest to where you do now? Taking that history out of a textbook and making it tangible and relevant to a young students life. "
+    },
+    "v-journey-title-t0": {
+      "base": "<h3 data-studio-key=\"v-journey-title\">How it works</h3>\n@v-journey-title-t0",
+      "text": "How it works:"
+    },
+    "v-010-t0": {
+      "base": "<p data-studio-key=\"v-010\">Our team at the Texas Immersive Institute prototyped one neighbor’s story.</p>\n@v-010-t0",
+      "text": "My team at the Texas Immersive Institute prototyped one neighbor’s story."
+    },
+    "v-step-2-t0": {
+      "base": "<h4 data-studio-key=\"v-step-2\">Find your historic neighbor</h4>\n@v-step-2-t0",
+      "text": "Meet your \"historic neighbor\""
+    },
+    "v-step-copy-2-t0": {
+      "base": "<p data-studio-key=\"v-step-copy-2\">The game introduces the person who lived closest to where you live today. Here, Jacob Fontaine invites you to his house.</p>\n@v-step-copy-2-t0",
+      "text": "The game introduces the person who lived closest to where you live today. \n\nIn this example, Jacob Fontaine invites you to his house."
+    },
+    "v-step-3-t0": {
+      "base": "<h4 data-studio-key=\"v-step-3\">Ask him a question</h4>\n@v-step-3-t0",
+      "text": "Get to know him"
+    },
+    "v-step-4-t0": {
+      "base": "<h4 data-studio-key=\"v-step-4\">Help deliver his newspapers</h4>\n@v-step-4-t0",
+      "text": "Complete his mission"
+    },
+    "v-step-copy-4-t0": {
+      "base": "<p data-studio-key=\"v-step-copy-4\">Take the blue dot from door to door along Fontaine’s paper route.</p>\n@v-step-copy-4-t0",
+      "text": "Take the blue dot from door to door along Fontaine’s paper route. Seeing historic photos placed in their real world location.\n\nFor Context: In 1876, Jacob Fontaine founded the *Austin Gold Dollar*, Austin’s first Black-owned newspaper."
+    },
+    "v-paper-caption-t0": {
+      "base": "<figcaption class=\"ed-caption\" data-studio-key=\"v-paper-caption\">In 1876, Jacob Fontaine founded the <i>Austin Gold Dollar</i>, Austin’s first Black-owned newspaper.</figcaption>\n@v-paper-caption-t0",
+      "text": " "
+    },
+    "v-explore-title-t0": {
+      "base": "<h3 data-studio-key=\"v-explore-title\">Explore other neighbors</h3>\n@v-explore-title-t0",
+      "text": "Other Features:"
+    },
+    "v-deck-link": {
+      "base": "<a data-studio-key=\"v-deck-link\" href=\"/assets/downloads/neighbors-of-the-past-deck.pdf\" download>",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 463,
+            "y": 46,
+            "scale": 100,
+            "inline": true,
+            "review": {
+              "revision": "333980d8bf5c313340b844bf5a37e8c364c323fe",
+              "issues": [
+                "responsive"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "v-bevo-market-caption-t0": {
+      "base": "<figcaption class=\"ed-caption\" data-studio-key=\"v-bevo-market-caption\">Spend the acorns you earn on missions to ride Bevo around town.</figcaption>\n@v-bevo-market-caption-t0",
+      "text": "Earn acorns for completing missions and use them to buy new characters. Like Bevo!"
+    }
   }
 }

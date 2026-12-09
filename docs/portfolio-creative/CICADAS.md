@@ -41,6 +41,15 @@ Owner-confirmed direction from the four-chapter portfolio iteration. The startin
 
 Feedback is owner-confirmed against main revision `37a3c92f162db606ba203409106854400fb2bf11`; implementation is in the linked source files. The revised map placement supersedes the earlier centered two-visual layout.
 
+## Published Studio refinements
+
+- The card gives making and documentation their own beats. “Collecting 100,000 cicada shells to make art and using data to tell the story.” became “Collecting 100,000 cicada shells to make art. Using data to tell the story.” The credit line drops one word, from “All documentation was done by me.” to “All documentation done by me.”
+- “Turning the shells into art (+ a gallery show)” names the material directly and stands on its own. “Using data to credit the trees” keeps its subtitle, “Turning handwritten data into an interactive map.” Here the title states the purpose and the subtitle supplies the mechanism. The last chapter is “Additional photos”.
+- “I prepped them and he placed them.” makes the collaborators’ division of labor explicit. The expanded sorting paragraph earns its length by tracing the five times each shell was handled and what happened if a leg broke. The longer credit paragraph distinguishes the shared intention from the catalog and map work the author led.
+- The three process headings, Label, Digitize and Map, share 125% desktop scale. The first two move 50 pixels right and the third moves 105 pixels right. Mobile keeps its original placement. Preserve this relationship within the three-column composition. The three review records remain available for geometry checks.
+
+[Studio revision and complete manifest changes](https://github.com/enaz333/zane-websites/pull/101)
+
 ## Implementation evidence
 
 - [Editorial story](../../sites/personal/src/portfolio/projects/cicadas/content/editorial.html): chapter copy, image roles, process order and map framing.

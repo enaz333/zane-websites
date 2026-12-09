@@ -57,4 +57,8 @@ See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major c
 
 BuildFest’s published Studio edit changed “Our design approach” to “The design workshop” and its subtitle to “The "Math Problem" approach to ideation”. For this chapter the heading names the session and the subtitle names the method. The other three story chapters hide their subtitles. [Published revision](https://github.com/enaz333/zane-websites/commit/1ad9b9d)
 
-For ARRR.duino, “3. Build” became “3. Build in real life” to make the move from simulation to hardware explicit in the step label. Keep that distinction visible when the physical outcome is the reason for using AR.
+### Voice in a personal reflection
+
+Let Zane be candid about an idea he doubted and a decision he pushed for. Name who took which action. In the ARRR.duino reflection, “I brought us back to the brief” gives him responsibility for intervening. “our collective commitment” gives the team credit for following through. A modest voice can make a strong claim. Preserve words such as “impactful” when the owner explains the criterion and applies it to a real choice. Automatic synonym swaps can erase deliberate emphasis.
+
+Spoken feedback often contains both a proposed sentence and an explanation of why it matters. Remove the false starts, keep the reasoning, and preserve the strength of the conclusion. Read for rhythm: a short intervention after a long setup, a frank question answered by the next sentence, or a final concrete action after an abstract claim. In short copy, carry only the meaningful distinction: “3. Build” became “3. Build in real life.” [Exact examples and scope](ARRRDUINO.md)

@@ -108,3 +108,14 @@
   .np-steps figure { width: 82.8%; }
   [data-editorial="neighbors-of-the-past"] .np-dot { width: 42px; }
 }
+
+@media screen and (min-width: 761px) {
+  /* The scaled kicker has empty space beyond its text. Bound its scrollable
+     ink at the full-width story edge without changing its Studio transform. */
+  [data-editorial="neighbors-of-the-past"] { overflow-x: clip; }
+
+  /* Reserve room for the desktop text offset only where the gutter is smaller. */
+  [data-editorial="neighbors-of-the-past"] .np-start {
+    padding-inline-end: max(0px, calc(80px - (100vw - 100%) / 2));
+  }
+}

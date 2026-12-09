@@ -68,7 +68,7 @@
 :host([project-page]) .card{background:none;overflow:visible}
 :host([project-page]) .card::before{opacity:0}
 .card::before{transition:opacity .55s ease}
-.card::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .55s ease;background:linear-gradient(180deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 55%,var(--accent)) 7%,var(--accent) 20%,var(--accent) 53%,color-mix(in srgb,var(--accent) 50%,var(--middle)) 78%,var(--middle) 100%)}
+.card::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .55s ease;background:linear-gradient(180deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 55%,var(--accent)) 7%,var(--accent) 20%,var(--accent) 53%,color-mix(in srgb,var(--accent) 50%,var(--card-detail-end,var(--middle))) 78%,var(--card-detail-end,var(--middle)) 100%)}
 :host([data-roses]) .card::after{background:linear-gradient(180deg,var(--surface) 0%,transparent 19%,transparent 67%,var(--middle) 100%),linear-gradient(100deg,#54dcdc 0%,#54dcdc 37%,#29c7d2 48%,#099fae 62%,#008c9b 86%,#008c9b 100%)}
 :host([project-page]) .card::after{opacity:1}
 :host([project-page]) .gallery-caption{opacity:0!important}
@@ -337,7 +337,7 @@
 }
 
 /* Project configuration; keep Roses fixed reference. */
-@container(max-width:760px){:host(:not([data-roses]):not([project-page])) .card::before{background:var(--mobile-base,var(--accent))}:host(:not([data-roses])[project-page]) .card::after{background:linear-gradient(180deg,var(--surface),var(--mobile-base,var(--accent)) var(--tune-top-full,34px),var(--mobile-base,var(--accent)) var(--tune-bottom-start,500px),var(--middle) 100%)}}
+@container(max-width:760px){:host(:not([data-roses]):not([project-page])) .card::before{background:var(--mobile-base,var(--accent))}:host(:not([data-roses])[project-page]) .card::after{background:linear-gradient(180deg,var(--surface),var(--mobile-base,var(--accent)) var(--tune-top-full,34px),var(--mobile-base,var(--accent)) var(--tune-bottom-start,500px),var(--card-detail-end,var(--middle)) 100%)}}
 
 /* Owner-editable spacing, scoped to project. Defaults remain V29. */
 @container(min-width:761px){

@@ -3,37 +3,76 @@
 .np-question { max-width: 960px; }
 .np-question h2 { margin: .3em 0 .65em; font: bold clamp(34px, 4.4vw, 64px)/1.07 Georgia, serif; letter-spacing: -.035em; }
 @media screen {
-  .np-question {
-    --np-question-lead: 52px;
-    --np-question-fade: clamp(42px, calc(2.86vw + 20px), 62px);
-    --np-question-top: color-mix(in srgb, var(--blue) 64%, var(--start));
-    --np-question-bottom: color-mix(in srgb, var(--blue) 55%, var(--start));
-    position: relative;
-    isolation: isolate;
+  .ed-story .np-question .ed-kicker, .np-question h2 { color: #fff; }
+
+  /* Continue the shelf's only color field through the prompt, then fade it out. */
+  .project-shelf[data-project="neighbors-of-the-past"] {
+    --np-accent: color-mix(in srgb, var(--shelf-accent) 84%, var(--project-strong));
+    --np-tail-start: calc(var(--tune-bottom-start) + var(--gradient-pull));
+    --np-tail-length: calc(var(--base-height) - var(--tune-bottom-start));
   }
-  .inline-details .np-question {
-    --np-question-lead: 0px;
-    --np-question-top: color-mix(in srgb, var(--start) 27%, transparent);
-    --np-question-bottom: color-mix(in srgb, var(--start) 48%, transparent);
+  .project-shelf[data-project="neighbors-of-the-past"].shared-shelf.expanded {
+    --gradient-pull: max(0px, calc(
+      var(--base-height) + var(--expanded-panel-offset, 0px) + var(--shelf-gradient-through, 220px)
+      - var(--tune-bottom-start) - 12px
+    ));
+  }
+  .project-shelf[data-project="neighbors-of-the-past"].shared-shelf::before {
+    background: linear-gradient(90deg,
+      var(--np-accent) 0% 37%,
+      color-mix(in srgb, var(--np-accent) 65%, var(--project-strong)) 48%,
+      color-mix(in srgb, var(--np-accent) 25%, var(--project-strong)) 62%,
+      var(--project-strong) 86% 100%
+    );
+    mask-image: linear-gradient(180deg,
+      transparent var(--tune-top-start),
+      #0003 calc(var(--tune-top-start) + (var(--tune-top-full) - var(--tune-top-start)) * .27),
+      #000b calc(var(--tune-top-start) + (var(--tune-top-full) - var(--tune-top-start)) * .66),
+      #000 var(--tune-top-full),
+      #000 var(--np-tail-start),
+      #000e calc(var(--np-tail-start) + var(--np-tail-length) * .18),
+      #000a calc(var(--np-tail-start) + var(--np-tail-length) * .42),
+      #0005 calc(var(--np-tail-start) + var(--np-tail-length) * .68),
+      #0001 calc(var(--np-tail-start) + var(--np-tail-length) * .90),
+      transparent calc(var(--np-tail-start) + var(--np-tail-length))
+    );
   }
   @media (max-width: 760px) {
-    .np-question { --np-question-lead: 34px; }
+    .project-shelf[data-project="neighbors-of-the-past"].shared-shelf::before,
+    .project-shelf[data-project="neighbors-of-the-past"].shared-shelf:has(portfolio-card[mobile-insights-open])::before {
+      background: color-mix(in srgb, var(--shelf-mobile) 84%, var(--project-strong));
+      mask-image: linear-gradient(180deg,
+        transparent var(--tune-top-start),
+        #0008 calc(var(--tune-top-start) + (var(--tune-top-full) - var(--tune-top-start)) / 3),
+        #000e calc(var(--tune-top-start) + (var(--tune-top-full) - var(--tune-top-start)) * .6667),
+        #000 var(--tune-top-full),
+        #000 var(--np-tail-start),
+        #000b calc(var(--np-tail-start) + var(--np-tail-length) * .18),
+        #0007 calc(var(--np-tail-start) + var(--np-tail-length) * .46),
+        #0003 calc(var(--np-tail-start) + var(--np-tail-length) * .74),
+        transparent calc(var(--np-tail-start) + var(--np-tail-length))
+      );
+    }
   }
-  .np-question::before {
+
+  /* Match the card's last color to the start of the standalone story. */
+  main[data-project="neighbors-of-the-past"] {
+    --np-opening-red: color-mix(in srgb, var(--blue) 84%, var(--start));
+    --np-opening-inset: 52px;
+  }
+  main[data-project="neighbors-of-the-past"] > portfolio-card { --card-detail-end: var(--np-opening-red); }
+  main[data-project="neighbors-of-the-past"] .np-question { position: relative; isolation: isolate; }
+  main[data-project="neighbors-of-the-past"] .np-question::before {
     content: "";
     position: absolute;
     z-index: -1;
     pointer-events: none;
-    inset: calc(-1 * var(--np-question-lead)) 0 calc(-1 * var(--np-question-fade) - 2px);
-    /* Paint through the project gutters without creating a scrollable box. */
-    border-image: linear-gradient(
-      transparent,
-      var(--np-question-top) var(--np-question-lead),
-      var(--np-question-bottom) calc(100% - var(--np-question-fade)),
-      transparent
-    ) 1 fill / 0 / 0 100vmax;
+    inset: calc(-1 * var(--np-opening-inset)) 0 -72px;
+    border-image: linear-gradient(var(--np-opening-red) calc(100% - 84px), transparent) 1 fill / 0 / 0 100vmax;
   }
-  .ed-story .np-question .ed-kicker, .np-question h2 { color: #fff; }
+  @media (max-width: 760px) {
+    main[data-project="neighbors-of-the-past"] { --np-opening-inset: 34px; }
+  }
 }
 .np-start { display: grid; justify-content: center; grid-template-columns: max-content minmax(0, 68ch); gap: clamp(10px, 1.2vw, 16px); align-items: center; border-top: 1px solid #3f719c55; padding-block: clamp(24px, 4vw, 48px); }
 [data-editorial="neighbors-of-the-past"] h3 { margin: 0 0 .45em; font: bold clamp(24px, 2.5vw, 36px)/1.15 Georgia, serif; }

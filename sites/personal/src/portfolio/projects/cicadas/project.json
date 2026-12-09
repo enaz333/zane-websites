@@ -306,14 +306,7 @@
           "visual": {
             "x": 105,
             "y": 0,
-            "scale": 125,
-            "review": {
-              "revision": "b0f4ac7a8ca667c67aad802d9a2a7b5a3234f5cf",
-              "issues": [
-                "overlap",
-                "responsive"
-              ]
-            }
+            "scale": 125
           }
         }
       }

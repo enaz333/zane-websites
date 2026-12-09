@@ -1,18 +1,20 @@
 [data-editorial="arrrduino"] .ar-opening {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 30%);
-  column-gap: clamp(24px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) min(40%, 456px);
+  column-gap: clamp(24px, 3vw, 44px);
   row-gap: 16px;
   align-items: center;
   margin-bottom: 32px;
 }
 [data-editorial="arrrduino"] .ar-opening-copy { max-width: 74ch; }
-[data-editorial="arrrduino"] .ar-opening-scroll { width: min(100%, 328px); height: auto; justify-self: center; }
+[data-editorial="arrrduino"] .ar-opening-art { width: 100%; }
+[data-editorial="arrrduino"] .ar-opening-scroll { width: 100%; height: auto; }
 [data-editorial="arrrduino"] .ar-opening-links {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px clamp(12px, 2vw, 24px);
+  margin-top: 10px;
 }
 [data-editorial="arrrduino"] h2 {
   margin: 0 0 18px;
@@ -62,7 +64,7 @@
   [data-editorial="arrrduino"] .ar-opening,
   [data-editorial="arrrduino"] .ar-walkthrough,
   [data-editorial="arrrduino"] .ar-section { grid-template-columns: 1fr; gap: 16px; }
-  [data-editorial="arrrduino"] .ar-opening-scroll { width: min(76%, 255px); justify-self: start; }
+  [data-editorial="arrrduino"] .ar-opening-art { width: min(100%, 390px); justify-self: start; }
   [data-editorial="arrrduino"] .ar-team-photo { width: min(46%, 168px); }
   [data-editorial="arrrduino"] .ar-walkthrough li { grid-row: auto; grid-template-rows: auto; gap: 8px; }
 }

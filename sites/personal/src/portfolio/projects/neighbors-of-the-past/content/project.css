@@ -60,7 +60,10 @@
     --np-opening-red: color-mix(in srgb, var(--blue) 84%, var(--start));
     --np-opening-inset: 52px;
   }
-  main[data-project="neighbors-of-the-past"] > portfolio-card { --card-detail-end: var(--np-opening-red); }
+  main[data-project="neighbors-of-the-past"] > portfolio-card {
+    --card-detail-accent: var(--np-opening-red);
+    --card-detail-end: var(--np-opening-red);
+  }
   main[data-project="neighbors-of-the-past"] .np-question { position: relative; isolation: isolate; }
   main[data-project="neighbors-of-the-past"] .np-question::before {
     content: "";

@@ -5,7 +5,26 @@
  const gradientThrough=panel.querySelector('[data-shelf-gradient-through]');
  function measureGradientThrough(){if(gradientThrough)slot.style.setProperty('--shelf-gradient-through',gradientThrough.getBoundingClientRect().bottom-panel.getBoundingClientRect().top+'px');}
  let open=false,closing=false;const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function updateButtons(){for(const a of card.shadowRoot.querySelectorAll('.details')){a.setAttribute('aria-expanded',String(open));a.setAttribute('aria-controls',panel.id);a.firstChild.textContent=open?'Hide project details':'Full project details';a.querySelector('.arrow').textContent=open?'↑':'↓'}}
+ function updateButtons(){
+   for(const control of card.shadowRoot.querySelectorAll('.details')){
+     const label=open?'Hide project details':'Full project details';
+     control.setAttribute('role','button');
+     control.setAttribute('aria-expanded',String(open));
+     control.setAttribute('aria-label',label+' for '+card.shadowRoot.querySelector('.card').getAttribute('aria-label'));
+     // Element references can target an ancestor tree. String IDs cannot cross this shadow boundary.
+     if('ariaControlsElements' in control)control.ariaControlsElements=[panel];
+     control.firstChild.textContent=label;
+     control.querySelector('.arrow').textContent=open?'↑':'↓';
+   }
+ }
+ // Keep the real href for modified clicks and opening the project in a new tab.
+ card.addEventListener('keydown',event=>{
+   const control=event.composedPath()[0];
+   if(event.key===' ' && control.matches?.('a.details[role="button"]') && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey){
+     event.preventDefault();
+     if(!event.repeat)control.click();
+   }
+ });
  function measure(){const h=card.getBoundingClientRect(),body=card.shadowRoot.querySelector('.card').getBoundingClientRect(),photo=card.shadowRoot.querySelector('.media').getBoundingClientRect();slot.style.setProperty('--base-height',h.height+'px');slot.style.setProperty('--card-height',body.height+'px');slot.style.setProperty('--photo-start',Math.max(0,photo.top-h.top-3)+'px');slot.style.setProperty('--photo-end',Math.max(0,photo.bottom-h.top+3)+'px');const desk=body.width>760,head=card.shadowRoot.querySelector('.copy').getBoundingClientRect(),mh=card.shadowRoot.querySelector('.mobile-title').getBoundingClientRect(),foot=card.shadowRoot.querySelector('.mobile-footer')?.getBoundingClientRect(),start=desk?body.height*.025:0,full=Math.max(start+1,Math.min(h.height-2,(desk?Math.max(0,photo.top-h.top-3):Math.max(0,mh.top-h.top-3))+(desk?-.035*body.height:0))),end=Math.max(full+1,Math.min(h.height-1,desk?photo.bottom-h.top+3+.03*body.height:Math.max(photo.bottom,foot?.height?foot.bottom:0)-h.top+3));slot.style.setProperty('--mobile-title-end',Math.max(0,mh.bottom-h.top)+'px');slot.style.setProperty('--header-end',Math.max(0,head.bottom-h.top)+'px');for(const [k,n] of [['--tune-top-start',start],['--tune-top-full',full],['--tune-bottom-start',end],['--tune-pull-target',desk?320*body.width/1440:520*body.width/390]])slot.style.setProperty(k,n+'px');}
  function ready(){if(!card.shadowRoot){requestAnimationFrame(ready);return}measure();slot.classList.add('shared-shelf');card.setAttribute('shared-field','');const obs=new ResizeObserver(measure);obs.observe(card);obs.observe(card.shadowRoot.querySelector('.media'));if(gradientThrough){measureGradientThrough();new ResizeObserver(measureGradientThrough).observe(gradientThrough);}updateButtons();slot.setExpanded=toggle;slot.dispatchEvent(new CustomEvent('portfolio-shelf-ready',{bubbles:true}))}ready();
  function toggle(value){if(value===open)return;open=value;slot.classList.toggle('expanded',open);card.toggleAttribute('inline-expanded',open);panel.classList.toggle('is-open',open);panel.inert=!open;panel.setAttribute('aria-hidden',String(!open));updateButtons();}

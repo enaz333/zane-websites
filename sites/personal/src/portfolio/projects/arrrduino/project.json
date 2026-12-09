@@ -1,7 +1,7 @@
 {
   "slug": "arrrduino",
   "title": "ARRR.duino",
-  "description": "A circuit you can understand in AR, then build on the table.",
+  "description": "An augmented reality lesson in wiring your first Arduino circuit.",
   "palette": {
     "accent": "#759B83",
     "textShade": "#4D6F62",
@@ -13,48 +13,44 @@
     {
       "src": "assets/web/website-1.png",
       "alt": "An AR circuit interface connects a virtual Arduino pin to an LED through colored nodes.",
-      "caption": "The node-based AR interface makes connections between circuit components visible.",
+      "caption": "Drag a wire between two colored connection points.",
       "fit": "contain",
       "position": "50% 50%"
     },
     {
       "src": "assets/web/website-2.png",
       "alt": "The AR circuit interface displays a warning that LED power is too high.",
-      "caption": "The interface gives feedback about an electrical issue in the circuit.",
+      "caption": "The LED warns you when it draws too much power.",
       "fit": "contain",
       "position": "50% 50%"
     },
     {
       "src": "assets/web/website-3.png",
       "alt": "A photorealistic Arduino and breadboard model displays a wired LED circuit.",
-      "caption": "A circuit is shown as an Arduino-and-breadboard reference for physical assembly.",
+      "caption": "The wiring guide shows where each jumper goes on a real breadboard.",
       "fit": "contain",
       "position": "50% 50%"
     },
     {
       "src": "assets/web/website-4.jpg",
       "alt": "Captain Duino appears beside an AR explanation of an LED.",
-      "caption": "Captain Duino introduces an electronics concept inside the AR experience.",
+      "caption": "Captain Duino introduces the LED you’ll use in your first circuit.",
       "fit": "contain",
       "position": "50% 50%"
     }
   ],
   "highlights": [
     {
-      "title": "Give the simulator an audience.",
-      "text": "I helped reframe the team’s technical idea around beginners learning to design and build a circuit."
+      "title": "A safe way to blow an LED",
+      "text": "The developers used SPICE to simulate the circuit. You could see what too much current did to an LED and try a different resistor."
     },
     {
-      "title": "Make an electrical mistake visible.",
-      "text": "The demo shows circuit behavior and LED failure without damaging a real component."
+      "title": "From headset to workbench",
+      "text": "The wiring guide showed where the jumpers went, and you could email yourself the Arduino code to run on your own board."
     },
     {
-      "title": "Keep a connection to the workbench.",
-      "text": "A realistic reference assembly could sit beside the learner’s physical electronics."
-    },
-    {
-      "title": "Agree on the learning goal before building.",
-      "text": "A shared design brief helped the team choose which features mattered when the hackathon schedule tightened."
+      "title": "A pirate in the pitch",
+      "text": "The joke that gave ARRR.duino its name made its way into our tutorial and all the way to judging. One teammate stayed in character through the presentation."
     }
   ],
   "status": "ready",
@@ -69,5 +65,16 @@
   },
   "legacyPaths": [],
   "displayFont": "Georgia, Times New Roman, serif",
-  "role": "Experience designer"
+  "role": "Experience designer",
+  "award": "Overall Gold + Best Use of MRTK · MIT Reality Hack 2022",
+  "chapters": [
+    {
+      "id": "contribution",
+      "title": "My contribution + Reflections"
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery"
+    }
+  ]
 }

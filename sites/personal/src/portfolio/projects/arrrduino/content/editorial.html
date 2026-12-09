@@ -1,9 +1,68 @@
-<section data-studio-key="v-001" class="project-page ed-story" id="project-overview" data-editorial="arrrduino"><div data-studio-key="v-002" class="ed-inner">
-<header class="ar-intro"><p data-studio-key="v-003" class="ed-kicker">MIT Reality Hack / a worked example</p><h2 data-studio-key="v-004">Make the invisible <br>connections visible.</h2><p data-studio-key="v-005">The developers arrived with an Arduino simulator in augmented reality. I helped shape it into a learning tool for beginners: who would use it, what should they understand, and why was AR useful?</p><p data-studio-key="v-006">The developers built the circuit simulation. I designed the learning journey, visual direction and the connection back to a real workbench.</p></header>
-<ol class="ar-example" aria-label="The prototype’s LED and resistor example">
-<li data-studio-key="v-007"><figure data-studio-key="v-008"><img data-studio-key="v-009" src="assets/web/website-1.png" alt="The AR prototype shows connections between an Arduino pin and an LED as colored nodes." loading="lazy"><figcaption data-studio-key="v-010" class="ed-caption">The circuit’s connections become visible in the AR view.</figcaption></figure><div data-studio-key="v-011" class="ar-step"><span data-studio-key="v-012">01</span><div data-studio-key="v-013"><h3 data-studio-key="v-014">See the connection.</h3><p data-studio-key="v-015">Place wires and components, then see how they connect. The AR view makes a small, unfamiliar circuit easier to inspect.</p></div></div></li>
-<li data-studio-key="v-016"><figure data-studio-key="v-017"><img data-studio-key="v-018" src="assets/web/website-2.png" alt="The AR interface warns that LED power is too high." loading="lazy"><figcaption data-studio-key="v-019" class="ed-caption">The prototype gives feedback when the LED receives too much power.</figcaption></figure><div data-studio-key="v-020" class="ar-step"><span data-studio-key="v-021">02</span><div data-studio-key="v-022"><h3 data-studio-key="v-023">Make an error safely.</h3><p data-studio-key="v-024">In the demo, an LED could fail without destroying a real component. Adding a resistor changed the simulated electrical behavior.</p></div></div></li>
-<li data-studio-key="v-025" class="ar-physical"><figure data-studio-key="v-026"><img data-studio-key="v-027" src="assets/web/website-3.png" alt="A realistic Arduino and breadboard reference shows the wired LED circuit." loading="lazy"><figcaption data-studio-key="v-028" class="ed-caption">A life-size reference assembly connects the virtual exercise with physical hardware.</figcaption></figure><div data-studio-key="v-029" class="ar-step"><span data-studio-key="v-030">03</span><div data-studio-key="v-031"><h3 data-studio-key="v-032">Build it on the table.</h3><p data-studio-key="v-033">The circuit could become a realistic reference placed beside actual electronics. The aim was to carry an understanding of the design into wiring the real thing. That relationship to the table was a reason to use AR.</p></div></div></li>
-</ol>
-<aside class="ar-brief"><h3 data-studio-key="v-034">A shared brief makes the hard decisions easier.</h3><div data-studio-key="v-035"><p data-studio-key="v-036">Before building, I led a design session on paper. Agreeing on the audience and learning goal helped us decide which features mattered when time ran short.</p><p data-studio-key="v-037">Captain Duino, scroll-like code panels and playful feedback gave the lesson a world of its own. The result was a focused hackathon prototype, with a clear reason for the technology and a coherent experience around it.</p></div></aside>
-</div></section>
+<section class="project-page ed-story" id="project-overview" data-editorial="arrrduino" data-studio-key="v-001">
+  <div class="ed-inner" data-studio-key="v-002">
+    <header class="ar-opening">
+      <h2 data-studio-key="v-004">Your first circuit, with a pirate for a teacher.</h2>
+      <p data-studio-key="v-005">When you’re getting started with electronics, breadboards can be confusing. Current can flow between two pins even when you can’t see a wire connecting them. At MIT Reality Hack, we built ARRR.duino to make circuits and breadboards more intuitive. We used augmented reality so you could see the path electricity takes through your circuit, then use what you learned to build it on your desk.</p>
+      <a data-studio-key="v-demo" href="https://www.youtube.com/watch?v=jdD-JX6Om2I">Watch our demo ↗</a>
+    </header>
+    <h3 class="ar-section-title" data-studio-key="v-how">How the project works</h3>
+    <ol class="ar-walkthrough" aria-label="How ARRR.duino works">
+      <li>
+        <h4 data-studio-key="v-learn-heading">1. Learn</h4>
+        <p data-studio-key="v-learn">Put on the HoloLens and meet Captain Duino. He introduces the LED and shows you which rows on the breadboard are connected.</p>
+        <img data-studio-key="v-captain" src="assets/web/website-4.jpg" loading="lazy" alt="Captain Duino stands beside an illustrated lesson about LEDs.">
+      </li>
+      <li>
+        <h4 data-studio-key="v-experiment-heading">2. Experiment</h4>
+        <p data-studio-key="v-experiment">Draw a wire from an Arduino pin to the LED. Follow the current through the breadboard, including the connections hidden beneath its surface. Move a wire and see how the path changes.</p>
+        <img data-studio-key="v-connections" src="assets/web/website-1.png" loading="lazy" alt="Colored connection points and wires show the path between the Arduino pin and LED.">
+      </li>
+      <li>
+        <h4 data-studio-key="v-build-heading">3. Build in real life</h4>
+        <p data-studio-key="v-build">Place a life-size model of your working circuit beside a real Arduino. Follow the wires jumper by jumper, then email yourself the code to run it.</p>
+        <img data-studio-key="v-027" src="assets/web/website-3.png" loading="lazy" alt="The virtual circuit laid out on an Arduino and breadboard with jumper wires.">
+      </li>
+    </ol>
+    <details class="ar-chapter" data-chapter-id="contribution" open>
+      <summary>My contribution + Reflections</summary>
+      <div class="ar-body">
+        <section class="ar-section">
+          <h3 class="ar-section-title" data-studio-key="v-laptops-heading">Laptops down</h3>
+          <div>
+            <p data-studio-key="v-laptops">On the first morning of MIT Reality Hack, teams all around us were opening their laptops. Our developers were itching to start building, too. I asked them to close theirs and sketch with me. Three hours was a lot to ask for in a time-constrained hackathon, but I was able to make the case for why it was important. By the time we opened our laptops again, we’d written a project brief that became the point of reference for nearly every design decision during the building process.</p>
+          </div>
+        </section>
+        <section class="ar-section">
+          <h3 class="ar-section-title" data-studio-key="v-audience-heading">A thoughtful experience. Not just a tech demo:</h3>
+          <div>
+            <p data-studio-key="v-audience">I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience for this experience should be and how we could use the tech to meet their actual needs.</p>
+            <p data-studio-key="v-brief">For someone just learning electronics, AR can visualize the flow of electricity that is a bit unintuitive on a traditional breadboard. A virtual circuit-building experience would allow us to teach these concepts in a way that is both much more intuitive and still directly applicable to real hardware.</p>
+            <p data-studio-key="v-direction">By taking the time to understand our audience and their needs, we were able to establish a shared direction for the tech development, user experience, and the creative assets, leading to a much more cohesive project with tangible impact in the world. Had we stuck with our original idea, we would have built an impressive tech demo that nobody would have wanted to use (a trend I see far too often at hackathons).</p>
+          </div>
+        </section>
+        <section class="ar-section">
+          <h3 class="ar-section-title" data-studio-key="v-why">Why do this in AR?</h3>
+          <div>
+            <p data-studio-key="v-workbench">Having worked on many XR projects, I’ve learned to ask whether the whole thing would work better as a website. You really need a good reason to get someone in a bulky headset. There are plenty of ways to show electricity moving through a breadboard, but what sold me on using AR was what happened next. The student could generate a photo-realistic model of the circuit they just designed, use AR to place that 3D model beside their own breadboard in real life, and then actually build it!</p>
+            <figure><img data-studio-key="v-workbench-image" src="assets/web/website-3.png" loading="lazy" alt="The completed LED circuit shown as an Arduino and breadboard with the jumper wires in place."></figure>
+          </div>
+        </section>
+        <section class="ar-section">
+          <h3 class="ar-section-title" data-studio-key="v-priority">A strong design brief helped us prioritize</h3>
+          <div>
+            <p data-studio-key="v-scope">Hackathons are heavily time constrained. As the deadline grew closer, we needed to make some hard decisions about which intended features needed to be cut. I brought us back to the brief.</p>
+            <p data-studio-key="v-lesson">I pushed our team to focus on building out the tutorial experience, adding in the Captain Duino character and implementing the pirate-themed graphics. This was a bit of a hard sell to the developers who just wanted to keep adding more and more circuit components.</p>
+            <p data-studio-key="v-impact">My argument was rooted in a simple question. What features will make our project more impactful? Investing the time to build out a complete user experience was more impactful than just making the core technology slightly more advanced. Being able to reference our shared creative vision for the project made this shift in priority seem like the obvious option.</p>
+          </div>
+        </section>
+        <section class="ar-section">
+          <h3 class="ar-section-title" data-studio-key="v-design">The value of having a designer on the team</h3>
+          <div>
+            <p data-studio-key="v-reflection">MIT Reality Hack was full of people who could build technically impressive things. There were a lot fewer people in attendance that could design a cohesive and impactful experience. Our project stood out because we could tell the judges exactly who our project was for, why they’d want to use it, and what impact it would have on them.</p>
+            <p data-studio-key="v-judges">I appreciated the trust from my team to help lead that process. I have worked with plenty of people who are not receptive to this perspective. It was our collective commitment to meeting the needs of our audience that won us the competition.</p>
+          </div>
+        </section>
+      </div>
+    </details>
+  </div>
+</section>

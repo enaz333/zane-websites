@@ -2,9 +2,14 @@
 
 Living guidance for what a project page communicates and why.
 
+## Shaping the page
+
+For each proposed section, paragraph, or visual, ask which part of the project it makes easier to understand, which contribution it makes visible, or how it does both. If several paragraphs repeat the same answer, combine them. If a contribution reads like a job title, look for the moment Zane exercised judgment. What was open to change, what did he do about it, and what could a participant or teammate do afterward? A change to a process can be the outcome even when there is no separate object to photograph.
+
+Put that evidence where the reader can use it. In Cicada Art, showing the interactive map gives the visitor something to explore. Placing a handwritten tree label and its catalog entry nearby lets the reader trace how Zane turned a collection practice into a way to credit individual trees. In ARRR.duino, the audience needs to understand the beginner’s circuit lesson before it can appreciate why Zane pushed to spend scarce development time on the tutorial. One project brings the two perspectives together through adjacent artifacts; the other gives a decision room in a reflection. A short project description can connect them in the same sentence. [Cicada Art](CICADAS.md) · [ARRR.duino](ARRRDUINO.md)
+
 ## Established direction
 
-- Start with the experience, central idea or reason the work is interesting. Give a new reader enough context to understand it, then show how it worked and the role the owner played. The right narrative order depends on the project.
 - Organize sections around meaningful ideas. Where the experience and its differentiator answer different questions, give each its own space. Introduce technology where it helps explain the mechanism, and keep the practical method beside the reason it matters. [BuildFest decisions](BUILDFEST.md)
 - In collaborative work, distinguish supporting the artist from independently leading a system or experience. Cicada Art’s four-chapter direction separates collection, art/show production, tree-credit data storytelling, and documentation; show the label → catalog → map evidence for the work Zane led. In the revised layout the interactive map appears first, followed by the evidence sequence and a separate explanation of how the shell variations informed the painting. Lead with the actual experience when that gives readers a clearer reason to study the process. This is project-specific direction, not a universal four-section template.
 - Use real participation, artifacts and credible outcomes as evidence. In a worked example, carry the same concrete case through the method and show the resulting work. Distinguish the owner’s contribution, what collaborators made, and who takes responsibility next. Do not invent facts, awards, research credentials or impact. Explain a physical constraint when it makes the work understandable: in Cicada Art, the shells’ hooked feet connect careful collection and sorting with adhesive-free placement on burlap.

@@ -16,8 +16,7 @@ class ReleaseTests(unittest.TestCase):
     def test_wrong_built_revision_stops_before_cloudflare_or_upload(self):
         with (
             patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
-                                    "CLOUDFLARE_API_TOKEN": "synthetic",
-                                    "VERIFY_PORTFOLIO_RELEASE": "true"}, clear=True),
+                                    "CLOUDFLARE_API_TOKEN": "synthetic"}, clear=True),
             patch("check_portfolio_live.built_release", side_effect=ValueError("Built portfolio revision mismatch")),
             patch.object(release, "Cloudflare") as api,
             patch.object(release.subprocess, "run") as upload,
@@ -143,6 +142,9 @@ class ReleaseTests(unittest.TestCase):
             patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a" * 32,
                                     "CLOUDFLARE_API_TOKEN": "test",
                                     "CLOUDFLARE_DOMAIN_API_TOKEN": "test-domain"}, clear=True),
+            patch("check_portfolio_live.built_release", return_value=VERSION),
+            patch("check_portfolio_live.verify"),
+            patch.object(release, "verify_portfolio_runtime"),
             patch.object(release, "active_version", side_effect=lambda a, b, slug, **kw: versions[slug]),
             patch.object(release, "check_project_routes"),
             patch.object(release, "check"),

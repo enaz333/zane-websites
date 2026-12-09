@@ -29,6 +29,8 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: 'false'
       BEFORE_SHA: ${{ inputs.baseline }}
+      PORTFOLIO_BUILD_SHA: ${{ github.sha }}
+      EXPECTED_PORTFOLIO_SHA: ${{ github.sha }}
       AFTER_SHA: ${{ github.sha }}
       MODE: ${{ inputs.mode }}
     steps:

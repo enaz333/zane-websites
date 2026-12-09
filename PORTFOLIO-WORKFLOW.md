@@ -37,7 +37,7 @@ All canonical portfolio source lives in `sites/personal/src/portfolio/`:
 | `lib/model.mjs`, `render.mjs`, `source.mjs` | Data validation, shared renderer and canonical source loading |
 | `studio-hub/index.html` | Adapted supplied editor; preserve its useful controls |
 
-Individual projects are `roses-of-the-rubble`, `cicadas`, `neighbors-of-the-past`, `social-impact-buildfest`, `arrrduino`, `moonlight-opera`, `presidio`, `tedx` and `photography`. Their public paths are `/<slug>/`; `/presidio` is retained. Photography is a gallery, separate from Photo Notes.
+Read `site/site-config.json` for the project order and each project manifest for visibility. Ready, visible projects have a public page at `/<slug>/`. Photography is a gallery, separate from Photo Notes.
 
 GitHub source is public. Private notes, original media, private project documentation, local history and unapproved PDFs do not belong here. The import audit lists which supplied files were admitted and which classes were excluded. Original private materials remain outside Git; the rollout preserves them and historical recovery in a protected archive. New private cloud originals and recovery snapshots stay in R2.
 

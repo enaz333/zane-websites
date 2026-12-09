@@ -52,5 +52,6 @@
       "bold": true,
       "kind": "custom"
     }
-  ]
+  ],
+  "hidden": true
 }

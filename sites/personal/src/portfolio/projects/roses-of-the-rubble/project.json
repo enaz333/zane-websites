@@ -54,6 +54,118 @@
       "alt": "Virtual characters displayed on a screen",
       "position": "50% 35%",
       "caption": "Virtual characters help explain the story world."
+    },
+    {
+      "src": "assets/web/arrival.jpg",
+      "alt": "A Roses of the Rubble flyer held up outside dadaLab.",
+      "caption": "A Roses of the Rubble flyer held up outside dadaLab.",
+      "width": 1450,
+      "height": 966,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/nox-mark.jpg",
+      "alt": "The Nox Corp. insignia marks the approach to the venue.",
+      "caption": "The Nox Corp. insignia marks the approach to the venue.",
+      "width": 1450,
+      "height": 966,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/ben-i.jpg",
+      "alt": "BEN-i stands under a “Fight back!” sign.",
+      "caption": "BEN-i stands under a “Fight back!” sign.",
+      "width": 966,
+      "height": 1450,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/ben-i-portrait.jpg",
+      "alt": "A visitor leans in beside BEN-i.",
+      "caption": "A visitor leans in beside BEN-i.",
+      "width": 1450,
+      "height": 1056,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/warehouse.jpg",
+      "alt": "Inside the warehouse during the build.",
+      "caption": "Inside the warehouse during the build.",
+      "width": 1450,
+      "height": 791,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/nox-props.jpg",
+      "alt": "Nox Corp. marks stenciled onto props.",
+      "caption": "Nox Corp. marks stenciled onto props.",
+      "width": 1087,
+      "height": 1450,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/electronics.jpg",
+      "alt": "A push button wired to a breadboard.",
+      "caption": "A push button wired to a breadboard.",
+      "width": 1087,
+      "height": 1450,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/lighting.jpg",
+      "alt": "Testing colored lights against the warehouse wall.",
+      "caption": "Testing colored lights against the warehouse wall.",
+      "width": 1450,
+      "height": 1088,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/valens-build.jpg",
+      "alt": "The illuminated Valens installation at the bar.",
+      "caption": "The illuminated Valens installation at the bar.",
+      "width": 1450,
+      "height": 1088,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/recruits-at-terminal.jpg",
+      "alt": "Two recruits lean over a laptop surrounded by wanted posters.",
+      "caption": "Recruits investigate a terminal surrounded by in-world graphics.",
+      "width": 1680,
+      "height": 1118,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/glenn-in-character.jpg",
+      "alt": "Glenn, with purple hair and wrist wraps, gestures to two guests.",
+      "caption": "Glenn speaks with recruits beside letters from his character’s story.",
+      "width": 1680,
+      "height": 1115,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/guests-by-wanted-posters.jpg",
+      "alt": "Two guests pose with a drink in front of Damon’s wanted poster.",
+      "caption": "Guests at Trixi’s Quarter.",
+      "width": 1680,
+      "height": 1116,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/nox-wanted-posters.jpg",
+      "alt": "Green-lit wanted posters for Trixi, Thyme, Lynx, Glenn and Damon.",
+      "caption": "Nox Corp. wanted posters introduce the cast.",
+      "width": 1680,
+      "height": 1124,
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/trixi-addresses-recruits.jpg",
+      "alt": "A crowd watches Trixi speak beside the illuminated Ben-i automaton.",
+      "caption": "Recruits gather around Trixi and Ben-i.",
+      "width": 1680,
+      "height": 821,
+      "position": "50% 50%"
     }
   ],
   "cardAspectRatio": "2:1",
@@ -95,5 +207,28 @@
       "url": "https://www.zanegio.com/roses-of-the-rubble"
     }
   ],
-  "legacyPaths": []
+  "legacyPaths": [],
+  "photography": {
+    "featured": [
+      "assets/web/hero.jpg",
+      "assets/web/actor.jpg",
+      "assets/web/puzzles.jpg",
+      "assets/web/flowers.jpg",
+      "assets/web/automaton.jpg",
+      "assets/web/virtual.jpg"
+    ],
+    "galleryEnabled": true,
+    "showCaptions": true,
+    "slideshowFit": "auto"
+  },
+  "chapters": [
+    {
+      "id": "process",
+      "title": "Process and build-out"
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery"
+    }
+  ]
 }

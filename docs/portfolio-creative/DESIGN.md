@@ -38,3 +38,5 @@ When applying the creative learning protocol to design revisions, compare actual
 See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major choices and detailed refinements, with source evidence and project scope.
 
 For collapsible project stories, the owner chose Cicada Art’s compact serif title and left-hand number as the shared chapter and gallery pattern. Keep the introduction independently visible. Center the title vertically when its subtitle is hidden. Use a translucent project-color tint on expansion so the underlying gradient continues through the header.
+
+For Roses of the Rubble, the opening uses the original raised-fist event poster as the thumbnail for the click-to-play trailer. The theater images pair a close conversation with a group scene. Give the wider crowd photo room for both the speaker and the audience. Keep the bar comparison in the build-out chapter.

@@ -19,5 +19,33 @@
     "type": "image/jpeg",
     "size": 79076,
     "url": "/portfolio-media/b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb.jpg"
+  },
+  "/portfolio-media/082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg": {
+    "key": "draft-media/arrrduino/082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg",
+    "sha256": "082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3",
+    "type": "image/jpeg",
+    "size": 116625,
+    "url": "/portfolio-media/082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg"
+  },
+  "/portfolio-media/d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg": {
+    "key": "draft-media/arrrduino/d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg",
+    "sha256": "d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56",
+    "type": "image/jpeg",
+    "size": 127167,
+    "url": "/portfolio-media/d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg"
+  },
+  "/portfolio-media/479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg": {
+    "key": "draft-media/roses-of-the-rubble/479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg",
+    "sha256": "479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4",
+    "type": "image/jpeg",
+    "size": 567251,
+    "url": "/portfolio-media/479615fffbbc41a18afcbaf59bed581259aa98655711c97be59679a59b4ef1d4.jpg"
+  },
+  "/portfolio-media/e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg": {
+    "key": "draft-media/roses-of-the-rubble/e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg",
+    "sha256": "e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130",
+    "type": "image/jpeg",
+    "size": 631981,
+    "url": "/portfolio-media/e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg"
   }
 }

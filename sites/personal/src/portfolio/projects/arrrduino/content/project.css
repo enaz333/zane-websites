@@ -1,4 +1,19 @@
-[data-editorial="arrrduino"] .ar-opening { max-width: 74ch; margin-bottom: 28px; }
+[data-editorial="arrrduino"] .ar-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30%);
+  column-gap: clamp(24px, 4vw, 64px);
+  row-gap: 16px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+[data-editorial="arrrduino"] .ar-opening-copy { max-width: 74ch; }
+[data-editorial="arrrduino"] .ar-opening-scroll { width: min(100%, 328px); height: auto; justify-self: center; }
+[data-editorial="arrrduino"] .ar-opening-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(12px, 2vw, 24px);
+}
 [data-editorial="arrrduino"] h2 {
   margin: 0 0 18px;
   font: normal clamp(32px, 4vw, 56px)/1.07 Georgia, serif;
@@ -23,6 +38,8 @@
 [data-editorial="arrrduino"] .ar-section + .ar-section { border-top: 1px solid #17363830; }
 [data-editorial="arrrduino"] .ar-section > div { max-width: 66ch; }
 [data-editorial="arrrduino"] .ar-section > h3 { margin: 0; }
+[data-editorial="arrrduino"] .ar-section-aside .ar-section-title { margin-bottom: 14px; }
+[data-editorial="arrrduino"] .ar-team-photo { display: block; width: min(100%, 188px); height: auto; }
 [data-editorial="arrrduino"] .ar-opening a { color: inherit; text-underline-offset: .2em; }
 [data-editorial="arrrduino"] .ar-walkthrough {
   display: grid;
@@ -42,7 +59,10 @@
 [data-editorial="arrrduino"] .ar-walkthrough p { margin: 0 0 6px; font-size: 17px; }
 [data-editorial="arrrduino"] .ar-walkthrough img { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) {
+  [data-editorial="arrrduino"] .ar-opening,
   [data-editorial="arrrduino"] .ar-walkthrough,
   [data-editorial="arrrduino"] .ar-section { grid-template-columns: 1fr; gap: 16px; }
+  [data-editorial="arrrduino"] .ar-opening-scroll { width: min(76%, 255px); justify-self: start; }
+  [data-editorial="arrrduino"] .ar-team-photo { width: min(46%, 168px); }
   [data-editorial="arrrduino"] .ar-walkthrough li { grid-row: auto; grid-template-rows: auto; gap: 8px; }
 }

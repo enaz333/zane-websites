@@ -16,5 +16,17 @@
     "sha256": "b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb",
     "type": "image/jpeg",
     "size": 79076
+  },
+  "projects/arrrduino/assets/web/import-082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg": {
+    "key": "draft-media/arrrduino/082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg",
+    "sha256": "082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3",
+    "type": "image/jpeg",
+    "size": 116625
+  },
+  "projects/arrrduino/assets/web/import-d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg": {
+    "key": "draft-media/arrrduino/d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg",
+    "sha256": "d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56",
+    "type": "image/jpeg",
+    "size": 127167
   }
 }

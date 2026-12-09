@@ -1,7 +1,7 @@
 {
   "slug": "arrrduino",
   "title": "ARRR.duino",
-  "description": "An augmented reality lesson in wiring your first Arduino circuit.",
+  "description": "A pirate-themed AR tool that makes learning about circuits fun and intuitive. ",
   "palette": {
     "accent": "#759B83",
     "textShade": "#4D6F62",
@@ -35,6 +35,26 @@
       "src": "assets/web/website-4.jpg",
       "alt": "Captain Duino appears beside an AR explanation of an LED.",
       "caption": "Captain Duino introduces the LED you’ll use in your first circuit.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/import-082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg",
+      "name": "Screenshot 2026-12-09 at 12.52.52 AM.png",
+      "width": 1622,
+      "height": 1054,
+      "alt": "Screenshot 2026 12 09 at 12.52.52 AM",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/import-d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg",
+      "name": "Screenshot 2026-12-09 at 12.53.09 AM.png",
+      "width": 1958,
+      "height": 844,
+      "alt": "Screenshot 2026 12 09 at 12.53.09 AM",
+      "caption": "",
       "fit": "contain",
       "position": "50% 50%"
     }
@@ -76,5 +96,56 @@
       "id": "gallery",
       "title": "Gallery"
     }
-  ]
+  ],
+  "photography": {
+    "featured": [
+      "assets/web/website-1.png",
+      "assets/web/website-2.png",
+      "assets/web/website-3.png",
+      "assets/web/website-4.jpg",
+      "assets/web/import-082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg",
+      "assets/web/import-d1d03e0234580d64ab5660920db03a8075e4f114320794298732dfa6d7c3ab56.jpg"
+    ],
+    "showCaptions": true,
+    "galleryEnabled": false,
+    "slideshowFit": "auto"
+  },
+  "editorialEdits": {
+    "v-005-t0": {
+      "base": "<p data-studio-key=\"v-005\">When you’re getting started with electronics, breadboards can be confusing. Current can flow between two pins even when you can’t see a wire connecting them. At MIT Reality Hack, we built ARRR.duino to make circuits and breadboards more intuitive. We used augmented reality so you could see the path electricity takes through your circuit, then use what you learned to build it on your desk.</p>\n@v-005-t0",
+      "text": "When you’re getting started with electronics, breadboards can be confusing. Current can be flowing between two pins even when you can’t see a wire connecting them. \n\nWe built ARRR.duino to make circuits and breadboards more intuitive. We added a pirate and built a tutorial around it to make learning fun. "
+    },
+    "v-learn-t0": {
+      "base": "<p data-studio-key=\"v-learn\">Put on the HoloLens and meet Captain Duino. He introduces the LED and shows you which rows on the breadboard are connected.</p>\n@v-learn-t0",
+      "text": "Put on the HoloLens and meet Captain Duino. He introduces the Arduino and breadboard then shows you how adding LED's and resistors can effect the circuit. "
+    },
+    "v-learn-heading-t0": {
+      "base": "<h4 data-studio-key=\"v-learn-heading\">1. Learn</h4>\n@v-learn-heading-t0",
+      "text": "1. Learn the basics"
+    },
+    "v-experiment-t0": {
+      "base": "<p data-studio-key=\"v-experiment\">Draw a wire from an Arduino pin to the LED. Follow the current through the breadboard, including the connections hidden beneath its surface. Move a wire and see how the path changes.</p>\n@v-experiment-t0",
+      "text": "Build your own custom circuits by dragging wires and adding components. Current is shown by illuminating the breadboard and the system calculates real circuit values using the SPICE library.  "
+    },
+    "v-build-t0": {
+      "base": "<p data-studio-key=\"v-build\">Place a life-size model of your working circuit beside a real Arduino. Follow the wires jumper by jumper, then email yourself the code to run it.</p>\n@v-build-t0",
+      "text": "Generate a photo-realistic model of your working circuit and place it beside a real Arduino on your desk. Follow the wires jumper by jumper and build your circuit in real life!"
+    },
+    "v-004-t0": {
+      "base": "<h2 data-studio-key=\"v-004\">Your first circuit, with a pirate for a teacher.</h2>\n@v-004-t0",
+      "text": "AR helps you see the electricity flowing in your circuit. "
+    },
+    "v-captain": {
+      "base": "<img data-studio-key=\"v-captain\" src=\"assets/web/website-4.jpg\" loading=\"lazy\" alt=\"Captain Duino stands beside an illustrated lesson about LEDs.\">",
+      "image": {
+        "src": "assets/web/import-082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg",
+        "alt": "Screenshot 2026 12 09 at 12.52.52 AM",
+        "caption": ""
+      }
+    },
+    "v-audience-t0": {
+      "base": "<p data-studio-key=\"v-audience\">I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience for this experience should be and how we could use the tech to meet their actual needs.</p>\n@v-audience-t0",
+      "text": "I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience should be and how we could use the tech to meet their real needs."
+    }
+  }
 }

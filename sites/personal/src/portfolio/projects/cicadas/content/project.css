@@ -63,6 +63,11 @@
 [data-editorial="cicadas"] .cj-words-crop img{width:183%;max-width:none;transform:translate(-29.3%,0)}
 [data-editorial="cicadas"] .cj-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#765d3f;margin:0 0 12px}
 [data-editorial="cicadas"] .cj-lineage{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;padding:0;margin:32px 0 44px}
+/* The shifted desktop Map heading's transparent box can extend past the page.
+   Contain it without moving the heading or cutting off photo-link focus outlines. */
+@media(min-width:761px){
+  [data-editorial="cicadas"] .cj-lineage{overflow:clip;overflow-clip-margin:8px}
+}
 [data-editorial="cicadas"] .cj-lineage li{position:relative;min-width:0}
 [data-editorial="cicadas"] .cj-lineage li+li::before{content:"→";position:absolute;left:-29px;top:115px;font-size:23px;color:#80603f}
 [data-editorial="cicadas"] .cj-lineage h3{font-size:30px;display:flex;gap:12px;align-items:baseline;margin-bottom:16px}

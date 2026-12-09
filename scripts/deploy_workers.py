@@ -170,7 +170,7 @@ def publish(projects, selected, *, provision=False):
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
     if not re.fullmatch(r"[a-f0-9]{32}", account) or not token:
         raise ValueError("Configure the Cloudflare account ID and Worker deploy token")
-    portfolio_release = "personal" in selected and os.environ.get("VERIFY_PORTFOLIO_RELEASE") == "true"
+    portfolio_release = "personal" in selected
     if portfolio_release:
         from check_portfolio_live import built_release
         built = built_release()

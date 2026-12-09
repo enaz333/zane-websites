@@ -38,6 +38,17 @@ test('shared renderer generates all nine project pages and excludes private inpu
   if(PDF_ENABLED)assert.doesNotMatch(renderer(source).print(c),/<cicada-tree-map/);
   assert.match(renderer(source,{offline:true}).standalone(c),/requires an HTTP server with byte-range support/);
 });
+test('homepage link previews use the opening video poster without changing project or Studio previews',async()=>{
+  const source=await loadLocal(),m=model(source),pages=renderWebsite(source,m);
+  const html=pages['index.html'],head=html.slice(0,html.indexOf('</head>'));
+  const poster=html.match(/<video\b[^>]*class="opening-video"[^>]*poster="([^"]+)"/)?.[1];
+  assert.ok(poster,'Opening video still is present');
+  const expected=new URL(poster,origin).href;
+  assert.equal(head.match(/<meta property="og:image" content="([^"]+)">/)?.[1],expected);
+  assert.equal(head.match(/<meta name="twitter:image" content="([^"]+)">/)?.[1],expected);
+  for(const [path,html] of Object.entries(pages))if(path!=='index.html')assert.doesNotMatch(html,/<meta property="og:image"/);
+  assert.doesNotMatch(renderer(source).home(m),/<meta property="og:image"/);
+});
 test('owner guard covers interface, HTML, media, recovery, PDF and every API before storage',async()=>{
   const guarded=studioHandler(async()=>null);
   for(const p of ['/video.mjs','/api/storage','/api/storage/cleanup','/api/import-video','/api/import-video-poster','','/','/api/state','/api/save','/api/import','/api/deploy','/media/projects/roses-of-the-rubble/assets/web/hero.jpg','/recovery/'+('a'.repeat(36))+'.json','/view/cicadas','/pdf/cicadas'])assert.equal((await guarded(req(p),{})).status,403);

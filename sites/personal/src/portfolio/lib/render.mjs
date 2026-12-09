@@ -98,16 +98,18 @@ export function renderer(source, options={}) {
     return [markup+'<script>'+read('site/homepage/opening.js')+'</script>',read('site/homepage/opening.css')+'\n'+read('site/homepage/tuning.css')+'\n'+tuning+'\n'+Object.entries(c.elementLayout??{}).map(([id,v])=>layoutCSS(openingElements[id],v)).join('')];
   }
   const sharedLayout=site=>{const gap=site.expandedContentGap??32;return `:root{--expanded-content-gap:${gap}px;--expanded-panel-offset:calc(clamp(-64px,-4.444444vw,-34px) + min(0px,var(--expanded-content-gap)))}.project-shelf .inline-details-inner>.project-page{padding-top:max(0px,var(--expanded-content-gap))!important}.project-shelf .inline-details.is-open{margin-top:var(--expanded-panel-offset)!important}`;};
-  function page(title,styles,body,scripts='') {return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${styles}</style></head><body>${body}${scripts?'<script>'+scripts+'</script>':''}</body></html>`;}
+  function page(title,styles,body,scripts='',head='') {return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>${head}<style>${styles}</style></head><body>${body}${scripts?'<script>'+scripts+'</script>':''}</body></html>`;}
   function standalone(c) {
     const href=options.links?.('/')??'/';const ret=`<a href="${href}#${esc(c.slug)}">← Return to projects</a>`;
     return page(c.title,css('detail')+css('gallery')+localCSS(c),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'&&!c.palette.custom?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component());
   }
-  function home(m,{section='full',includeDrafts=false,selected=null}={}) {
+  function home(m,{section='full',includeDrafts=false,selected=null,shareURL=null}={}) {
     const active=m.site.projectOrder.map(slug=>m.projects.find(c=>c.slug===slug)).filter(c=>c.status==='ready'&&(!c.hidden||c.slug===selected)||includeDrafts&&c.status==='draft');
     const [intro,introCSS]=section==='projects'||selected?['','']:opening(m.opening);
     const body=selected?shelf(m.projects.find(c=>c.slug===selected)):`<main class="home" id="home">${intro}${section==='opening'?'':read('site/homepage/work-heading.html')+active.map(shelf).join('')+read('site/homepage/footer.html')}</main>`;
-    return page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS());
+    const image=shareURL&&esc(new URL(media('site/homepage/'+m.opening.poster),shareURL).href);
+    const head=image?`<meta property="og:type" content="website"><meta property="og:title" content="${esc(m.site.title)}"><meta property="og:url" content="${esc(shareURL)}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">`:'';
+    return page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS(),head);
   }
   function print(c) {
     const cover=c.pdf.coverImages;const meta=metadata(c).filter(row=>row.text).map(row=>(row.label?(row.bold!==false?`<strong>${esc(row.label)}:</strong> `:esc(row.label)+': '):'')+esc(row.text)).join('<br>');
@@ -119,7 +121,7 @@ export function renderer(source, options={}) {
   return {home,standalone,print,card,shelf,editorial,component,opening};
 }
 export function renderWebsite(source,m=model(source),options={}) {
-  validateModel(m,source);const r=renderer(source,options),out={'index.html':r.home(m)};
+  validateModel(m,source);const r=renderer(source,options),out={'index.html':r.home(m,{shareURL:'https://zanegiordano.com/'})};
   for(const c of m.projects)if(c.status==='ready'&&!c.hidden)out[c.slug+'/index.html']=r.standalone(c);
   return out;
 }

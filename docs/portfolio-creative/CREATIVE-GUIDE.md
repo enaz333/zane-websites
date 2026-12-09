@@ -4,8 +4,14 @@ Living, portfolio-only guidance. The owner approved agent-maintained learning fr
 
 ## Creative direction
 
+The portfolio communicates Zane’s skills as a designer through the work itself. Begin every project outline with two reader questions:
+
+- **What is the project?** Give a newcomer the clearest, shortest account that still explains the work fully enough to picture it. What was made, who encountered it, and what could they see, do, or understand?
+- **What did Zane contribute?** Identify the interesting choice he made, the part of the process or system it affected, and how it moved the work forward. Give collaborators credit for what they brought to the result.
+
+Use these questions to decide what to include, in what order, and where to spend space. They can meet in a single image and caption, a short paragraph, or a longer account of a decision. Let the work determine the balance. At review, ask what a first-time reader could now explain about the project and what specific contribution they could attribute to Zane. [Applying the two questions to a page](STORYTELLING.md#shaping-the-page)
+
 - Each project should have its own identity, rooted in the subject, its actual story and materials. Carry forward the reasoning, not the layout. Shared website components and accessibility contracts remain intact unless explicitly changed.
-- Make the work and its interesting ideas lead. The presentation should help a reader understand and experience the subject, not advertise the designer or show off the interface.
 - Learn both the large creative decisions made with agents and the small deliberate adjustments made by the owner in Studio. Repeated subtle corrections matter.
 - Explicit current owner direction wins over prior learned preferences. Distinguish confirmed directions, emerging observations, and local decisions. No unverified interpretation is a hard rule.
 - See [COPY.md](COPY.md), [DESIGN.md](DESIGN.md), and [STORYTELLING.md](STORYTELLING.md). Read the existing [writing guide](../../sites/personal/src/portfolio/editorial/WRITING-GUIDE.md), [layout guide](../../sites/personal/src/portfolio/editorial/LAYOUT-GUIDE.md), [technical preferences](../../sites/personal/src/portfolio/editorial/PREFERENCES.md) and design-system contracts as applicable. Do not silently revise those contracts.

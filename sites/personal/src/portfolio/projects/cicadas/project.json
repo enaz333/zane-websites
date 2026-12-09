@@ -321,7 +321,7 @@
     },
     "v-043-t0": {
       "base": "<p data-studio-key=\"v-043\">I sorted each tub, setting aside shells with broken legs and meticulously flipping the intact ones upright so Diego could easily place each shell exactly where he wanted. The little hooks on their feet grip the burlap: no glue, adhesives, or pins needed. The entire painting is fully organic.</p>\n@v-043-t0",
-      "text": "Each cicadas needed to be sorted by hand, setting aside ones with broken legs and meticulously flipping the intact ones upright onto a tray so that Diego could easily pick one up and place it exactly where he wanted. The little hooks on their feet grip the burlap: no glue, adhesives, or pins needed. The entire painting is fully organic.\n\nEach shell was touched by human hands five individual times in order to become a part of the painting: 1- When we collected it off the tree. 2- When we dried it. 3- When we sorted it. 4- When we flipped it. 5- When it was placed on the canvas. If its tiny legs broke at any point in the process, we had to throw it away."
+      "text": "Each cicadas needed to be sorted by hand, setting aside ones with broken legs and meticulously flipping the intact ones upright onto a tray so that Diego could easily pick one up and place it exactly where he wanted. The little hooks on their feet grip the burlap: no glue, adhesives, or pins needed. The entire painting is fully organic.\n\nEach shell was touched by human hands five individual times in order to become a part of the painting: \n1- When we collected it off the tree. 2- When we dried it. 3- When we sorted it. 4- When we flipped it. 5- When it was placed on the canvas. \nIf its tiny legs broke at any point in that process, we had to throw it away."
     },
     "v-052-t0": {
       "base": "<figcaption data-studio-key=\"v-052\">Coffee gave the burlap its color.</figcaption>\n@v-052-t0",
@@ -338,6 +338,58 @@
     "v-137-t0": {
       "base": "<figcaption data-studio-key=\"v-137\">Give visitors a way back to the source.</figcaption>\n@v-137-t0",
       "text": "A map graphic that became a part of the gallery show"
+    },
+    "v-017-t0": {
+      "base": "<figcaption data-studio-key=\"v-017\">Our collection process, on film.</figcaption>\n@v-017-t0",
+      "text": "Video shot and edited by me."
+    },
+    "v-080-t0": {
+      "base": "<p data-studio-key=\"v-080\">I designed and built the exhibition around Diego’s art in The LINE’s ballroom, bringing Populous and smaller studies together with our documentation and collection records.</p>\n@v-080-t0",
+      "text": "We designed and built the exhibition around the cicada painting in The LINE’s ballroom, bringing Populous and smaller studies together with our documentation and collection records."
+    },
+    "v-092": {
+      "base": "<figcaption data-studio-key=\"v-092\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 5,
+            "y": 0,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-092-t0": {
+      "base": "<figcaption data-studio-key=\"v-092\">Diego with Populous.</figcaption>\n@v-092-t0",
+      "text": "Diego making sure Populous had the perfect lighting on it."
+    },
+    "v-087": {
+      "base": "<img data-studio-key=\"v-087\" src=\"assets/web/story/bellhop.jpg\" alt=\"A small cicada-shell study hangs from a brass hotel luggage cart.\" loading=\"lazy\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": -21,
+            "y": 0,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-091": {
+      "base": "<img data-studio-key=\"v-091\" src=\"assets/web/story/populous.jpg\" alt=\"Diego kneels beside Populous on its stand in front of the ballroom windows.\" loading=\"lazy\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": -15,
+            "y": 0,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-094-t0": {
+      "base": "<figcaption data-studio-key=\"v-094\">At a different show, we had a little fun: the band Too Many Insects played a concert in front of Co-Emergence.</figcaption>\n@v-094-t0",
+      "text": "At a different show, we had a little fun: the band 2M4ny1ns3ctz (aka: Too Many Insects) played a concert in front of Co-Emergence."
     }
   }
 }

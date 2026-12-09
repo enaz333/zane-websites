@@ -295,7 +295,7 @@
  :host([data-roses]:not([project-page])) .card::before{background:linear-gradient(180deg,#007e91 0px,#007e91 var(--mobile-title-end,72px),#29c6d4 calc(var(--photo-start,85px) + (var(--photo-end,315px) - var(--photo-start,85px))*.22),#54dcdc calc(var(--photo-start,85px) + (var(--photo-end,315px) - var(--photo-start,85px))*.52),#54dcdc calc(var(--photo-end,315px) - 12px),#008397 calc(var(--photo-end,315px) + 24px),#007e91 var(--tune-bottom-start,490px),#54dcdc calc(var(--tune-bottom-start,490px) + 160px))}
  :host([data-roses][project-page]) .card::after{background:linear-gradient(180deg,var(--surface),transparent var(--tune-top-full,34px),transparent calc(100% - 1px),var(--middle)),linear-gradient(180deg,#007e91 0px,#007e91 var(--mobile-title-end,72px),#29c6d4 calc(var(--photo-start,85px) + (var(--photo-end,315px) - var(--photo-start,85px))*.22),#54dcdc calc(var(--photo-start,85px) + (var(--photo-end,315px) - var(--photo-start,85px))*.52),#54dcdc calc(var(--photo-end,315px) - 12px),#008397 calc(var(--photo-end,315px) + 24px),#007e91 var(--tune-bottom-start,490px),#54dcdc calc(var(--tune-bottom-start,490px) + 160px))}
  :host(:not([data-roses]):not([project-page])) .card::before{background:color-mix(in srgb,var(--accent) 54%,#18383b)}
- :host(:not([data-roses])[project-page]) .card::after{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--accent) 54%,#18383b) 10%,color-mix(in srgb,var(--accent) 54%,#18383b) 85%,var(--middle))}
+ :host(:not([data-roses])[project-page]) .card::after{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--accent) 54%,#18383b) 10%,color-mix(in srgb,var(--accent) 54%,#18383b) 85%,var(--card-detail-end,var(--middle)))}
  :host([data-roses][mobile-insights-open]:not([shared-field])) .card::before{background:linear-gradient(180deg,#007e91 0%,#00889b 55%,#007e91 90%,#54dcdc 100%)}
 }
 
@@ -337,7 +337,7 @@
 }
 
 /* Project configuration; keep Roses fixed reference. */
-@container(max-width:760px){:host(:not([data-roses]):not([project-page])) .card::before{background:var(--mobile-base,var(--accent))}:host(:not([data-roses])[project-page]) .card::after{background:linear-gradient(180deg,var(--surface),var(--mobile-base,var(--accent)) var(--tune-top-full,34px),var(--mobile-base,var(--accent)) var(--tune-bottom-start,500px),var(--middle) 100%)}}
+@container(max-width:760px){:host(:not([data-roses]):not([project-page])) .card::before{background:var(--mobile-base,var(--accent))}:host(:not([data-roses])[project-page]) .card::after{background:linear-gradient(180deg,var(--surface),var(--mobile-base,var(--accent)) var(--tune-top-full,34px),var(--mobile-base,var(--accent)) var(--tune-bottom-start,500px),var(--card-detail-end,var(--middle)) 100%)}}
 
 /* Owner-editable spacing, scoped to project. Defaults remain V29. */
 @container(min-width:761px){

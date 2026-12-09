@@ -28,3 +28,5 @@ Use a genuine alternative to give a choice stakes. Who would have used the origi
 **Personal Photography:** [The updated manifest](https://github.com/enaz333/zane-websites/blob/1da0e0b22ebd3c17428be13c57eb80654ad2c52d/sites/personal/src/portfolio/projects/photography/project.json) moves from a simple selection of photographs toward what carrying a camera changes about the author's behavior, how documentation expresses care, and how photographs accrue meaning. The photos and link to Photo Notes support that narrative. This is an example of framing an artistic practice through its personal significance rather than a universal structure for portfolio projects.
 
 See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major choices and detailed refinements, with source evidence and project scope.
+
+For Neighbors of the Past, the owner wanted the City’s question up front and the design reasoning concentrated in the blue-dot paragraph. Follow one neighbor through the prototype so each screen can carry a short player action. Introduce optional features after that first story is complete.

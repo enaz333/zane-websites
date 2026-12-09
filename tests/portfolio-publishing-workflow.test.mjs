@@ -1,8 +1,9 @@
+import {editorSource} from './portfolio-editor.fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
-import {loadLocal,portfolioRoot} from '../scripts/build_portfolio.mjs';
+import {portfolioRoot} from '../scripts/build_portfolio.mjs';
 import {studioHandler} from '../workers/portfolio-studio.mjs';
 import {merge,model} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {publicRegistry} from '../sites/personal/src/portfolio/lib/visual.mjs';
@@ -11,7 +12,7 @@ const origin='https://zanegiordano.com',handler=studioHandler(async()=>true);
 const req=(path,data,canonical=true)=>new Request(origin+'/studio'+path,{headers:{'X-Portfolio-Canonical':canonical?'1':'0',...(data?{Origin:origin,'X-Portfolio-Studio':'1','Content-Type':'application/json'}:{})},...(data?{method:'POST',body:JSON.stringify(data)}:{})});
 const state=async env=>(await handler(req('/api/state?canonical=1'),env)).json();
 const payload=s=>({revision:s.revision,sourceCommit:s.sourceCommit,projects:structuredClone(s.projects),order:s.order,opening:structuredClone(s.opening),layout:s.layout});
-async function fixture(){const source=await loadLocal();source.commit='a'.repeat(40);return {PORTFOLIO_DATA:new MemoryBucket(),PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},PORTFOLIO_GITHUB_TOKEN:'synthetic'};}
+async function fixture(){const source=await editorSource();source.commit='a'.repeat(40);return {PORTFOLIO_DATA:new MemoryBucket(),PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},PORTFOLIO_GITHUB_TOKEN:'synthetic'};}
 async function mockPublishing(run,{interrupt=false,failed=false,merged=false}={}){
  const old=globalThis.fetch,calls=[];let prCreated=false,fail=interrupt,prCount=0,commitCount=0;const refs=new Map();
  globalThis.fetch=async(url,options)=>{

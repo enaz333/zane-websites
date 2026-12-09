@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadLocal} from '../scripts/build_portfolio.mjs';
+import {editorSource} from './portfolio-editor.fixture.mjs';
 import {model,merge,gallerySettings} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
 import {inlineText} from '../sites/personal/src/portfolio/lib/text.mjs';
 import {eligible} from '../scripts/studio_auto_publish.mjs';
-const source=await loadLocal(),base=model(source);
+const source=await editorSource(),base=model(source);
 const payload=m=>({projects:m.projects,order:m.site.projectOrder,opening:m.opening});
 
 test('line breaks and emphasis render as bounded text while HTML stays escaped',()=>{

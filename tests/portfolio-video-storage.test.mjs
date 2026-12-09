@@ -65,7 +65,11 @@ test('video plus poster can preview, save privately, recover and publish only se
  };
  const proposed=await handler(request('/api/deploy',{revision:saved.revision}),env);assert.equal(proposed.status,200,await proposed.clone().text());
  const publishedMedia=JSON.parse(proposedTree.tree.find(x=>x.path===prefix+'media.json').content);
- assert.equal(Object.keys(publishedMedia).length,3);assert(publishedMedia['site/homepage/'+saved.opening.video]);assert(publishedMedia['site/homepage/'+saved.opening.poster]);
+ const original=JSON.parse(before.files['media.json']);
+ const retained=Object.keys(original).filter(path=>original[path].key.startsWith('published/')||
+  Object.entries(after.files).some(([file,text])=>file!=='media.json'&&text.includes(path.replace(/^projects\/[^/]+\/|^site\/homepage\//,''))));
+ const expected=new Set([...retained,'site/homepage/'+saved.opening.video,'site/homepage/'+saved.opening.poster]);
+ assert.deepEqual(new Set(Object.keys(publishedMedia)),expected);assert(publishedMedia['site/homepage/'+saved.opening.video]);assert(publishedMedia['site/homepage/'+saved.opening.poster]);
  assert(!JSON.stringify(proposedTree).includes('private/originals/'));
  }finally{globalThis.fetch=previousFetch;}
  const second=payload(saved);second.opening.title+=' · recovery test';await handler(request('/api/save',second),env);

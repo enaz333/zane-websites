@@ -1,3 +1,4 @@
+import {editorSource} from './portfolio-editor.fixture.mjs';
 import {PDF_ENABLED} from '../sites/personal/src/portfolio/lib/features.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {loadLocal,portfolioRoot} from '../scripts/build_portfolio.mjs';
-import {model,merge,validateModel} from '../sites/personal/src/portfolio/lib/model.mjs';
+import {model,merge,validateModel,gallerySettings} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderer,renderWebsite} from '../sites/personal/src/portfolio/lib/render.mjs';
 import {studioHandler,context} from '../workers/portfolio-studio.mjs';
 import {rangedObject,sanitizeJPEG,publicObject} from '../workers/portfolio-storage.mjs';
@@ -18,7 +19,7 @@ import {MemoryBucket} from './portfolio-bucket.fixture.mjs';
 const origin='https://zanegiordano.com';
 const req=(p,data,headers={})=>new Request(origin+'/studio'+p,data===undefined?{headers}:{method:'POST',headers:{Origin:origin,'X-Portfolio-Studio':'1','Content-Type':'application/json',...headers},body:JSON.stringify(data)});
 const handler=studioHandler(async()=> 'synthetic-owner');
-async function fixture() {const source=await loadLocal();source.commit='a'.repeat(40);const bucket=new MemoryBucket();return {PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)}};}
+async function fixture() {const source=await editorSource();source.commit='a'.repeat(40);const bucket=new MemoryBucket();return {PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)}};}
 async function getState(env) {const r=await handler(req('/api/state'),env);assert.equal(r.status,200);return r.json();}
 const payload=s=>({revision:s.revision,order:s.order,projects:s.projects,opening:s.opening,layout:s.layout});
 
@@ -166,7 +167,7 @@ test('streamed website ZIP has relative navigation and valid CRCs',async()=>{
 
 function syntheticPhotography(p){
   const gallery=['10','20','01'].map(id=>({src:'assets/web/photography/p'+id+'-large.webp',thumbSrc:'assets/web/photography/p'+id+'-thumb.webp',name:id+'.webp',alt:'Test photograph '+id,caption:'',width:1280,height:1920,fit:'contain'}));
-  return {...p,chapters:undefined,gallery,photography:{featured:[gallery[1].src,gallery[0].src],showCaptions:false}};
+  return {...p,photoPlacements:undefined,elementLayout:undefined,chapters:undefined,gallery,photography:{featured:[gallery[1].src,gallery[0].src],showCaptions:false}};
 }
 test('Photography renders the complete library separately from the featured order',async()=>{
   const source=await loadLocal(),m=model(source),live=m.projects.find(x=>x.slug==='photography'),p=syntheticPhotography(live);
@@ -182,7 +183,7 @@ test('Photography renders the complete library separately from the featured orde
   assert.deepEqual(p.gallery.map(x=>x.src),old);
   const featured=p.photography.featured.slice();p.gallery.reverse();assert.deepEqual(p.photography.featured,featured);
   const moved=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);assert.deepEqual(moved.gallery.map(x=>x.src),featured.map(x=>'/photography/'+x));
-  const defaults=m.projects.find(project=>project.slug!=='photography'&&!project.photography);
+  const defaults={...m.projects.find(project=>project.slug!=='photography')};delete defaults.photography;
   const defaultCard=JSON.parse(r.card(defaults).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
   assert.equal(defaultCard.gallery.length,defaults.gallery.length);
 });
@@ -203,21 +204,21 @@ test('Photography Studio script parses and exposes scoped photo controls',async(
 test('Cicada chapters keep card curation independent from Studio-managed documentation',async()=>{
   const source=await loadLocal(),m=model(source),c=m.projects.find(p=>p.slug==='cicadas'),r=renderer(source);
   const card=JSON.parse(r.card(c).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
-  assert.equal(card.gallery.length,c.photography.featured.length);
+  c.photography=gallerySettings(c);assert.equal(card.gallery.length,c.photography.featured.length);
   c.chapters.forEach(ch=>delete ch.visible);c.photography.galleryEnabled=true;
   const galleryBody=html=>html.split('data-project-gallery')[1].split('</details>')[0];
   const story=r.editorial(c),docs=galleryBody(story);
   assert.equal((story.match(/<details class="cj-chapter"/g)||[]).length,4);
   assert.ok(story.includes('<cicada-tree-map archive-url='));
   assert.equal((docs.match(/data-photo-open/g)||[]).length,c.gallery.length);
-  assert.ok(!docs.includes('/cicadas/assets/web/website-1.jpg'));
+  for(const image of c.gallery){const placement=c.photoPlacements?.['grid:'+image.src]??image;assert.ok(docs.includes(source.assets['projects/cicadas/'+placement.src].url));}
   const draft=structuredClone(c);draft.gallery.reverse();draft.photography.showCaptions=false;
   assert.equal(JSON.parse(r.card(draft).match(/<script type="application\/json">(.*?)<\/script>/s)[1]).gallery[0].src,card.gallery[0].src);
   assert.ok(!galleryBody(r.editorial(draft)).includes('data-caption='));
   const offline=renderer(source,{offline:true}).editorial(c);
   assert.ok(offline.includes('byte-range'));assert.ok(offline.includes("customElements.get('cicada-chapters')"));
   assert.ok(!offline.includes('type="module"'));
-  const bad=structuredClone(m);bad.projects.find(p=>p.slug==='cicadas').gallery[3].thumbSrc='../../private/original.jpg';
+  const bad=structuredClone(m);bad.projects.find(p=>p.slug==='cicadas').gallery[0].thumbSrc='../../private/original.jpg';
   assert.throws(()=>validateModel(bad,source));
 });
 

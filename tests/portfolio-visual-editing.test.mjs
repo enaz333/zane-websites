@@ -1,3 +1,4 @@
+import {editorSource} from './portfolio-editor.fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
 import {eligible} from '../scripts/studio_auto_publish.mjs';
 import {studioHandler} from '../workers/portfolio-studio.mjs';
 import {MemoryBucket} from './portfolio-bucket.fixture.mjs';
-const source=await loadLocal(),base=model(source),prefix='sites/personal/src/portfolio/';
+const source=await editorSource(),base=model(source),prefix='sites/personal/src/portfolio/';
 const payload=m=>({projects:m.projects,order:m.site.projectOrder,opening:m.opening});
 const cicada=m=>m.projects.find(p=>p.slug==='cicadas');
 cicada(base).chapters.forEach(ch=>delete ch.visible);
@@ -94,13 +95,24 @@ test('canonical saved overrides render as edits while an unedited fixture preser
 test('visual adjustments and compact review records round-trip through trusted eligibility',async()=>{
  const {visualReviewQueue}=await import('../sites/personal/src/portfolio/lib/alignment.mjs');
  const {layoutDeclarations}=await import('../sites/personal/src/portfolio/lib/visual.mjs');
- const m=structuredClone(base),p=cicada(m),id=Object.keys(registry).find(id=>registry[id].kind==='image');
+ // Keep the real portfolio's existing edits, including reviews on other projects.
+ const source=await loadLocal(),path='projects/cicadas/content/editorial.html',id='v-fixture-review';
+ source.files[path]+='<p data-studio-key="v-fixture-review">Review fixture</p>';
+ const entry=publicRegistry(source.files[path])[id],baseline=model(source),owner=cicada(baseline);
+ const oldMobile={x:4,y:-1,scale:100,review:{revision:'a'.repeat(40),issues:['responsive']}};
+ owner.editorialEdits??={};
+ owner.editorialEdits[id]={base:entry.base,layout:{mobile:{visual:oldMobile}}};
+ source.files['projects/cicadas/project.json']=JSON.stringify(owner,null,2)+'\n';
+ const previous=visualReviewQueue(baseline),m=model(source),p=cicada(m);
  const old={x:2,y:-3,scale:103},review={revision:'b'.repeat(40),issues:['overlap','responsive']};
  const visual={x:37,y:12,scale:108,review};
- p.editorialEdits={...p.editorialEdits,[id]:{base:registry[id].base,layout:{desktop:{...old,visual},mobile:old}}};
+ p.editorialEdits[id].layout.desktop={...old,visual};
  const merged=merge(source,payload(m)),files=changedFiles(merged,source),after={...source,files:{...source.files,...files}};
  assert(eligible(source,after,Object.keys(files).map(p=>prefix+p)));
- assert.deepEqual(visualReviewQueue(model(after)),[{project:p.slug,id,device:'desktop',x:37,y:12,scale:108,...review}]);
+ const isAdded=r=>r.project===p.slug&&r.id===id&&r.device==='desktop';
+ const queue=visualReviewQueue(model(after));
+ assert.deepEqual(queue.filter(isAdded),[{project:p.slug,id,device:'desktop',x:37,y:12,scale:108,...review}]);
+ assert.deepEqual(queue.filter(r=>!isAdded(r)),previous);
  assert.equal(layoutDeclarations(old),'margin-inline-start:2%!important;max-inline-size:98%!important;margin-block-start:-3px!important;zoom:1.03;');
  assert(layoutDeclarations({...old,visual}).startsWith(layoutDeclarations(old)));
  assert.doesNotMatch(layoutDeclarations({visual}),/margin|zoom|max-inline-size/);
@@ -112,5 +124,5 @@ test('visual adjustments and compact review records round-trip through trusted e
  p.editorialEdits[id].layout.desktop.visual=visual;
  p.editorialEdits[wrapper]={base:registry[wrapper].base,layout:{desktop:{visual}}};
  assert.throws(()=>merge(source,payload(m)),/content element/);delete p.editorialEdits[wrapper];
- delete p.editorialEdits[id].layout.desktop.visual;assert.deepEqual(visualReviewQueue(m),[]);assert.deepEqual(p.editorialEdits[id].layout.desktop,old);
+ delete p.editorialEdits[id].layout.desktop.visual;assert.deepEqual(visualReviewQueue(merge(after,payload(m))),previous);assert.deepEqual(p.editorialEdits[id].layout.desktop,old);
 });

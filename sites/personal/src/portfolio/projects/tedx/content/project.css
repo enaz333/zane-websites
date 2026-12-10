@@ -1,7 +1,4 @@
-[data-project="tedx"] {
-  --gallery-surface: #f3deda;
-  --tedx-opening-red: #96312d;
-}
+[data-project="tedx"] { --gallery-surface: #f3deda; }
 
 [data-editorial="tedx"] {
   --tedx-gap: clamp(24px, 4vw, 60px);
@@ -21,37 +18,7 @@
   align-items: start;
 }
 @media screen {
-  [data-editorial="tedx"] .tedx-opening-lead { color: #fff; margin-bottom: 44px; }
-  .project-shelf[data-project="tedx"].shared-shelf.expanded {
-    --tedx-panel-start: calc(var(--base-height) + var(--expanded-panel-offset, 0px));
-    --tedx-tail-start: calc(var(--tedx-panel-start) + var(--shelf-gradient-through, 220px));
-    --tedx-card-field: linear-gradient(90deg, var(--shelf-accent) 37%, var(--shelf-strong) 86%);
-  }
-  .project-shelf[data-project="tedx"].shared-shelf.expanded::before {
-    background:
-      linear-gradient(180deg, transparent var(--tedx-panel-start), var(--tedx-opening-red) calc(var(--tedx-panel-start) + 30px)),
-      var(--tedx-card-field);
-    mask-image: linear-gradient(
-      transparent var(--tune-top-start, 0px),
-      #000 var(--tune-top-full, 85px),
-      #000 calc(var(--tedx-tail-start) + 6px),
-      transparent calc(var(--tedx-tail-start) + 44px)
-    );
-  }
-  main[data-project="tedx"] > portfolio-card {
-    --card-detail-accent: var(--tedx-opening-red);
-    --card-detail-end: var(--tedx-opening-red);
-  }
-  main[data-project="tedx"] .tedx-opening-lead { position: relative; isolation: isolate; }
-  main[data-project="tedx"] .tedx-opening > figure { position: relative; z-index: 1; }
-  main[data-project="tedx"] .tedx-opening-lead::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    inset: -52px 0 -44px;
-    border-image: linear-gradient(var(--tedx-opening-red) calc(100% - 38px), transparent) 1 fill / 0 / 0 100vmax;
-  }
+  .inline-details [data-editorial="tedx"] .tedx-opening h2 { color: #fff; }
 }
 [data-editorial="tedx"] .tedx-intro {
   grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
@@ -146,8 +113,4 @@
   [data-editorial="tedx"] .tedx-experience-pair { gap: 14px; grid-template-columns: 1.1fr 1fr; }
   [data-editorial="tedx"] .tedx-artifacts > figure:last-child { max-width: 340px; justify-self: center; }
   [data-editorial="tedx"] .tedx-discomfort-poster { width: min(85%, 350px); }
-}
-@media screen and (max-width: 760px) {
-  .project-shelf[data-project="tedx"].shared-shelf.expanded { --tedx-card-field: var(--shelf-mobile); }
-  main[data-project="tedx"] .tedx-opening-lead::before { top: -34px; }
 }

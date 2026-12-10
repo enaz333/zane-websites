@@ -42,3 +42,5 @@ For collapsible project stories, the owner chose Cicada Art’s compact serif ti
 For Roses of the Rubble, the opening uses the original raised-fist event poster as the thumbnail for the click-to-play trailer. The theater images pair a close conversation with a group scene. Give the wider crowd photo room for both the speaker and the audience. Keep the bar comparison in the build-out chapter.
 
 For Neighbors of the Past, use white for both the City of Austin attribution and its question. Carry the card’s red through the prompt as one continuous field, then ease into the neutral backdrop for the dark blue-dot explanation. A separate dark overlay behind the question created a visible band in the homepage shelf, even when the overlay itself faded at the bottom.
+
+For TEDx, stack the two event series beside the creative director story. Give each organization its own heading and use the space for more readable dates and themes. On desktop, give the prose column slightly more width than the list. The white opening heading and first paragraph sit on the red field, which fades before the remaining copy.

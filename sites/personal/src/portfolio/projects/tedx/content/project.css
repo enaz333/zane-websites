@@ -1,4 +1,7 @@
-[data-project="tedx"] { --gallery-surface: #f3deda; }
+[data-project="tedx"] {
+  --gallery-surface: #f3deda;
+  --tedx-opening-red: #96312d;
+}
 
 [data-editorial="tedx"] {
   --tedx-gap: clamp(24px, 4vw, 60px);
@@ -13,8 +16,45 @@
   align-items: center;
   gap: var(--tedx-gap);
 }
-[data-editorial="tedx"] .tedx-opening { grid-template-columns: 0.9fr 1.1fr; }
+[data-editorial="tedx"] .tedx-opening {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+}
+@media screen {
+  [data-editorial="tedx"] .tedx-opening-lead { color: #fff; margin-bottom: 44px; }
+  .project-shelf[data-project="tedx"].shared-shelf.expanded {
+    --tedx-panel-start: calc(var(--base-height) + var(--expanded-panel-offset, 0px));
+    --tedx-tail-start: calc(var(--tedx-panel-start) + var(--shelf-gradient-through, 220px));
+    --tedx-card-field: linear-gradient(90deg, var(--shelf-accent) 37%, var(--shelf-strong) 86%);
+  }
+  .project-shelf[data-project="tedx"].shared-shelf.expanded::before {
+    background:
+      linear-gradient(180deg, transparent var(--tedx-panel-start), var(--tedx-opening-red) calc(var(--tedx-panel-start) + 30px)),
+      var(--tedx-card-field);
+    mask-image: linear-gradient(
+      transparent var(--tune-top-start, 0px),
+      #000 var(--tune-top-full, 85px),
+      #000 calc(var(--tedx-tail-start) + 6px),
+      transparent calc(var(--tedx-tail-start) + 44px)
+    );
+  }
+  main[data-project="tedx"] > portfolio-card {
+    --card-detail-accent: var(--tedx-opening-red);
+    --card-detail-end: var(--tedx-opening-red);
+  }
+  main[data-project="tedx"] .tedx-opening-lead { position: relative; isolation: isolate; }
+  main[data-project="tedx"] .tedx-opening > figure { position: relative; z-index: 1; }
+  main[data-project="tedx"] .tedx-opening-lead::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: -52px 0 -44px;
+    border-image: linear-gradient(var(--tedx-opening-red) calc(100% - 38px), transparent) 1 fill / 0 / 0 100vmax;
+  }
+}
 [data-editorial="tedx"] .tedx-intro {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
   align-items: start;
   padding-block: var(--tedx-gap);
   margin-top: var(--tedx-gap);
@@ -30,29 +70,28 @@
 }
 [data-editorial="tedx"] .tedx-program {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-content: start;
-  gap: 12px 20px;
+  gap: clamp(19px, 2.4vw, 32px);
 }
 [data-editorial="tedx"] .tedx-program h3 {
   margin: 0;
   padding-bottom: 9px;
   border-bottom: 1px solid var(--tedx-rule);
-  font: 700 clamp(16px, 1.6vw, 22px)/1.2 Georgia, serif;
+  font: 700 clamp(23px, 2.25vw, 32px)/1.2 Georgia, serif;
 }
-[data-editorial="tedx"] .tedx-program ul { margin: 10px 0 0; padding: 0; list-style: none; }
+[data-editorial="tedx"] .tedx-program ul { margin: 3px 0 0; padding: 0; list-style: none; }
 [data-editorial="tedx"] .tedx-program li {
   display: grid;
   grid-template-columns: 4ch 1fr;
   align-items: baseline;
-  gap: 9px;
-  padding-block: 3px;
-  font-size: 14px;
-  line-height: 1.4;
+  gap: 16px;
+  padding-block: 7px;
+  border-bottom: 1px solid #96312d1c;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.35;
 }
 [data-editorial="tedx"] time { font-variant-numeric: tabular-nums; }
 [data-editorial="tedx"] :is(.tedx-directed, .tedx-legend) { color: var(--tedx-red); font-weight: 700; }
-[data-editorial="tedx"] .tedx-legend { grid-column: 2; margin: 4px 0 0; font-size: 13px; }
+[data-editorial="tedx"] .tedx-legend { justify-self: end; margin: 0; font-size: 14px; }
 [data-editorial="tedx"] .tedx-role-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-editorial="tedx"] .tedx-chapter { padding-block: 24px var(--tedx-gap); }
 [data-editorial="tedx"] .tedx-chapter h3 { margin: 0 0 12px; font: 600 clamp(20px, 2vw, 29px)/1.15 Georgia, serif; }
@@ -108,7 +147,7 @@
   [data-editorial="tedx"] .tedx-artifacts > figure:last-child { max-width: 340px; justify-self: center; }
   [data-editorial="tedx"] .tedx-discomfort-poster { width: min(85%, 350px); }
 }
-@media (max-width: 380px) {
-  [data-editorial="tedx"] .tedx-program { grid-template-columns: 1fr; }
-  [data-editorial="tedx"] .tedx-legend { grid-column: 1; }
+@media screen and (max-width: 760px) {
+  .project-shelf[data-project="tedx"].shared-shelf.expanded { --tedx-card-field: var(--shelf-mobile); }
+  main[data-project="tedx"] .tedx-opening-lead::before { top: -34px; }
 }

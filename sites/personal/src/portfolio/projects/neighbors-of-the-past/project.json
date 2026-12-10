@@ -3,10 +3,10 @@
   "title": "Neighbors of the Past",
   "description": "A game concept that makes your own neighborhood the way into Austin’s history.",
   "palette": {
-    "accent": "#CC554F",
-    "textShade": "#814543",
-    "middle": "#EAC9C6",
-    "mobileBase": "#CC554F",
+    "accent": "#EDAF58",
+    "textShade": "#957B48",
+    "middle": "#F4E4C9",
+    "mobileBase": "#EDAF58",
     "custom": true
   },
   "gallery": [

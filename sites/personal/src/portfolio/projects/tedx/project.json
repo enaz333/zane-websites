@@ -1,7 +1,7 @@
 {
   "slug": "tedx",
   "title": "TEDx Events",
-  "description": "I grew up making TEDx events in Austin. It’s where I learned to be a creative director and an experience designer, and where I fell in love with bringing people together.",
+  "description": "I spent 8 years producing TEDx events. This taught me how to be a creative and is how I fell in love with bringing people together.",
   "palette": {
     "accent": "#CC554F",
     "textShade": "#96312D",
@@ -302,12 +302,15 @@
   "hidden": false,
   "photography": {
     "featured": [
-      "assets/web/website-1.jpg",
-      "assets/web/common-threads-dance.jpg",
-      "assets/web/website-3.jpg"
+      "assets/web/invisible-stage.webp",
+      "assets/web/tedxut-red-dot.webp",
+      "assets/web/website-3.jpg",
+      "assets/web/xlabs-dream-job.webp",
+      "assets/web/common-threads-dance.jpg"
     ],
     "showCaptions": true,
-    "galleryEnabled": true
+    "galleryEnabled": true,
+    "slideshowFit": "auto"
   },
   "chapters": [
     {
@@ -335,5 +338,64 @@
       "title": "Gallery",
       "showSubtitle": false
     }
-  ]
+  ],
+  "editorialEdits": {
+    "v-ted-values-t0": {
+      "base": "<p data-studio-key=\"v-ted-values\">Just as important were the habits I picked up from TED. Stay curious, listen to how other people see the world, and give them a stage to tell their stories. I still carry those with me.</p>\n@v-ted-values-t0",
+      "text": "The ethos of TED as infused itself into how I see the world. Stay curious, listen to how other people see the world, and give them a stage to tell their stories."
+    },
+    "v-dot-caption": {
+      "base": "<figcaption class=\"ed-caption\" data-studio-key=\"v-dot-caption\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 0,
+            "y": 50,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-red-dot": {
+      "base": "<img data-studio-key=\"v-red-dot\" src=\"assets/web/tedxut-red-dot.webp\" alt=\"Zane sits cross-legged on the red dot in front of the TEDxUTAustin letters.\" loading=\"lazy\">",
+      "layout": {
+        "desktop": {
+          "visual": {
+            "x": 0,
+            "y": 50,
+            "scale": 100
+          }
+        }
+      }
+    },
+    "v-dot-caption-t0": {
+      "base": "<figcaption class=\"ed-caption\" data-studio-key=\"v-dot-caption\">On the red dot at TEDxUTAustin.</figcaption>\n@v-dot-caption-t0",
+      "text": "Me on the red dot at TEDxUTAustin"
+    },
+    "v-004-t0": {
+      "base": "<h2 data-studio-key=\"v-004\">The true role of a creative director</h2>\n@v-004-t0",
+      "text": "The *true* role of a creative director..."
+    },
+    "v-role-on-paper-t0": {
+      "base": "<p data-studio-key=\"v-role-on-paper\">On paper, my job was to lead the work on everything from the graphics to the stage and make sure it all felt like one event.</p>\n@v-role-on-paper-t0",
+      "text": "On paper, my job as CD was to lead the work on all creative assets for the event. Graphics. Videos. Stage. Experiences. Work you can see below."
+    },
+    "v-theme-t0": {
+      "base": "<p data-studio-key=\"v-theme\">My most important work started before we made any of it. At the start of each production cycle, I sat down with the whole team and led the conversation about our theme. What were we trying to say about the world? Why did it matter to the people we were bringing together?</p>\n@v-theme-t0",
+      "text": "But my most important job started before we made any of it. At the start of each production cycle, I sat down with the whole team and led the conversation about our theme. What were we trying to say about the world? How could we communicate that though an event?"
+    },
+    "v-purpose-t0": {
+      "base": "<p data-studio-key=\"v-purpose\">Once we agreed on what we wanted to say, the speaker team could shape the program, the designers could build the stage, and the xLabs team could plan the time between talks. Each team could make its own decisions and still build toward the same vision.</p>\n@v-purpose-t0",
+      "text": "My leadership in establishing and maintaining this creative direction for the event allowed each team could make its own decisions and still build toward the same cohesive vision. This is a very important role that is hard to capture by just looking at the creative assets themselves. "
+    }
+  },
+  "photoPlacements": {
+    "card:assets/web/website-1.jpg": {
+      "src": "assets/web/invisible-stage.webp",
+      "alt": "A speaker stands in front of a giant X with mirrored triangular faces.",
+      "caption": "(In)Visible · The X onstage",
+      "width": 1149,
+      "height": 733
+    }
+  }
 }

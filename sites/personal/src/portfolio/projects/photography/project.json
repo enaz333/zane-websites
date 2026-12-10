@@ -3,10 +3,11 @@
   "title": "Personal Photography",
   "description": "I love how holding a camera changes the way I walk through the world. \n\n",
   "palette": {
-    "accent": "#C2A270",
-    "textShade": "#806134",
-    "middle": "#EFE7D5",
-    "mobileBase": "#C2A270"
+    "accent": "#898989",
+    "textShade": "#596465",
+    "middle": "#D6D8D7",
+    "mobileBase": "#898989",
+    "custom": true
   },
   "gallery": [
     {

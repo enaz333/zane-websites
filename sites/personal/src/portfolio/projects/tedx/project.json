@@ -1,7 +1,7 @@
 {
   "slug": "tedx",
   "title": "TEDx Events",
-  "description": "A shared theme carried through stages, graphics and the time between talks.",
+  "description": "I grew up making TEDx events in Austin. It’s where I learned to be a creative director and an experience designer, and where I fell in love with bringing people together.",
   "palette": {
     "accent": "#CC554F",
     "textShade": "#96312D",
@@ -11,38 +11,276 @@
   "gallery": [
     {
       "src": "assets/web/website-1.jpg",
-      "alt": "Audience members face the red-lit Discomfort Zone TEDxYouth at Austin stage.",
-      "caption": "The Discomfort Zone stage and its event identity.",
-      "fit": "cover",
-      "position": "50% 50%"
+      "alt": "Audience members face the red-lit Discomfort Zone stage.",
+      "caption": "Discomfort Zone · The stage from the audience",
+      "width": 1800,
+      "height": 1201
     },
     {
-      "src": "assets/web/website-2.jpg",
-      "alt": "A TEDxYouth at Austin wayfinding sign directs attendees to xLabs.",
-      "caption": "A wayfinding sign guides attendees toward the xLabs experience.",
-      "fit": "cover",
-      "position": "50% 50%"
+      "src": "assets/web/tedxut-red-dot.webp",
+      "alt": "Zane sits cross-legged on a red carpet in front of the TEDxUTAustin letters.",
+      "caption": "On the red dot at TEDxUTAustin",
+      "width": 1440,
+      "height": 749
+    },
+    {
+      "src": "assets/web/common-threads-dance.jpg",
+      "alt": "Attendees follow the dancers beneath red threads in the atrium.",
+      "caption": "Common Threads · The lunchtime dance workshop",
+      "width": 1300,
+      "height": 868
     },
     {
       "src": "assets/web/website-3.jpg",
-      "alt": "A speaker stands in front of the Full Circle TEDxYouth at Austin set.",
-      "caption": "The Full Circle stage combines physical set pieces with a graphic backdrop.",
-      "fit": "cover",
-      "position": "50% 50%"
+      "alt": "A speaker stands on the finished Full Circle set below the circular projection.",
+      "caption": "Full Circle · The set during a talk",
+      "width": 1800,
+      "height": 1191
+    },
+    {
+      "src": "assets/web/break-through-poster.webp",
+      "alt": "Break Through poster featuring a white maze in the shape of an X.",
+      "caption": "Break Through · Conference poster",
+      "width": 740,
+      "height": 1143
+    },
+    {
+      "src": "assets/web/break-through-badge.webp",
+      "alt": "Event badge with a circular maze above the attendee’s name.",
+      "caption": "Break Through · Attendee badge",
+      "width": 480,
+      "height": 719
+    },
+    {
+      "src": "assets/web/break-through-speaker.webp",
+      "alt": "A speaker graphic for Will Griffin’s talk on ethics in AI.",
+      "caption": "Break Through · Speaker announcement",
+      "width": 1440,
+      "height": 1440
+    },
+    {
+      "src": "assets/web/discomfort-wall-frame.jpg",
+      "alt": "Rows of white type spelling Discomfort Zone behind a red X.",
+      "caption": "Discomfort Zone · A frame from the video wall",
+      "width": 600,
+      "height": 145
+    },
+    {
+      "src": "assets/web/red-dot.webp",
+      "alt": "A person is seated on the red carpet beneath the Discomfort Zone video wall.",
+      "caption": "Discomfort Zone · The video wall from the back of the room",
+      "width": 983,
+      "height": 494
+    },
+    {
+      "src": "assets/web/discomfort-zone-poster.webp",
+      "alt": "Black and red poster with an angular X and the words Explore Your Discomfort Zone.",
+      "caption": "Discomfort Zone · Event poster",
+      "width": 1417,
+      "height": 1800
+    },
+    {
+      "src": "assets/web/website-2.jpg",
+      "alt": "A sign with a red arrow directs attendees to xLabs.",
+      "caption": "Discomfort Zone · Wayfinding for xLabs",
+      "width": 808,
+      "height": 540
+    },
+    {
+      "src": "assets/web/xlabs-dream-job.webp",
+      "alt": "An attendee adds a chalk answer to the dream-job board.",
+      "caption": "Discomfort Zone · “What is your dream job that doesn’t exist yet?”",
+      "width": 1100,
+      "height": 826
+    },
+    {
+      "src": "assets/web/xlabs-map.webp",
+      "alt": "A floor plan marks workshop rooms, activity zones and food.",
+      "caption": "Discomfort Zone · xLabs floor plan",
+      "width": 1380,
+      "height": 1782
+    },
+    {
+      "src": "assets/web/full-circle-render.webp",
+      "alt": "A circular emblem hovers over red set pieces in a 3D render.",
+      "caption": "Full Circle · The proposed set",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "src": "assets/web/full-circle-graphic.webp",
+      "alt": "Red concentric arcs arranged against a white circle.",
+      "caption": "Full Circle · A frame from the projection artwork",
+      "width": 600,
+      "height": 600
+    },
+    {
+      "src": "assets/web/full-circle-frame.jpg",
+      "alt": "The Full Circle projection glows above a group onstage.",
+      "caption": "Full Circle · The projection on the finished set",
+      "width": 333,
+      "height": 187
+    },
+    {
+      "src": "assets/web/unmute-mark.webp",
+      "alt": "A black sound wave runs through a red circle above Unmute.",
+      "caption": "Unmute · Event identity",
+      "width": 900,
+      "height": 629
+    },
+    {
+      "src": "assets/web/invisible-stage.webp",
+      "alt": "A speaker stands in front of a giant X with mirrored triangular faces.",
+      "caption": "(In)Visible · The X onstage",
+      "width": 1149,
+      "height": 733
+    },
+    {
+      "src": "assets/web/invisible-facets.webp",
+      "alt": "A person stands next to the faceted front of the X in the workshop.",
+      "caption": "(In)Visible · The faceted front",
+      "width": 820,
+      "height": 1229
+    },
+    {
+      "src": "assets/web/invisible-reverse.webp",
+      "alt": "The flat black back of the giant X in the workshop.",
+      "caption": "(In)Visible · The reverse side",
+      "width": 820,
+      "height": 1238
+    },
+    {
+      "src": "assets/web/invisible-wide-stage.webp",
+      "alt": "A wide view of the lit-up X against blue stage lights.",
+      "caption": "(In)Visible · A wide view of the stage",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "src": "assets/web/common-threads-performers.webp",
+      "alt": "Two dancers perform onstage.",
+      "caption": "Common Threads · The morning performance",
+      "width": 799,
+      "height": 534
+    },
+    {
+      "src": "assets/web/common-threads-wall.jpg",
+      "alt": "Attendees add drawings and messages to a shared paper wall.",
+      "caption": "Common Threads · The graffiti wall",
+      "width": 1040,
+      "height": 694
+    },
+    {
+      "src": "assets/web/common-threads-cardboard.webp",
+      "alt": "Attendees build with cardboard beneath the Cardboard Bazaar sign.",
+      "caption": "Common Threads · Cardboard Bazaar",
+      "width": 920,
+      "height": 615
+    },
+    {
+      "src": "assets/web/common-threads-headsets.webp",
+      "alt": "Attendees try virtual reality headsets.",
+      "caption": "Common Threads · Trying virtual reality",
+      "width": 526,
+      "height": 526
+    },
+    {
+      "src": "assets/web/common-threads-poetry.webp",
+      "alt": "A workshop leader stands before a seated group.",
+      "caption": "Common Threads · Poetry workshop",
+      "width": 800,
+      "height": 535
+    },
+    {
+      "src": "assets/web/origins-tower-frame.webp",
+      "alt": "A mockup of projection graphics on the UT Tower viewed from the lawn.",
+      "caption": "Origins of Tomorrow · UT Tower projection proposal",
+      "width": 396,
+      "height": 500
+    },
+    {
+      "src": "assets/web/origins-projection-concepts.webp",
+      "alt": "A presentation board with examples of projection mapping and interaction.",
+      "caption": "Origins of Tomorrow · Projection concepts",
+      "width": 1100,
+      "height": 1800
+    },
+    {
+      "src": "assets/web/origins-newsletter.webp",
+      "alt": "The updaTED newsletter wordmark with a red notification bubble.",
+      "caption": "Origins of Tomorrow · Newsletter identity",
+      "width": 1440,
+      "height": 810
+    },
+    {
+      "src": "assets/web/resolve-makey-makey.webp",
+      "alt": "An attendee works at a laptop connected to an electronics demo.",
+      "caption": "Re:Solve · Interactive electronics",
+      "width": 799,
+      "height": 533
+    },
+    {
+      "src": "assets/web/resolve-attendees.webp",
+      "alt": "Attendees gather in the activity area between talks.",
+      "caption": "Re:Solve · Between talks",
+      "width": 1440,
+      "height": 954
+    },
+    {
+      "src": "assets/web/resolve-cup-piano.webp",
+      "alt": "Alligator clips connect plastic cups to a piano interface on a laptop.",
+      "caption": "Re:Solve · Plastic cup piano",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "src": "assets/web/resolve-human-library.webp",
+      "alt": "A chalkboard announces the Human Library beside chairs grouped for conversations.",
+      "caption": "Re:Solve · The Human Library",
+      "width": 1100,
+      "height": 733
+    },
+    {
+      "src": "assets/web/resolve-drawings.webp",
+      "alt": "Drawings and hands-on materials spread across a table.",
+      "caption": "Re:Solve · Making and drawing",
+      "width": 800,
+      "height": 532
+    },
+    {
+      "src": "assets/web/tedx-wordmark.webp",
+      "alt": "Red TEDx wordmark on white.",
+      "caption": "TEDx",
+      "width": 943,
+      "height": 324
+    },
+    {
+      "src": "assets/web/tedxyouth-austin-wordmark.webp",
+      "alt": "Red and black TEDxYouth@Austin wordmark.",
+      "caption": "TEDxYouth@Austin",
+      "width": 509,
+      "height": 99
+    },
+    {
+      "src": "assets/web/tedxut-austin-wordmark.webp",
+      "alt": "Red and black TEDxUTAustin wordmark.",
+      "caption": "TEDxUTAustin",
+      "width": 1440,
+      "height": 345
     }
   ],
   "highlights": [
     {
-      "title": "The theme gave everyone a reference.",
-      "text": "Agreeing what the event should say guided decisions across identity, stage design and audience experience."
+      "title": "A set that moved between talks",
+      "text": "For Full Circle, we projected animation onto wooden set pieces I built."
     },
     {
-      "title": "An intermission became an experience.",
-      "text": "X Labs turned the lunch break into a chance to reflect, meet people and learn a skill."
+      "title": "The dancers stayed for lunch",
+      "text": "At Common Threads, students got to learn a routine from the performers they’d just seen onstage."
     },
     {
-      "title": "A logo could be visual poetry.",
-      "text": "Iterating on a mark taught me to communicate a substantial idea with very little visual material."
+      "title": "A logo could be visual poetry",
+      "text": "I loved working with designers to see how little it took to get an idea across."
     }
   ],
   "status": "ready",
@@ -61,5 +299,41 @@
   "titleLines": [
     "TEDx Events"
   ],
-  "hidden": true
+  "hidden": false,
+  "photography": {
+    "featured": [
+      "assets/web/website-1.jpg",
+      "assets/web/common-threads-dance.jpg",
+      "assets/web/website-3.jpg"
+    ],
+    "showCaptions": true,
+    "galleryEnabled": true
+  },
+  "chapters": [
+    {
+      "id": "graphic-design",
+      "title": "Graphic design",
+      "showSubtitle": false
+    },
+    {
+      "id": "stage-design",
+      "title": "Stage design",
+      "showSubtitle": false
+    },
+    {
+      "id": "event-films",
+      "title": "Event films",
+      "showSubtitle": false
+    },
+    {
+      "id": "experience-design",
+      "title": "Experience design",
+      "showSubtitle": false
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery",
+      "showSubtitle": false
+    }
+  ]
 }

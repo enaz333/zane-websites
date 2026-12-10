@@ -43,4 +43,4 @@ For Roses of the Rubble, the opening uses the original raised-fist event poster 
 
 For Neighbors of the Past, use white for both the City of Austin attribution and its question. Carry the card’s red through the prompt as one continuous field, then ease into the neutral backdrop for the dark blue-dot explanation. A separate dark overlay behind the question created a visible band in the homepage shelf, even when the overlay itself faded at the bottom.
 
-For TEDx, stack the two event series beside the creative director story. Give each organization its own heading and use the space for more readable dates and themes. On desktop, give the prose column slightly more width than the list. The white opening heading and first paragraph sit on the red field, which fades before the remaining copy.
+For TEDx, stack the two event series beside the creative director story. Give each organization its own heading and use the space for more readable dates and themes. On desktop, give the prose column slightly more width than the list. Keep the opening on the same continuous gradient as the other projects. Zane asked to remove the separate dark band behind the opening.

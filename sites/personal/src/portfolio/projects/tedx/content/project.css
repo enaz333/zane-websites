@@ -1,1 +1,114 @@
-[data-project="tedx"]{--gallery-surface:#F3DEDA}[data-editorial="tedx"] .tedx-opening{display:grid;grid-template-columns:1.1fr .9fr;gap:18px 60px;align-items:end;margin-bottom:35px}[data-editorial="tedx"] .tedx-opening .ed-kicker{grid-column:1/-1}[data-editorial="tedx"] .tedx-opening h2{margin:0}[data-editorial="tedx"] .tedx-opening>p:last-child{margin:0}[data-editorial="tedx"] .tedx-identities{display:grid;grid-template-columns:1.2fr 1fr;gap:23px;align-items:start}[data-editorial="tedx"] .tedx-identities figure{margin:0}[data-editorial="tedx"] .tedx-identities img{width:100%;display:block;aspect-ratio:1.7;object-fit:cover}[data-editorial="tedx"] .tedx-identity-note{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;max-width:980px;margin:30px 0 44px}[data-editorial="tedx"] .tedx-identity-note h3{font:italic 29px/1.25 Georgia,serif;letter-spacing:-.025em;margin:0}[data-editorial="tedx"] .tedx-identity-note p{margin:0}[data-editorial="tedx"] .tedx-intermission{display:grid;grid-template-columns:.65fr 1.35fr;gap:55px;padding-top:36px;border-top:1px solid #cc554f44;align-items:center}[data-editorial="tedx"] .tedx-intermission figure{margin:0;max-width:340px}[data-editorial="tedx"] .tedx-intermission img{display:block;width:100%;max-height:340px;object-fit:contain}[data-editorial="tedx"] .tedx-intermission h3{font-size:clamp(27px,3vw,38px);line-height:1.15;max-width:590px;margin:15px 0 20px}[data-editorial="tedx"] .tedx-intermission p:last-child{margin-bottom:0}@media(max-width:760px){[data-editorial="tedx"] .tedx-opening{grid-template-columns:1fr;gap:17px;margin-bottom:25px}[data-editorial="tedx"] .tedx-identities{grid-template-columns:1fr;gap:23px}[data-editorial="tedx"] .tedx-identities img{aspect-ratio:auto}[data-editorial="tedx"] .tedx-identity-note{grid-template-columns:1fr;gap:15px;margin:27px 0 31px}[data-editorial="tedx"] .tedx-intermission{grid-template-columns:1fr;gap:24px;padding-top:28px}[data-editorial="tedx"] .tedx-intermission figure{max-width:300px;margin:auto}}
+[data-project="tedx"] { --gallery-surface: #f3deda; }
+
+[data-editorial="tedx"] {
+  --tedx-gap: clamp(24px, 4vw, 60px);
+  --tedx-red: #a02221;
+  --tedx-rule: #96312d44;
+  color: #292425;
+}
+[data-editorial="tedx"] :is(.tedx-opening, .tedx-intro, .tedx-artifacts, .tedx-film-pair,
+    .tedx-stage-end, .tedx-experience-pair, .tedx-library) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--tedx-gap);
+}
+[data-editorial="tedx"] .tedx-opening { grid-template-columns: 0.9fr 1.1fr; }
+[data-editorial="tedx"] .tedx-intro {
+  align-items: start;
+  padding-block: var(--tedx-gap);
+  margin-top: var(--tedx-gap);
+  border-top: 1px solid var(--tedx-rule);
+}
+[data-editorial="tedx"] p { max-width: 68ch; }
+[data-editorial="tedx"] figure { margin: 0; min-width: 0; }
+[data-editorial="tedx"] :is(img, video) { display: block; width: 100%; height: auto; }
+[data-editorial="tedx"] .ed-caption {
+  margin: 8px 0 0;
+  color: #584e4d;
+  text-align: center;
+}
+[data-editorial="tedx"] .tedx-program {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 12px 20px;
+}
+[data-editorial="tedx"] .tedx-program h3 {
+  margin: 0;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--tedx-rule);
+  font: 700 clamp(16px, 1.6vw, 22px)/1.2 Georgia, serif;
+}
+[data-editorial="tedx"] .tedx-program ul { margin: 10px 0 0; padding: 0; list-style: none; }
+[data-editorial="tedx"] .tedx-program li {
+  display: grid;
+  grid-template-columns: 4ch 1fr;
+  align-items: baseline;
+  gap: 9px;
+  padding-block: 3px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+[data-editorial="tedx"] time { font-variant-numeric: tabular-nums; }
+[data-editorial="tedx"] :is(.tedx-directed, .tedx-legend) { color: var(--tedx-red); font-weight: 700; }
+[data-editorial="tedx"] .tedx-legend { grid-column: 2; margin: 4px 0 0; font-size: 13px; }
+[data-editorial="tedx"] .tedx-role-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-editorial="tedx"] .tedx-chapter { padding-block: 24px var(--tedx-gap); }
+[data-editorial="tedx"] .tedx-chapter h3 { margin: 0 0 12px; font: 600 clamp(20px, 2vw, 29px)/1.15 Georgia, serif; }
+[data-editorial="tedx"] .tedx-chapter p { margin: 0 0 22px; }
+[data-editorial="tedx"] .tedx-print-pair {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 16px;
+}
+[data-editorial="tedx"] .tedx-artifacts {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, .9fr) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+}
+[data-editorial="tedx"] .tedx-discomfort-poster { max-width: 350px; justify-self: center; }
+[data-editorial="tedx"] .tedx-chapter :is(.tedx-x, .tedx-trio, .tedx-workshops, .tedx-dance-pair) {
+  display: grid;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  margin-bottom: var(--tedx-gap);
+}
+[data-editorial="tedx"] .tedx-x { grid-template-columns: 2.3fr 1fr 1fr; }
+[data-editorial="tedx"] .tedx-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-editorial="tedx"] .tedx-trio :is(img, video) { aspect-ratio: 16/9; object-fit: cover; }
+[data-editorial="tedx"] .tedx-film-pair { align-items: start; }
+[data-editorial="tedx"] .tedx-film-pair a { display: block; color: inherit; text-decoration: none; }
+[data-editorial="tedx"] .tedx-film-pair strong {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 18px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-editorial="tedx"] .tedx-film-pair span { font-size: 14px; }
+[data-editorial="tedx"] .tedx-dance-pair { grid-template-columns: 1fr minmax(110px, .38fr) 1fr; }
+[data-editorial="tedx"] .tedx-dance-pair p { margin: 0; text-align: center; font: italic 18px/1.4 Georgia, serif; }
+[data-editorial="tedx"] .tedx-workshops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-editorial="tedx"] .tedx-workshops img { aspect-ratio: 4/3; object-fit: cover; }
+[data-editorial="tedx"] .tedx-experience-pair {
+  grid-template-columns: 1.4fr .8fr;
+  margin-bottom: var(--tedx-gap);
+}
+[data-editorial="tedx"] .tedx-library { border-top: 1px solid var(--tedx-rule); padding-top: var(--tedx-gap); }
+@media (max-width: 850px) {
+  [data-editorial="tedx"] .tedx-intro { grid-template-columns: 1fr; }
+  [data-editorial="tedx"] .tedx-workshops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  [data-editorial="tedx"] :is(.tedx-opening, .tedx-artifacts, .tedx-stage-end, .tedx-film-pair, .tedx-library, .tedx-trio, .tedx-dance-pair) { grid-template-columns: 1fr; }
+  [data-editorial="tedx"] .tedx-x { grid-template-columns: 1fr 1fr; }
+  [data-editorial="tedx"] .tedx-x figure:first-child { grid-column: 1 / -1; }
+  [data-editorial="tedx"] .tedx-experience-pair { gap: 14px; grid-template-columns: 1.1fr 1fr; }
+  [data-editorial="tedx"] .tedx-artifacts > figure:last-child { max-width: 340px; justify-self: center; }
+  [data-editorial="tedx"] .tedx-discomfort-poster { width: min(85%, 350px); }
+}
+@media (max-width: 380px) {
+  [data-editorial="tedx"] .tedx-program { grid-template-columns: 1fr; }
+  [data-editorial="tedx"] .tedx-legend { grid-column: 1; }
+}

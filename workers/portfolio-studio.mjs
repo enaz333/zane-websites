@@ -1,3 +1,4 @@
+import {readBytes, readJSON} from './portfolio-request.mjs';
 import {publicRegistry} from '../sites/personal/src/portfolio/lib/visual.mjs';
 import {inspectMP4,MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from '../sites/personal/src/portfolio/lib/video.mjs';
 import {withStorageLock,mediaReferences,storagePlan,cleanupStorage,retentionMaintenance} from './portfolio-retention.mjs';
@@ -57,13 +58,6 @@ async function writeDraft(env,ctx,files) {
   await env.PORTFOLIO_DATA.delete('storage/usage.json');
   return result;
 }
-async function readBytes(request,max) {
-  const length=Number(request.headers.get('Content-Length'));if(length>max)throw Object.assign(Error('Upload exceeds the size limit.'),{status:413});
-  const reader=request.body?.getReader();assert(reader,'A request body is required.');let n=0;const chunks=[];
-  for(;;){const {value,done}=await reader.read();if(done)break;n+=value.length;if(n>max){await reader.cancel();throw Object.assign(Error('Upload exceeds the size limit.'),{status:413});}chunks.push(value);}
-  const bytes=new Uint8Array(n);let offset=0;for(const x of chunks){bytes.set(x,offset);offset+=x.length;}return bytes;
-}
-async function readJSON(request,max=2*1024*1024) {return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await readBytes(request,max)));}
 async function videoImport(env,ctx,request,bytes) {
   checkRevision({revision:request.headers.get('X-Portfolio-Revision')},ctx);
   assert(request.headers.get('Content-Type')==='video/mp4','Upload a browser-compatible MP4.');

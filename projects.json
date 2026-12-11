@@ -47,6 +47,8 @@
       "workers/project-directory.mjs",
       "workers/routing.mjs",
       "workers/portfolio-studio.mjs",
+      "workers/portfolio-contact.mjs",
+      "workers/portfolio-request.mjs",
       "workers/portfolio-storage.mjs",
       "workers/portfolio-retention.mjs",
       "workers/portfolio-zip.mjs",

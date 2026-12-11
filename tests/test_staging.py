@@ -44,6 +44,8 @@ class StagingTests(unittest.TestCase):
             {"binding": "PHOTO_NOTES", "service": self.names["photo-notes"]},
         ])
         self.assertEqual(self.config["vars"], {"STAGING_PROJECT_ORIGINS": self.origins})
+        self.assertNotIn("send_email", self.config)
+        self.assertNotIn("ratelimits", self.config)
         self.assertTrue(self.config["workers_dev"])
         self.assertFalse(self.config["preview_urls"])
         modified = copy.deepcopy(self.config)

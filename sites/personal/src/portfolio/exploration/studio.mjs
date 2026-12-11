@@ -4,7 +4,7 @@ const catalog=JSON.parse(document.querySelector('#exploration-catalog').textCont
 const form=document.querySelector('#settings'), message=document.querySelector('#message');
 let sample='exploring';
 const draft=()=>Object.fromEntries(new FormData(form));
-attachContact(document.querySelector('#sample-contact'),()=>normalize(draft(),catalog).contactEmail);
+attachContact(document.querySelector('#sample-contact'),()=>normalize(draft(),catalog).contactEmail,{previewOnly:true});
 const current=settings(catalog);
 for (const [key,value] of Object.entries(current)) form.elements[key].value=value;
 function preview() {

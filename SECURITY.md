@@ -27,3 +27,7 @@ For personal information, document consent, purpose, retention, access and delet
 ## Shared Cloudflare account
 
 Staging uses a dedicated environment and token with Workers Scripts access and no zone write grants. Use only public assets and synthetic data. Keep production runtime secrets, storage and service targets out of generated staging configs. Shared account isolation is weaker than separate accounts. Worker name checks prevent mistakes in the staging script, but cannot contain a compromised account-scoped Workers credential. See [release automation](docs/release-automation.md).
+
+## Portfolio contact messages
+
+Visitors choose to send their name, reply address and message to the owner to start a conversation. The personal Worker sends a plain-text notification through Cloudflare to the owner's Gmail account. The application keeps no separate message database and does not log form values. The owner controls access and retention in Gmail and can delete the correspondence there. The mail binding permits one destination. Studio's contact preview and automated tests use no production mail delivery.

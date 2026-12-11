@@ -50,6 +50,16 @@
       "caption": "A project conversation at the 2026 University of Maryland BuildFest.",
       "fit": "cover",
       "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/import-dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359.jpg",
+      "name": "ZLG08657.JPG",
+      "width": 2400,
+      "height": 1600,
+      "alt": "ZLG08657",
+      "caption": "",
+      "fit": "contain",
+      "position": "50% 50%"
     }
   ],
   "highlights": [
@@ -98,12 +108,13 @@
   "photography": {
     "featured": [
       "assets/web/website-1.jpg",
+      "assets/web/story/maryland-collaboration.jpg",
       "assets/web/website-2.jpg",
       "assets/web/website-3.jpeg",
       "assets/web/website-4.jpeg"
     ],
-    "galleryEnabled": true,
     "showCaptions": true,
+    "galleryEnabled": true,
     "slideshowFit": "auto"
   },
   "chapters": [
@@ -137,5 +148,15 @@
       "subtitle": "",
       "showSubtitle": false
     }
-  ]
+  ],
+  "editorialEdits": {
+    "v-saturday-photo": {
+      "base": "<img alt=\"Two students discuss a project at a laptop during the Maryland BuildFest.\" height=\"1067\" loading=\"lazy\" src=\"assets/web/story/maryland-collaboration.jpg\" width=\"1600\" data-studio-key=\"v-saturday-photo\">",
+      "image": {
+        "src": "assets/web/import-dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359.jpg",
+        "alt": "ZLG08657",
+        "caption": ""
+      }
+    }
+  }
 }

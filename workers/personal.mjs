@@ -1,6 +1,7 @@
 import { isPhotoNotesAlias, photoNotesPath, redirect, redirectPublicHttp, serveAssets } from './routing.mjs';
 import { projectRedirect } from './project-directory.mjs';
 import {retentionMaintenance} from './portfolio-retention.mjs';
+import {contact} from './portfolio-contact.mjs';
 import studio from './portfolio-studio.mjs';
 import { publicObject } from './portfolio-storage.mjs';
 import portfolioMedia from '../sites/personal/src/portfolio-media.json' with { type: 'json' };
@@ -29,6 +30,7 @@ export default {
       if (env.PORTFOLIO_STUDIO_ENABLED !== 'true') return new Response('Not found.', { status: 404 });
       return studio(request, env, ctx);
     }
+    if (url.pathname === '/api/contact') return contact(request, env);
     if (url.pathname.startsWith('/portfolio-media/')) {
       const media = portfolioMedia[url.pathname];
       if (!media || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found.', { status: 404 });

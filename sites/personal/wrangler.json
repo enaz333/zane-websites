@@ -17,6 +17,8 @@
       "service": "zane-photo-notes"
     }
   ],
+  "send_email": [{ "name": "PORTFOLIO_EMAIL", "destination_address": "zanegiordano@gmail.com" }],
+  "ratelimits": [{ "name": "CONTACT_LIMIT", "namespace_id": "730041", "simple": { "limit": 3, "period": 60 } }],
   "triggers": { "crons": ["17 * * * *"] },
   "vars": { "PORTFOLIO_STUDIO_ENABLED": "true" },
   "r2_buckets": [{ "binding": "PORTFOLIO_DATA", "bucket_name": "zane-portfolio-private" }]

@@ -65,6 +65,8 @@ def staging_config(slug, names, origins, prefix):
     config = json.loads((ROOT / config_path(slug)).read_text())
     config.pop("triggers", None)  # No production maintenance in isolated staging.
     config.pop("r2_buckets", None)  # Private portfolio storage is never attached to public staging.
+    config.pop("send_email", None)  # Staging cannot deliver portfolio mail.
+    config.pop("ratelimits", None)  # Production counters stay isolated.
     config.update(name=names[slug], workers_dev=True, preview_urls=False)
     for binding in config.get("services", []):
         target = binding["service"].removeprefix("zane-")

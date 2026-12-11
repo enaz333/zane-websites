@@ -24,7 +24,7 @@ RESERVED_PATHS = RESERVED - {"acl", "coachella"} | {
     "health", "healthz", "login", "logout", "oauth", "callback", "signup", "cdn-cgi",
 }
 CONFIG_FIELDS = {"name", "main", "compatibility_date", "workers_dev", "preview_urls",
-                 "assets", "vars", "services", "r2_buckets", "triggers"}
+                 "assets", "vars", "services", "r2_buckets", "triggers", "send_email", "ratelimits"}
 
 
 def unique_keys(pairs):
@@ -137,6 +137,12 @@ def check_config(root, slug, entry):
     config = parse(path.read_text())
     if not isinstance(config, dict) or config.keys() - CONFIG_FIELDS:
         raise ValueError(f"{slug}: unsupported Wrangler config fields (routing is managed separately)")
+    if "send_email" in config and (slug != "personal" or config["send_email"] != [
+            {"name": "PORTFOLIO_EMAIL", "destination_address": "zanegiordano@gmail.com"}]):
+        raise ValueError(f"{slug}: only the portfolio contact inbox is allowed")
+    if "ratelimits" in config and (slug != "personal" or config["ratelimits"] != [
+            {"name": "CONTACT_LIMIT", "namespace_id": "730041", "simple": {"limit": 3, "period": 60}}]):
+        raise ValueError(f"{slug}: only the portfolio contact rate limit is allowed")
     if "triggers" in config and (slug != "personal" or config["triggers"] != {"crons": ["17 * * * *"]}):
         raise ValueError(f"{slug}: only hourly private portfolio retention is allowed")
     if "r2_buckets" in config and (slug != "personal" or config["r2_buckets"] != [

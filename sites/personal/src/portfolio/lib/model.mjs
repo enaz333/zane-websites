@@ -19,7 +19,7 @@ export const json = x => JSON.stringify(x,null,2)+'\n';
 export const text = (s,n=3000) => { if(typeof s!=='string'||s.length>n) throw Error('Invalid text or text is too long.'); return s; };
 export const assert = (ok,message) => { if(!ok) throw Error(message); };
 export const safePath = p => typeof p==='string' && /^[a-zA-Z0-9_./-]+$/.test(p) && !p.split('/').some(x=>x==='..'||x==='.'||!x);
-export const validSlug = s => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length<=57 && !['studio','portfolio-media','portfolio-version','admin','api','assets','shared','projects','index','site','pdf','hub','asset','opening-asset','photonotes','photo-notes','acl','coachella','club','buildfest','thanks','cdn-cgi','login','logout','health','healthz','signup','oauth','callback'].includes(s);
+export const validSlug = s => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) && s.length<=57 && !['open-invitation','studio','portfolio-media','portfolio-version','admin','api','assets','shared','projects','index','site','pdf','hub','asset','opening-asset','photonotes','photo-notes','acl','coachella','club','buildfest','thanks','cdn-cgi','login','logout','health','healthz','signup','oauth','callback'].includes(s);
 export function metadata(c) { return c.metadata ?? ['role','award'].filter(k=>c[k]).map(k=>({label:k==='role'?'Role':'Award',text:c[k],bold:true,kind:k})); }
 function bounded(values,ranges) {
   assert(values && typeof values==='object' && !Array.isArray(values),'Invalid layout settings.');

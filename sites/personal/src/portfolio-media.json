@@ -47,5 +47,12 @@
     "type": "image/jpeg",
     "size": 631981,
     "url": "/portfolio-media/e4248abd55f765e8e10d7223378e62e520a4a4e8a5ee89ed56b3e8cad93e0130.jpg"
+  },
+  "/portfolio-media/dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359.jpg": {
+    "key": "draft-media/social-impact-buildfest/dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359.jpg",
+    "sha256": "dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359",
+    "type": "image/jpeg",
+    "size": 447613,
+    "url": "/portfolio-media/dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359.jpg"
   }
 }

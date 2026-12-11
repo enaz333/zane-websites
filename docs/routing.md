@@ -34,3 +34,5 @@ Record the exact URL, timestamp with time zone, browser, operating system, netwo
 The professor reached the site by switching from HTTP to explicit HTTPS. The cause of the original socket failure remains unconfirmed. An edge redirect needs an initial connection on port 80. Short apex HSTS avoids that connection only after the browser learns the policy over trusted HTTPS and while that policy is current. Failures before HTTP can leave no Cloudflare request log or Ray ID.
 
 [Cloudflare HTTPS enforcement](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/) · [HSTS settings and rollback](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/) · [Cloudflare incident capture](https://developers.cloudflare.com/support/troubleshooting/general-troubleshooting/gathering-information-for-troubleshooting-sites/)
+
+The personal portfolio reserves `/open-invitation/` for the exploration reward. Its tuning preview opens through authenticated `/studio/exploration/`.

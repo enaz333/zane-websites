@@ -95,6 +95,8 @@ def main():
                         check(True, f'Approved Worker media: {url}')
                         continue
                     target = public / path.lstrip('/') if path.startswith('/') else p.parent / path
+                    if public.parent.name == 'personal' and path.rstrip('/') in {'/studio', '/studio/exploration'}:
+                        target = public / '__studio' / ('index.html' if path.rstrip('/') == '/studio' else 'exploration.html')
                     exists = target.is_file() or (target / 'index.html').is_file()
                     check(exists and target.resolve().is_relative_to(public.resolve()), f'Missing/escaped reference: {p.relative_to(ROOT)} -> {url}')
         for p in public.rglob('*.zip'):

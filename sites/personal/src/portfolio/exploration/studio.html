@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Exploration · Portfolio Studio</title><link rel="stylesheet" href="/_exploration/pages.css"><link rel="stylesheet" href="/_exploration/studio.css"><link rel="stylesheet" href="/_exploration/contact.css"></head>
+<body class="studio"><header class="page-head"><a class="wordmark" href="/studio">Portfolio Studio</a><a class="back" href="/" target="_blank" rel="noopener">Open portfolio preview ↗</a></header>
+<main class="studio-main"><h1>Exploration</h1><p class="lede">Tune the invitation for this browser’s local preview.</p><div class="settings-layout">
+<form id="settings"><fieldset><legend>Discovery rules</legend><p class="explain">Opening a project earns one point. A new photograph earns another. Repeat visits count once.</p>
+<label>Projects before showing the bar<input type="number" name="reveal" min="1" required></label>
+<label>Points to unlock the invitation<input type="number" name="goal" min="1" required></label>
+<label>Photo points per project<input type="number" name="photoLimit" min="0" max="5" required></label>
+</fieldset><fieldset><legend>Banner text</legend><label>Progress hint<input type="text" name="hint" maxlength="72" required></label><label>Unlocked link<input type="text" name="unlock" maxlength="45" required></label></fieldset>
+<fieldset><legend>Contact</legend><label>Public email address<input type="email" name="contactEmail" maxlength="254" placeholder="you@example.com"></label></fieldset>
+<fieldset><legend>The invitation</legend><label>Cool Strangers Club description<textarea name="clubCopy" rows="3" maxlength="420" required></textarea></label><label>Registration code<input type="text" name="code" maxlength="40" required></label><label>Photo Note description<textarea name="noteCopy" rows="3" maxlength="420" required></textarea></label><label>Photo Note request form URL<input type="url" name="requestURL" placeholder="https://…" maxlength="512" aria-describedby="url-help"></label><small id="url-help">Leave blank to show the placeholder.</small></fieldset>
+<button type="submit" class="primary">Apply to local preview</button><p id="message" role="status"></p></form>
+<aside><h2>Banner preview</h2><div class="switcher" aria-label="Preview state"><button type="button" aria-pressed="false" data-state="first">First visit</button><button type="button" aria-pressed="true" data-state="exploring">Exploring</button><button type="button" aria-pressed="false" data-state="unlocked">Unlocked</button></div>
+<div class="sample"><b>Zane Giordano</b><div id="sample-status"><progress aria-label="Sample exploration progress"></progress><small></small></div><button type="button" id="sample-contact">Contact</button></div>
+<a class="action" href="/open-invitation/?preview=studio" target="_blank" rel="noopener">Preview invitation ↗</a>
+<div class="test-state"><h2>Your test progress</h2><p id="points"></p><button id="restart" type="button">Restart exploration</button></div></aside></div></main>
+<dialog id="confirm-reset"><h2>Restart exploration?</h2><p>This clears your local discoveries and lets you try the first visit again. Your settings stay saved.</p><form method="dialog"><button value="cancel">Cancel</button> <button value="restart" class="primary">Restart</button></form></dialog>
+<script type="module" src="/_exploration/studio.mjs"></script></body></html>

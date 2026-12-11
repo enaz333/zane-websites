@@ -20,7 +20,7 @@ INTERNAL_ROUTES = {
     "photo-notes": ("/PhotoNotes", "https://zanegiordano.com/PhotoNotes"),
 }
 RESERVED_PATHS = RESERVED - {"acl", "coachella"} | {
-    "personal", "photonotes", "photo-notes", "thanks", "assets", "buildfest",
+    "open-invitation", "personal", "photonotes", "photo-notes", "thanks", "assets", "buildfest",
     "health", "healthz", "login", "logout", "oauth", "callback", "signup", "cdn-cgi",
 }
 CONFIG_FIELDS = {"name", "main", "compatibility_date", "workers_dev", "preview_urls",

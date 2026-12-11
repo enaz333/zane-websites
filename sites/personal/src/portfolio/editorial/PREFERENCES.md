@@ -19,3 +19,5 @@ These technical conventions describe the shared website and editor. Private feed
 - Save and PDF export are separate actions. Retain previous approved PDFs when making web-only edits.
 - Use the current executable CSS/JS and design-system contract for exact dimensions and timing. Do not add historical tuning offsets a second time.
 - Keep project art direction local unless a shared change is requested. Do not silently turn a local exception into a global rule.
+
+In the portfolio banner, center exploration progress and keep Contact as a plain text action at the right. Underline it on hover and keyboard focus. On small screens, center the progress indicator below the name and Contact.

@@ -21,7 +21,7 @@ export async function startPreview(port=8877) {
   }
   const map=source.assets['projects/cicadas/assets/web/tree-map/chicago-naip.pmtiles'];
   if(process.env.PORTFOLIO_TEST_ARCHIVE)await bucket.put(map.key,await readFile(process.env.PORTFOLIO_TEST_ARCHIVE));
-  const env={PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},ASSETS:{fetch:async request=>new Response(await readFile(path.join(portfolioRoot,new URL(request.url).pathname==='/__studio/alignment.mjs'?'lib/alignment.mjs':'studio-hub/index.html')),{headers:{'Content-Type':'text/html'}})}};
+  const env={PORTFOLIO_DATA:bucket,PORTFOLIO_FIXTURE_SOURCE:source,PORTFOLIO_FIXTURE_HISTORY:{[source.commit]:structuredClone(source)},ASSETS:{fetch:async request=>new Response(await readFile(path.join(portfolioRoot,({'/__studio/alignment.mjs':'lib/alignment.mjs','/__studio/video.mjs':'lib/video.mjs','/__studio/exploration.html':'../../public/__studio/exploration.html'})[new URL(request.url).pathname]??'studio-hub/index.html')),{headers:{'Content-Type':'text/html'}})}};
   // Match Wrangler's default keepNames transform; unbundled previews can hide
   // production-only errors in JavaScript emitted by the Worker. This remains
   // a local synthetic fixture, never a deployable authentication bypass.
@@ -44,7 +44,7 @@ export async function startPreview(port=8877) {
         const absolute=path.resolve(base,'.'+rel);if(absolute!==base&&!absolute.startsWith(base+'/'))throw Error('Unknown path.');let file=absolute;const info=await stat(file);if(info.isDirectory())file=path.join(file,'index.html');
         if(file.endsWith('.pmtiles')) {response=await rangedObject(request,bucket,map.key,'application/octet-stream');res.writeHead(response.status,Object.fromEntries(response.headers));if(response.body)for await(const chunk of response.body)res.write(chunk);res.end();return;}
         let bytes=await readFile(file);if(file.endsWith('.html')) {let html=bytes.toString();if(url.pathname.startsWith('/original/'))html=html.replaceAll('="/','="/original/');bytes=Buffer.from(html);}
-        response=new Response(req.method==='HEAD'?null:bytes,{headers:{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':mediaType(file)}});
+        response=new Response(req.method==='HEAD'?null:bytes,{headers:{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.mjs')?'text/javascript':mediaType(file)}});
       }
       res.writeHead(response.status,Object.fromEntries(response.headers));if(response.body)for await(const chunk of response.body)res.write(chunk);res.end();
     }catch(error) {res.writeHead(404,{'Content-Type':'text/plain'});res.end('Local fixture: '+error.message);}

@@ -120,8 +120,15 @@ export function renderer(source, options={}) {
   }
   return {home,standalone,print,card,shelf,editorial,component,opening};
 }
+export function explorationCatalog(m) {
+  const projects=m.projects.filter(p=>p.status==='ready'&&!p.hidden);
+  const catalog=Object.fromEntries(projects.map(p=>[p.slug,p.gallery.length]));
+  return '<script type="application/json" id="exploration-catalog">'+JSON.stringify(catalog)+'</script>';
+}
 export function renderWebsite(source,m=model(source),options={}) {
   validateModel(m,source);const r=renderer(source,options),out={'index.html':r.home(m,{shareURL:'https://zanegiordano.com/'})};
   for(const c of m.projects)if(c.status==='ready'&&!c.hidden)out[c.slug+'/index.html']=r.standalone(c);
+  const head=explorationCatalog(m)+'<link rel="stylesheet" href="/_exploration/banner.css"><link rel="stylesheet" href="/_exploration/contact.css"><script type="module" src="/_exploration/banner.mjs"></script>';
+  for (const file of Object.keys(out)) out[file]=out[file].replace('</head>',head+'</head>');
   return out;
 }

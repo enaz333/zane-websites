@@ -252,9 +252,9 @@ export function studioHandler(authenticate=verify) {
     if(!['GET','HEAD','POST'].includes(request.method))return reply({error:'Method not allowed.'},405);
     if(request.method==='POST'&&(request.headers.get('Origin')!==origin||request.headers.get('X-Portfolio-Studio')!=='1'))return reply({error:'Invalid request origin.'},403);
     const run=async(assertLease=()=>{})=>{
-      if(path==='/studio'||path==='/studio/') {
+      if(['/studio','/studio/','/studio/exploration','/studio/exploration/'].includes(path)) {
         if(!['GET','HEAD'].includes(request.method))return reply({error:'Method not allowed.'},405);
-        const asset=new URL(request.url);asset.pathname='/__studio/index.html';const response=await env.ASSETS.fetch(new Request(asset,{method:request.method}));
+        const asset=new URL(request.url);asset.pathname=path.startsWith('/studio/exploration')?'/__studio/exploration.html':'/__studio/index.html';const response=await env.ASSETS.fetch(new Request(asset,{method:request.method}));
         const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');headers.set('X-Frame-Options','DENY');headers.set('Referrer-Policy','no-referrer');headers.set('X-Content-Type-Options','nosniff');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self' about:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");return new Response(response.body,{status:response.status,headers});
       }
       if(['/studio/video.mjs','/studio/alignment.mjs'].includes(path)&&['GET','HEAD'].includes(request.method)){const url=new URL(request.url);url.pathname='/__studio/'+path.split('/').pop();const r=await env.ASSETS.fetch(new Request(url,{method:request.method}));return new Response(r.body,{status:r.status,headers:{'Content-Type':'text/javascript','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}

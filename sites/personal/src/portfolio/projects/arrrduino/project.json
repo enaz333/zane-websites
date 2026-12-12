@@ -147,5 +147,19 @@
       "base": "<p data-studio-key=\"v-audience\">I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience for this experience should be and how we could use the tech to meet their actual needs.</p>\n@v-audience-t0",
       "text": "I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience should be and how we could use the tech to meet their real needs."
     }
-  }
+  },
+  "metadata": [
+    {
+      "kind": "role",
+      "label": "Role",
+      "text": "Experience designer",
+      "bold": true
+    },
+    {
+      "kind": "award",
+      "label": "Award",
+      "text": "Overall Gold @ MIT Reality Hack 2022 (+ Best Use of MRTK)",
+      "bold": true
+    }
+  ]
 }

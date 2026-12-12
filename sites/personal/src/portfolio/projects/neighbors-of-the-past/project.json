@@ -92,13 +92,7 @@
           "visual": {
             "x": 155,
             "y": 0,
-            "scale": 132,
-            "review": {
-              "revision": "333980d8bf5c313340b844bf5a37e8c364c323fe",
-              "issues": [
-                "responsive"
-              ]
-            }
+            "scale": 132
           }
         }
       }

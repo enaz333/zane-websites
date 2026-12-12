@@ -349,5 +349,19 @@
       "base": "<figcaption data-studio-key=\"v-caption-lighting\" class=\"ed-caption\">Testing colored lights against the warehouse wall.</figcaption>\n@v-caption-lighting-t0",
       "text": "Testing lighting ques against the venue wall."
     }
-  }
+  },
+  "metadata": [
+    {
+      "kind": "role",
+      "label": "Role",
+      "text": "Production Lead",
+      "bold": true
+    },
+    {
+      "kind": "award",
+      "label": "Award",
+      "text": "2023 Yugo BAFTA Student Awards Shortlist — Immersive",
+      "bold": true
+    }
+  ]
 }

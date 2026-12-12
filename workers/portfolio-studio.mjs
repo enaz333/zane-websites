@@ -3,12 +3,12 @@ import {publicRegistry} from '../sites/personal/src/portfolio/lib/visual.mjs';
 import {inspectMP4,MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from '../sites/personal/src/portfolio/lib/video.mjs';
 import {withStorageLock,mediaReferences,storagePlan,cleanupStorage,retentionMaintenance} from './portfolio-retention.mjs';
 import {createAccessVerifier} from './studio-auth.mjs';
-import {rangedObject,sanitizeJPEG,uploadAssets} from './portfolio-storage.mjs';
+import {rangedObject,sanitizeJPEG,uploadedAsset,uploadAssets} from './portfolio-storage.mjs';
 import {zipResponse} from './portfolio-zip.mjs';
 import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
 import {PDF_ENABLED} from '../sites/personal/src/portfolio/lib/features.mjs';
 import {assert,clone,json,model,merge,changedFiles,tuning,openingTuning,validSlug,validateModel} from '../sites/personal/src/portfolio/lib/model.mjs';
-import {loadSource,sourceAsset,digest,github,head,prefix,publicMediaURL,repo} from '../sites/personal/src/portfolio/lib/source.mjs';
+import {cachedSource,loadSource,sourceAsset,digest,github,head,prefix,publicMediaURL,repo} from '../sites/personal/src/portfolio/lib/source.mjs';
 import registry from '../projects.json' with {type:'json'};
 
 const origin='https://zanegiordano.com';
@@ -261,17 +261,25 @@ export function studioHandler(authenticate=verify) {
       if(/^\/studio\/recovery\/[a-f0-9-]{36}\.json$/.test(path)&&request.method==='GET') {const id=path.split('/').at(-1).replace('.json','');for(const key of ['drafts/current.json','drafts/previous.json','drafts/history/'+id+'.json']){const object=await env.PORTFOLIO_DATA.get(key);if(object){const d=await object.json();if(d.id===id)return new Response(json(d),{headers:{'Content-Type':'application/json','Content-Disposition':'attachment; filename="saved-portfolio-draft.json"','Cache-Control':'private, no-store'}});}}return reply({error:'Draft not found.'},404);}
       if(path.startsWith('/studio/pdf/')&&['GET','HEAD'].includes(request.method)) {const slug=path.slice('/studio/pdf/'.length);assert(validSlug(slug),'Invalid project.');return rangedObject(request,env.PORTFOLIO_DATA,'pdf/latest/'+slug+'.pdf','application/pdf',true);}
       if(path==='/studio/api/storage'&&request.method==='GET')return reply(await storagePlan(env,{fresh:new URL(request.url).searchParams.get('refresh')==='1'}));
+      // Authentication has already succeeded. Media needs only the approved
+      // asset, never the draft, project model or complete upload inventory.
+      if(path.startsWith('/studio/media/')&&['GET','HEAD'].includes(request.method)) {
+        const relative=decodeURIComponent(path.slice('/studio/media/'.length));
+        const commit=new URL(request.url).searchParams.get('commit');
+        const source=await cachedSource(env,commit)??await loadSource(env);
+        const a=Object.hasOwn(source.assets,relative)?source.assets[relative]:await uploadedAsset(env.PORTFOLIO_DATA,relative);
+        if(!a)return reply({error:'Unknown approved media.'},404);
+        if(a.key)return rangedObject(request,env.PORTFOLIO_DATA,a.key,a.type,true);
+        const response=await sourceAsset(env,source,relative,request.headers.has('Range')?{Range:request.headers.get('Range')}:undefined);
+        const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');
+        return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
+      }
       let ctx=await context(env);
       if(request.headers.get('X-Portfolio-Canonical')==='1'||path==='/studio/api/state'&&new URL(request.url).searchParams.get('canonical')==='1')ctx=canonicalContext(ctx);
       if(path==='/studio/api/state'&&request.method==='GET')return reply(await state(ctx,env));
       if(/^\/studio\/view\/[a-z0-9-]+$/.test(path)&&request.method==='GET') {
         const c=model(ctx.source).projects.find(p=>p.slug===path.split('/').at(-1));assert(c,'Unknown project.');
-        return new Response(renderer(ctx.source,{media:p=>'/studio/media/'+p,links:p=>p==='/'?'/studio/':'/studio/view'+p}).standalone(c),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Frame-Options':'SAMEORIGIN'}});
-      }
-      if(path.startsWith('/studio/media/')&&['GET','HEAD'].includes(request.method)) {
-        const relative=decodeURIComponent(path.slice('/studio/media/'.length));const a=ctx.source.assets[relative];if(!a)return reply({error:'Unknown approved media.'},404);
-        if(a.key)return rangedObject(request,env.PORTFOLIO_DATA,a.key,a.type,true);
-        const response=await sourceAsset(env,ctx.source,relative,request.headers.has('Range')?{Range:request.headers.get('Range')}:undefined);const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
+        return new Response(renderer(ctx.source,{media:p=>'/studio/media/'+p+'?commit='+ctx.source.commit,links:p=>p==='/'?'/studio/':'/studio/view'+p}).standalone(c),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Frame-Options':'SAMEORIGIN'}});
       }
       if(request.method!=='POST')return reply({error:'Not found.'},404);
       if(path==='/studio/api/import-video'){const bytes=await readBytes(request,MAX_VIDEO_BYTES);assertLease();return reply(await videoImport(env,ctx,request,bytes));}
@@ -301,7 +309,7 @@ export function studioHandler(authenticate=verify) {
       if(path==='/studio/api/save') {const m=merge(ctx.source,data);await writeDraft(env,ctx,{...nonConfigFiles(ctx.draft?.files),...changedFiles(m,ctx.canonical)});return reply(await state(await context(env),env));}
       if(path==='/studio/api/import-video-poster')return reply(await videoPoster(env,ctx,data));
       if(path==='/studio/api/import')return reply(await imageImport(env,ctx,data));
-      if(path==='/studio/api/preview') {const m=merge(ctx.source,data,true),r=renderer(ctx.source,{studio:true,media:p=>'/studio/media/'+p,links:p=>origin+p});assert(!data.selected||m.projects.some(p=>p.slug===data.selected),'Unknown selected project.');return reply({html:r.home(m,{section:['opening','projects','full'].includes(data.section)?data.section:'full',selected:data.selected,includeDrafts:true})});}
+      if(path==='/studio/api/preview') {const m=merge(ctx.source,data,true),r=renderer(ctx.source,{studio:true,media:p=>'/studio/media/'+p+'?commit='+ctx.source.commit,links:p=>origin+p});assert(!data.selected||m.projects.some(p=>p.slug===data.selected),'Unknown selected project.');return reply({html:r.home(m,{section:['opening','projects','full'].includes(data.section)?data.section:'full',selected:data.selected,includeDrafts:true})});}
       if(path==='/studio/api/download')return await download(env,ctx,data);
       if(path==='/studio/api/deploy')return reply(await propose(env,ctx,data));
       if(path==='/studio/api/export')return reply(await pdf(env,ctx,data));

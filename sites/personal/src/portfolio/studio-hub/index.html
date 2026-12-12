@@ -72,7 +72,7 @@ header{position:relative;flex:none;flex-wrap:wrap;padding:10px 16px}
 <div class="align-popover" id="guides" popover aria-label="Alignment guides"><button class="small" id="guide-center" aria-pressed="false">Center lines</button><button class="small" id="guide-thirds" aria-pressed="false">Rule of thirds</button><button class="small" id="guide-horizontal">+ Horizontal guide</button><button class="small" id="guide-vertical">+ Vertical guide</button><button class="small" id="guide-clear">Clear guides</button></div>
 <div class="align-popover" id="align-warning" popover></div>
 <div class="preview-stage" id="stage"><div class="frame-wrap" id="wrap"><iframe id="preview" title="Live preview"></iframe><div class="guide-overlay" id="guide-overlay" aria-hidden="true"></div></div></div><div class="preview-meta"><span id="preview-info">Loading…</span><div class="flex"><button id="retry-preview" class="small" hidden>Retry preview</button><span id="dims"></span></div></div></section><aside id="alignment-controls" aria-label="Alignment controls" hidden><div id="alignment-selection"></div></aside></main><script>
-const $=s=>document.querySelector(s);let data,working,selected,device='desktop',view='home',tab='copy',dirty=false,timer=0,seq=0,busy=false,workspace='projects',openingView='intro',guideCenter=false,guideThirds=false,publishing=false;const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const current=()=>working.projects.find(p=>p.slug===selected);const imageURL=(s,p)=>'/studio/media/projects/'+encodeURIComponent(s)+'/'+p.split('/').map(encodeURIComponent).join('/');
+const $=s=>document.querySelector(s);let data,working,selected,device='desktop',view='home',tab='copy',dirty=false,timer=0,seq=0,busy=false,workspace='projects',openingView='intro',guideCenter=false,guideThirds=false,publishing=false;const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const current=()=>working.projects.find(p=>p.slug===selected);const imageURL=(s,p)=>'/studio/media/projects/'+encodeURIComponent(s)+'/'+p.split('/').map(encodeURIComponent).join('/')+'?commit='+encodeURIComponent(data.sourceCommit);
 const undoStack=[],redoStack=[];
 let historyBase,continuousField;
 const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -160,7 +160,19 @@ document.addEventListener('pointerdown',e=>{if(continuousField&&continuousField!
 document.addEventListener('focusout',endField);document.addEventListener('change',endField);
 $('#undo').onclick=()=>travelHistory(false);$('#redo').onclick=()=>travelHistory(true);
 
-async function request(path,payload){const res=await fetch(path.startsWith('/api/')?'/studio'+path:path,payload===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json','X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:JSON.stringify({revision:data?.revision,...payload})});const j=await res.json();if(!res.ok){if(res.status===409)showConflict();throw Error(j.error||res.statusText)}return j}function status(s,error=false){$('#status').textContent=s;$('#status').classList.toggle('error',error)}function updateDirty(){if(!continuousField&&!$('#inline-text-editor')?.open)finishHistory();else historyButtons();dirty=JSON.stringify({order:working.order,projects:working.projects,opening:working.opening,layout:working.layout})!==JSON.stringify({order:data.order,projects:data.projects,opening:data.opening,layout:data.layout});$('#deploy').disabled=busy||publishing;status(dirty?'Unpublished changes in this browser':'Latest loaded source')}function mark(){++seq;updateDirty();schedule()}function setBusy(v){busy=v;historyButtons();$('#deploy').disabled=v||publishing;$('#new').disabled=v;$('#reload').disabled=v;$('#projects').inert=v;$('#opening-edit').inert=v;$('#opening-tab').disabled=v;$('#projects-tab').disabled=v;$('#storage-tab').disabled=v;$('#storage-cleanup').disabled=v;$('#storage-refresh').disabled=v}function getPayload(){return {revision:data.revision,sourceCommit:data.sourceCommit,order:working.order,projects:working.projects,opening:working.opening,layout:working.layout}}
+async function request(path,payload,signal){
+ const post=payload!==undefined;
+ const options=post?{method:'POST',headers:{'Content-Type':'application/json','X-Portfolio-Studio':'1','X-Portfolio-Canonical':data?.canonicalEditing?'1':'0'},body:JSON.stringify({revision:data?.revision,...payload})}:{cache:'no-store'};
+ const res=await fetch(path.startsWith('/api/')?'/studio'+path:path,{...options,signal});
+ if(path==='/api/preview'){
+  if(res.redirected||[401,403].includes(res.status))throw Error('Open Studio in another tab to check sign-in, then retry here. Keep this tab open.');
+  if([502,503,504].includes(res.status))throw Error('Preview service temporarily unavailable.',{cause:'temporary'});
+ }
+ const j=await res.json();
+ if(!res.ok){if(res.status===409)showConflict();throw Error(j.error||res.statusText)}
+ return j;
+}
+function status(s,error=false){$('#status').textContent=s;$('#status').classList.toggle('error',error)}function updateDirty(){if(!continuousField&&!$('#inline-text-editor')?.open)finishHistory();else historyButtons();dirty=JSON.stringify({order:working.order,projects:working.projects,opening:working.opening,layout:working.layout})!==JSON.stringify({order:data.order,projects:data.projects,opening:data.opening,layout:data.layout});$('#deploy').disabled=busy||publishing;status(dirty?'Unpublished changes in this browser':'Latest loaded source')}function mark(){updateDirty();schedule()}function setBusy(v){busy=v;historyButtons();$('#deploy').disabled=v||publishing;$('#new').disabled=v;$('#reload').disabled=v;$('#projects').inert=v;$('#opening-edit').inert=v;$('#opening-tab').disabled=v;$('#projects-tab').disabled=v;$('#storage-tab').disabled=v;$('#storage-cleanup').disabled=v;$('#storage-refresh').disabled=v}function getPayload(){return {revision:data.revision,sourceCommit:data.sourceCommit,order:working.order,projects:working.projects,opening:working.opening,layout:working.layout}}
 function reset(newState,keep=selected){data=newState;working=clone(data);historyBase=clone(editableState(working));continuousField=null;showRecovery();selected=keep===null?null:working.projects.some(x=>x.slug===keep)?keep:(working.projects.find(x=>x.status==='ready')||working.projects[0])?.slug;render();renderOpening();renderSharedLayout();syncViews();updateDirty();schedule(0)}
 function renderSharedLayout(){working.layout??={expandedContentGap:32};const range=$('#global-gap'),number=$('#global-gap-number');range.value=number.value=working.layout.expandedContentGap;function change(raw){if(raw==='')return;const value=Math.max(-240,Math.min(240,Math.round(+raw)));if(!Number.isFinite(value))return;working.layout.expandedContentGap=value;range.value=number.value=value;mark()}range.oninput=()=>change(range.value);number.oninput=()=>change(number.value);number.onchange=()=>change(number.value)}
 function render(){const hidden=slug=>working.projects.find(p=>p.slug===slug)?.hidden===true;
@@ -269,7 +281,31 @@ function scrollOpeningPreview(section,frame=$('#preview')){
   if(!win||!target)return;
   win.scrollTo({top:win.scrollY+target.getBoundingClientRect().top,behavior:'instant'});
 }
-let pendingPreview=null;
+let pendingPreview=null,previewRequest=null;
+function cancelPreview(){
+ clearTimeout(timer);++seq;
+ previewRequest?.abort();
+ pendingPreview?.cancel();
+}
+// Retry only read-only preview requests. Never repeat a save, upload or publication.
+async function fetchPreview(payload,id){
+ for(let attempt=0;attempt<2;attempt++){
+  if(id!==seq)return;
+  const controller=previewRequest=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),15000);
+  try{return await request('/api/preview',payload,controller.signal)}
+  catch(error){
+   if(id!==seq)return;
+   if(!controller.signal.aborted&&!(error instanceof TypeError)&&error.cause!=='temporary')throw error;
+   if(attempt)throw Error('Could not reach the preview service. Your edits are still in this tab. Retry preview when connected.');
+  }finally{
+   clearTimeout(deadline);
+   if(previewRequest===controller)previewRequest=null;
+  }
+  $('#preview-info').textContent='Reconnecting to preview…';
+  await new Promise(resolve=>setTimeout(resolve,500));
+ }
+}
 function previewReady(doc){return doc?.URL==='about:srcdoc'&&doc.body&&[...doc.querySelectorAll('portfolio-card')].every(c=>c.shadowRoot)&&[...doc.querySelectorAll('.project-shelf')].every(s=>s.setExpanded)}
 function replacePreview(html,context,section,id){
  pendingPreview?.cancel();
@@ -280,6 +316,8 @@ function replacePreview(html,context,section,id){
   pendingPreview={frame:next,cancel};
   const commit=()=>{
    if(settled)return;if(id!==seq||preparedDevice!==device||context!==workspace+':'+(workspace==='opening'?'opening':view==='full'?'full':'projects')+':'+(view==='project'?selected:'')){cancel();return}const doc=next.contentDocument;if(!previewReady(doc))return;
+   // A ready frame waiting for a pointer release is not a rendering timeout.
+   clearTimeout(timeout);
    if(dragging||$('#inline-text-editor')?.open||current.contentDocument?.querySelector(':active')){requestAnimationFrame(commit);return}
    try{
     // Capture at commit time so scrolling/gallery navigation during preparation
@@ -295,9 +333,17 @@ function replacePreview(html,context,section,id){
     previewSpacingWarning(next,id);resolve(true);
    }catch(error){cancel(error)}
   };
-  next.addEventListener('load',()=>{const doc=next.contentDocument;if(!doc)return;doc.addEventListener('portfolio-card-ready',commit,{signal:controller.signal});doc.addEventListener('portfolio-shelf-ready',commit,{signal:controller.signal});commit()},{signal:controller.signal});
+  // Wait for the parsed document and initialized cards, independently of media.
+  // Keep load as a fallback and use the same guarded swap for both signals.
+  const parsed=()=>{
+   const doc=next.contentDocument;if(doc?.URL!=='about:srcdoc')return;
+   for(const type of ['portfolio-card-ready','portfolio-shelf-ready'])doc.addEventListener(type,commit,{signal:controller.signal});
+   commit();
+  };
+  for(const type of ['studio-parsed','load'])next.addEventListener(type,parsed,{signal:controller.signal});
   timeout=setTimeout(()=>{if(settled)return;cancel();if(id===seq)showPreviewError('Preview update timed out. Your current view and changes are retained.')},10000);
-  next.srcdoc=html.replace('</head>','<style data-studio-restore>html{overflow-anchor:none}.project-shelf,.inline-details,.collapse-dock{transition:none!important;animation:none!important}</style></head>');$('#wrap').append(next);
+  const readyScript='<script data-studio-ready>document.addEventListener("DOMContentLoaded",()=>window.frameElement?.dispatchEvent(new Event("studio-parsed")),{once:true})<\/script>';
+  next.srcdoc=html.replace('</head>',readyScript+'<style data-studio-restore>html{overflow-anchor:none}.project-shelf,.inline-details,.collapse-dock{transition:none!important;animation:none!important}</style></head>');$('#wrap').append(next);
  });
 }
 function previewSpacingWarning(frame,id){
@@ -308,7 +354,7 @@ function previewSpacingWarning(frame,id){
   if(groups.some((group,i)=>group.some(r=>groups.slice(0,i).some(previous=>previous.some(p=>area(r,p)>8)))))$('#preview-info').textContent='Possible visible overlap in card copy. Check the preview.';
  },250);
 }
-function schedule(delay=220){clearTimeout(timer);timer=setTimeout(preview,delay)}
+function schedule(delay=220){cancelPreview();timer=setTimeout(preview,delay)}
 function showPreviewError(message){
  $('#preview-info').textContent=message;
  $('#retry-preview').hidden=false;
@@ -316,8 +362,8 @@ function showPreviewError(message){
 async function preview(){
  if(!data)return;if(dragging||$('#inline-text-editor')?.open){schedule(150);return}const id=++seq;pendingPreview?.cancel();resize();$('#retry-preview').hidden=true;$('#preview-info').textContent='Rendering…';
  try{
-  const sec=workspace==='opening'?'opening':view==='full'?'full':'projects',j=await request('/api/preview',{...getPayload(),section:sec,selected:workspace==='projects'&&view==='project'?selected:null});if(id!==seq)return;if(dragging||$('#inline-text-editor')?.open){schedule(150);return}
-  const frame=$('#preview'),doc=frame.contentDocument,incoming=new DOMParser().parseFromString(j.html,'text/html'),currentVideo=doc?.querySelector('.opening-video source'),nextVideo=incoming.querySelector('.opening-video source');
+  const sec=workspace==='opening'?'opening':view==='full'?'full':'projects',j=await fetchPreview({...getPayload(),section:sec,selected:workspace==='projects'&&view==='project'?selected:null},id);if(id!==seq)return;if(dragging||$('#inline-text-editor')?.open){schedule(150);return}
+  const frame=$('#preview'),doc=frame.contentDocument,incoming=sec==='opening'?new DOMParser().parseFromString(j.html,'text/html'):null,currentVideo=doc?.querySelector('.opening-video source'),nextVideo=incoming?.querySelector('.opening-video source');
   if(sec==='opening'&&doc?.querySelector('.opening-screen')?.classList.contains('bio-first')===incoming.querySelector('.opening-screen')?.classList.contains('bio-first')&&frame.dataset.section==='opening'&&currentVideo&&nextVideo&&currentVideo.getAttribute('src')===nextVideo.getAttribute('src')){
    const scroll=frame.contentWindow.scrollY;doc.querySelector('head style').textContent=incoming.querySelector('head style').textContent;
    for(const selector of ['.bio-copy','.bio-credentials','.opening-philosophy','.philosophy-bridge']){const a=doc.querySelector(selector),b=incoming.querySelector(selector);if(a&&b)a.replaceChildren(...[...b.childNodes].map(n=>doc.importNode(n,true)))}frame.contentWindow.scrollTo({top:scroll,behavior:'instant'});bindPreviewText();
@@ -482,7 +528,7 @@ function renderColors(p=current()){
 // It writes only existing model fields; no editable HTML enters the publish payload.
 function editPreviewText(element,label,get,set,max=1000){
  if(busy||$('#inline-text-editor')?.open)return;
- clearTimeout(timer);++seq;previewEditAnchor=previewElementKey(element);
+ cancelPreview();previewEditAnchor=previewElementKey(element);
  const frame=$('#preview'),bounds=frame.getBoundingClientRect(),rect=(element.getBoundingClientRect().width?element:element.parentElement).getBoundingClientRect(),scale=bounds.width/frame.clientWidth;
  const dialog=document.createElement('dialog');dialog.id='inline-text-editor';dialog.setAttribute('aria-label','Edit '+label);
  dialog.innerHTML=`<div class="flex"><strong style="flex:1">${esc(label)}</strong><button class="small" data-text-done>Done</button></div><div class="flex text-toolbar"><button class="small" data-text-format="**" aria-label="Bold selected text"><b>B</b></button><button class="small" data-text-format="*" aria-label="Italic selected text"><i>I</i></button><span class="muted">Enter for a line break</span></div><textarea aria-label="${esc(label)}" maxlength="${max}" rows="5"></textarea><p class="muted">Changes stay in this browser until Publish. Esc closes the editor and keeps your adjustments.</p>`;

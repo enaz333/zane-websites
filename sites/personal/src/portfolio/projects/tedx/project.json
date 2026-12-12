@@ -1,7 +1,7 @@
 {
   "slug": "tedx",
   "title": "TEDx Events",
-  "description": "I spent 8 years producing TEDx events. This taught me how to be a creative and is where I fell in love with bringing people together.",
+  "description": "I spent 8 years producing TEDx events, learning what it means to be a creative and falling in love with community building. ",
   "palette": {
     "accent": "#CC554F",
     "textShade": "#96312D",
@@ -387,6 +387,10 @@
     "v-purpose-t0": {
       "base": "<p data-studio-key=\"v-purpose\">Once we agreed on what we wanted to say, the speaker team could shape the program, the designers could build the stage, and the xLabs team could plan the time between talks. Each team could make its own decisions and still build toward the same vision.</p>\n@v-purpose-t0",
       "text": "My leadership in establishing and maintaining this creative direction for the event allowed each team could make its own decisions and still build toward the same cohesive vision. This is a very important role that is hard to capture by just looking at the creative assets themselves. "
+    },
+    "v-005-t0": {
+      "base": "<p data-studio-key=\"v-005\">From age 14 to 21, TEDx was my main extracurricular. At TEDxYouth@Austin and TEDxUTAustin, I learned to be a creative director, an event producer and an experience designer.</p>\n@v-005-t0",
+      "text": "From ages 14–21,  I learned to be a creative director, an event producer, and an experience designer while producing TEDxYouth@Austin and TEDxUTAustin events. "
     }
   },
   "photoPlacements": {

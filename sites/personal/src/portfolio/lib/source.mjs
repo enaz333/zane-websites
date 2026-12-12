@@ -47,13 +47,22 @@ async function textBlobs(env,entries) {
   }
   return files;
 }
+// A media URL can reuse an already validated snapshot, never trigger a GitHub
+// lookup of an arbitrary client-supplied ref.
+export async function cachedSource(env,commit) {
+  if(!/^[a-f0-9]{40}$/.test(commit??''))return;
+  const cached=await env.PORTFOLIO_DATA?.get('source-cache/'+commit+'.json');
+  if(!cached)return;
+  const source=await cached.json();
+  // Older Workers can cache a new commit before its new source types are deployed.
+  if(source.schemaVersion===sourceSchemaVersion&&source.commit===commit)return source;
+}
 export async function loadSource(env,commit=undefined) {
   if(env.PORTFOLIO_FIXTURE_SOURCE)return env.PORTFOLIO_FIXTURE_HISTORY?.[commit]??env.PORTFOLIO_FIXTURE_SOURCE;
   commit??=await head(env);
   if(!/^[a-f0-9]{40}$/.test(commit))throw Error('Invalid source revision.');
-  const cached=await env.PORTFOLIO_DATA?.get('source-cache/'+commit+'.json');
-  // Older Workers can cache a new commit before its new source types are deployed.
-  if(cached){const source=await cached.json();if(source.schemaVersion===sourceSchemaVersion)return source;}
+  const cached=await cachedSource(env,commit);
+  if(cached)return cached;
   const tree=await github(env,'/git/trees/'+commit+'?recursive=1');
   if(tree.truncated)throw Error('GitHub source inventory is incomplete.');
   const assets={},entries=tree.tree.filter(x=>x.type==='blob'&&x.mode==='100644'&&x.path.startsWith(prefix)).map(x=>({...x,path:x.path.slice(prefix.length)}));

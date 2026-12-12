@@ -63,6 +63,21 @@ export function sanitizeJPEG(input) {
   if(!dimensions||!sawScan||bytes.at(-2)!==255||bytes.at(-1)!==217)throw Error('Invalid JPEG image.');
   const out=new Uint8Array(segments.reduce((n,s)=>n+s.length,0));let offset=0;for(const s of segments){out.set(s,offset);offset+=s.length;}return out;
 }
+// A newly imported derivative may not be in the pinned GitHub manifest yet.
+// Check only its exact object, with the same path and metadata rules as the inventory.
+export async function uploadedAsset(bucket,path) {
+  const photo=/^projects\/([a-z0-9-]+)\/assets\/web\/import-([a-f0-9]{64})\.jpg$/.exec(path);
+  const opening=/^site\/homepage\/assets\/import-([a-f0-9]{64})\.(mp4|jpg)$/.exec(path);
+  if(!photo&&!opening)return;
+  const key=photo?`draft-media/${photo[1]}/${photo[2]}.jpg`:
+    `${opening[2]==='mp4'?'draft-video':'draft-posters'}/${opening[1]}.${opening[2]}`;
+  const object=await bucket.head(key),meta=object?.customMetadata;
+  if(meta?.path!==path)return;
+  const asset={key,size:object.size,sha256:meta.sha256,type:meta.type};
+  validateCloudMedia(path,asset);
+  return asset;
+}
+
 export async function uploadAssets(env,source) {
   if(!env.PORTFOLIO_DATA)return source;
   const assets={...source.assets};let cursor;

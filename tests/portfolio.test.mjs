@@ -56,6 +56,30 @@ test('owner guard covers interface, HTML, media, recovery, PDF and every API bef
   assert.equal((await personal.fetch(new Request(origin+'/__studio/index.html'),{})).status,404);
   for(const p of ['/%5f%5fstudio/index.html','/__studio%2findex.html','/%255f%255fstudio/index.html','/public%2f..%2f__studio/index.html'])assert.equal((await personal.fetch(new Request(origin+p),{ASSETS:{fetch(){throw Error('Private asset bypass.');}}})).status,404);
 });
+test('pinned Studio media and fresh uploads avoid GitHub, draft reads and upload listings',async()=>{
+  const bucket=new MemoryBucket(),env={PORTFOLIO_DATA:bucket},commit='a'.repeat(40);
+  const photo='projects/cicadas/assets/web/website-1.jpg',sha256='b'.repeat(64);
+  const path=`projects/cicadas/assets/web/import-${sha256}.jpg`,key=`draft-media/cicadas/${sha256}.jpg`;
+  await bucket.put('source-cache/'+commit+'.json',JSON.stringify({commit,schemaVersion:2,assets:{[photo]:{key:'fixture/photo',type:'image/jpeg'}}}));
+  await bucket.put('fixture/photo','fixture');
+  await bucket.put(key,'upload',{customMetadata:{path,sha256,type:'image/jpeg'}});
+  const get=bucket.get.bind(bucket);
+  bucket.get=async(k,options)=>{assert.notEqual(k,'drafts/current.json');return get(k,options)};
+  bucket.list=async()=>assert.fail('One media read must never list the upload inventory');
+  const media=(p,headers)=>handler(req('/media/'+p+'?commit='+commit,undefined,headers),env);
+  const pinned=await media(photo);
+  assert.equal(pinned.status,200);assert.equal(await pinned.text(),'fixture');
+  assert.equal(pinned.headers.get('Cache-Control'),'private, no-store');
+  const range=await media(path,{Range:'bytes=1-3'});
+  assert.equal(range.status,206);assert.equal(await range.text(),'plo');
+  assert.equal((await media('private/originals/'+sha256)).status,404);
+  assert.equal((await media('constructor')).status,404);
+  await bucket.put(key,'wrong',{customMetadata:{path:'other',sha256,type:'image/jpeg'}});
+  assert.equal((await media(path)).status,404);
+  await bucket.put(key,'wrong',{customMetadata:{path,sha256,type:'text/html'}});
+  assert.equal((await media(path)).status,400);
+});
+
 test('Save is durable, private and independent of publication; stale browser saves cannot win',async()=>{
   const env=await fixture(),s=await getState(env),data=payload(s);data.projects[0].description='A synthetic saved description.';
   const r=await handler(req('/api/save',data),env);assert.equal(r.status,200);const saved=await r.json();assert.notEqual(saved.revision,s.revision);

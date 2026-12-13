@@ -174,6 +174,18 @@
     "v-workbench-t0": {
       "base": "<p data-studio-key=\"v-workbench\">Having worked on many XR projects, I’ve learned to ask whether the whole thing would work better as a website. You really need a good reason to get someone in a bulky headset. There are plenty of ways to show electricity moving through a breadboard, but what sold me on using AR was what happened next. The student could generate a photo-realistic model of the circuit they just designed, use AR to place that 3D model beside their own breadboard in real life, and then actually build it!</p>\n@v-workbench-t0",
       "text": "What sold me on using AR was its ability to bridge the gap between virtual circuit-building and real hardware. People new to electronics could generate a photorealistic 3D model of the circuit they just designed, place it beside their physical breadboard using AR, and then actually build it!\n\nHaving worked on many XR projects, I’ve learned to ask whether an experience would work better as a website. You really need a good reason to get someone in a bulky headset. While there are plenty of ways to visualize electricity moving through a breadboard, AR allows users to directly apply what they’ve learned in the physical world."
+    },
+    "v-scope-t0": {
+      "base": "<p data-studio-key=\"v-scope\">Hackathons are heavily time constrained. As the deadline grew closer, we needed to make some hard decisions about which intended features needed to be cut. I brought us back to the brief.</p>\n@v-scope-t0",
+      "text": "As the hackathon deadline grew closer, we needed to make some hard decisions about which features to cut. I brought us back to the design brief, asking a simple question: What features will make our project more impactful?"
+    },
+    "v-lesson-t0": {
+      "base": "<p data-studio-key=\"v-lesson\">I pushed our team to focus on building out the tutorial experience, adding in the Captain Duino character and implementing the pirate-themed graphics. This was a bit of a hard sell to the developers who just wanted to keep adding more and more circuit components.</p>\n@v-lesson-t0",
+      "text": "I pushed our team to prioritize the tutorial experience, Captain Duino character, and pirate-themed graphics over adding more circuit components. This was a bit of a hard sell to the developers, who wanted to continue advancing the core technology."
+    },
+    "v-impact-t0": {
+      "base": "<p data-studio-key=\"v-impact\">My argument was rooted in a simple question. What features will make our project more impactful? Investing the time to build out a complete user experience was more impactful than just making the core technology slightly more advanced. Being able to reference our shared creative vision for the project made this shift in priority seem like the obvious option.</p>\n@v-impact-t0",
+      "text": "However, investing our time in a complete user experience would better serve our audience. Having a shared creative vision established in the design brief made this shift in priorities an obvious choice."
     }
   },
   "metadata": [

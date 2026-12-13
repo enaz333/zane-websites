@@ -113,7 +113,7 @@
   "editorialEdits": {
     "v-005-t0": {
       "base": "<p data-studio-key=\"v-005\">When you’re getting started with electronics, breadboards can be confusing. Current can flow between two pins even when you can’t see a wire connecting them. At MIT Reality Hack, we built ARRR.duino to make circuits and breadboards more intuitive. We used augmented reality so you could see the path electricity takes through your circuit, then use what you learned to build it on your desk.</p>\n@v-005-t0",
-      "text": "When you’re getting started with electronics, breadboards can be confusing. Current can be flowing between two pins even when you can’t see a wire connecting them. \n\nWe built ARRR.duino to make circuits and breadboards more intuitive. We added a pirate and built a tutorial around it to make learning fun. "
+      "text": "When you’re new to electronics breadboards can be confusing. Current can be flowing between two pins even when you can’t see a wire connecting them. \n\nARRR.duino makes learning circuits and breadboards more intuitive. We added a pirate and built a tutorial around it to make learning fun. "
     },
     "v-learn-t0": {
       "base": "<p data-studio-key=\"v-learn\">Put on the HoloLens and meet Captain Duino. He introduces the LED and shows you which rows on the breadboard are connected.</p>\n@v-learn-t0",
@@ -121,7 +121,7 @@
     },
     "v-learn-heading-t0": {
       "base": "<h4 data-studio-key=\"v-learn-heading\">1. Learn</h4>\n@v-learn-heading-t0",
-      "text": "1. Learn the basics"
+      "text": "Learn the basics"
     },
     "v-experiment-t0": {
       "base": "<p data-studio-key=\"v-experiment\">Draw a wire from an Arduino pin to the LED. Follow the current through the breadboard, including the connections hidden beneath its surface. Move a wire and see how the path changes.</p>\n@v-experiment-t0",
@@ -146,19 +146,27 @@
     "v-audience-t0": {
       "base": "<p data-studio-key=\"v-audience\">I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience for this experience should be and how we could use the tech to meet their actual needs.</p>\n@v-audience-t0",
       "text": "I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience should be and how we could use the tech to meet their real needs."
+    },
+    "v-experiment-heading-t0": {
+      "base": "<h4 data-studio-key=\"v-experiment-heading\">2. Experiment</h4>\n@v-experiment-heading-t0",
+      "text": "Experiment"
+    },
+    "v-build-heading-t0": {
+      "base": "<h4 data-studio-key=\"v-build-heading\">3. Build in real life</h4>\n@v-build-heading-t0",
+      "text": "Build in real life"
     }
   },
   "metadata": [
     {
       "kind": "role",
       "label": "Role",
-      "text": "Experience designer",
+      "text": "Experience Designer",
       "bold": true
     },
     {
       "kind": "award",
-      "label": "Award",
-      "text": "Overall Gold @ MIT Reality Hack 2022 (+ Best Use of MRTK)",
+      "label": "Awards",
+      "text": "MIT Reality Hack 2022 - *Gold Prize* and *Best Use of MRTK*",
       "bold": true
     }
   ]

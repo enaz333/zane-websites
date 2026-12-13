@@ -186,6 +186,18 @@
     "v-impact-t0": {
       "base": "<p data-studio-key=\"v-impact\">My argument was rooted in a simple question. What features will make our project more impactful? Investing the time to build out a complete user experience was more impactful than just making the core technology slightly more advanced. Being able to reference our shared creative vision for the project made this shift in priority seem like the obvious option.</p>\n@v-impact-t0",
       "text": "However, investing our time in a complete user experience would better serve our audience. Having a shared creative vision established in the design brief made this shift in priorities an obvious choice."
+    },
+    "v-priority-t0": {
+      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-priority\">A strong design brief helped us prioritize</h3>\n@v-priority-t0",
+      "text": "Using the design brief to drive decisions"
+    },
+    "v-reflection-t0": {
+      "base": "<p data-studio-key=\"v-reflection\">MIT Reality Hack was full of people who could build technically impressive things. There were a lot fewer people in attendance that could design a cohesive and impactful experience. Our project stood out because we could tell the judges exactly who our project was for, why they’d want to use it, and what impact it would have on them.</p>\n@v-reflection-t0",
+      "text": "MIT Reality Hack was full of people who could build technically impressive things, but far fewer could design a cohesive and impactful experience. Our project stood out because we could tell the judges exactly who it was for, why they’d want to use it, and what impact it could have."
+    },
+    "v-judges-t0": {
+      "base": "<p data-studio-key=\"v-judges\">I appreciated the trust from my team to help lead that process. I have worked with plenty of people who are not receptive to this perspective. It was our collective commitment to meeting the needs of our audience that won us the competition.</p>\n@v-judges-t0",
+      "text": "Having worked with teams that haven’t always been receptive to this perspective, I appreciated the trust my teammates placed in me to help lead that process. Ultimately, it was our collective commitment to meeting the needs of our audience that won us the competition."
     }
   },
   "metadata": [

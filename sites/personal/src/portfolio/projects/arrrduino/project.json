@@ -154,6 +154,10 @@
     "v-build-heading-t0": {
       "base": "<h4 data-studio-key=\"v-build-heading\">3. Build in real life</h4>\n@v-build-heading-t0",
       "text": "Build in real life"
+    },
+    "v-how-t0": {
+      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-how\">How the project works</h3>\n@v-how-t0",
+      "text": "How it works:"
     }
   },
   "metadata": [

@@ -145,7 +145,7 @@
     },
     "v-audience-t0": {
       "base": "<p data-studio-key=\"v-audience\">I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience for this experience should be and how we could use the tech to meet their actual needs.</p>\n@v-audience-t0",
-      "text": "I pushed so hard for this initial design session because I wasn't sold on our original idea of building an AR prototyping tool for people who already built circuits. I kept thinking, if you know your way around a breadboard, why would you ever go through the effort of using a bulky and buggy AR headset? I encouraged the team to rethink who our audience should be and how we could use the tech to meet their real needs."
+      "text": "I pushed for this initial design session because I wanted us to understand our audience and their needs before committing to a technical solution. I wasn’t sold on our original idea of building an AR prototyping tool for experienced circuit builders. If you know your way around a breadboard, why would you go through the effort of using a bulky and buggy AR headset?"
     },
     "v-experiment-heading-t0": {
       "base": "<h4 data-studio-key=\"v-experiment-heading\">2. Experiment</h4>\n@v-experiment-heading-t0",
@@ -158,6 +158,22 @@
     "v-how-t0": {
       "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-how\">How the project works</h3>\n@v-how-t0",
       "text": "How it works:"
+    },
+    "v-brief-t0": {
+      "base": "<p data-studio-key=\"v-brief\">For someone just learning electronics, AR can visualize the flow of electricity that is a bit unintuitive on a traditional breadboard. A virtual circuit-building experience would allow us to teach these concepts in a way that is both much more intuitive and still directly applicable to real hardware.</p>\n@v-brief-t0",
+      "text": "I encouraged the team to shift our focus to people just learning electronics. By visualizing the flow of electricity, AR could make circuit-building more intuitive while teaching concepts directly applicable to real hardware."
+    },
+    "v-direction-t0": {
+      "base": "<p data-studio-key=\"v-direction\">By taking the time to understand our audience and their needs, we were able to establish a shared direction for the tech development, user experience, and the creative assets, leading to a much more cohesive project with tangible impact in the world. Had we stuck with our original idea, we would have built an impressive tech demo that nobody would have wanted to use (a trend I see far too often at hackathons).</p>\n@v-direction-t0",
+      "text": "This audience-first approach established a shared direction for the tech development, user experience, and creative assets, leading to a more cohesive and purposeful project. Had we stuck with our original idea, we might have built an impressive tech demo that nobody wanted to use (a trend I see far too often at hackathons)."
+    },
+    "v-audience-heading-t0": {
+      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-audience-heading\">A thoughtful experience. Not just a tech demo:</h3>\n@v-audience-heading-t0",
+      "text": "A human-centered experience. Not just a tech demo."
+    },
+    "v-workbench-t0": {
+      "base": "<p data-studio-key=\"v-workbench\">Having worked on many XR projects, I’ve learned to ask whether the whole thing would work better as a website. You really need a good reason to get someone in a bulky headset. There are plenty of ways to show electricity moving through a breadboard, but what sold me on using AR was what happened next. The student could generate a photo-realistic model of the circuit they just designed, use AR to place that 3D model beside their own breadboard in real life, and then actually build it!</p>\n@v-workbench-t0",
+      "text": "What sold me on using AR was its ability to bridge the gap between virtual circuit-building and real hardware. People new to electronics could generate a photorealistic 3D model of the circuit they just designed, place it beside their physical breadboard using AR, and then actually build it!\n\nHaving worked on many XR projects, I’ve learned to ask whether an experience would work better as a website. You really need a good reason to get someone in a bulky headset. While there are plenty of ways to visualize electricity moving through a breadboard, AR allows users to directly apply what they’ve learned in the physical world."
     }
   },
   "metadata": [

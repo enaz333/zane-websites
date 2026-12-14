@@ -35,6 +35,11 @@ export async function build(output=path.join(root,'sites/personal/public'),revis
   await writeFile(path.join(output,'open-invitation/index.html'),withCatalog('invitation.html'));
   await writeFile(path.join(output,'__studio/exploration.html'),withCatalog('studio.html'));
   const manifest=Object.fromEntries(Object.values(source.assets).filter(a=>a.key).map(a=>[publicMediaURL(a),a]));await writeFile(path.join(root,'sites/personal/src/portfolio-media.json'),json(manifest));
+  // Static Assets may omit Content-Length inside the Worker. Use the actual build
+  // size for the one walkthrough that opts in to byte-range playback.
+  const film=source.assets['projects/agentic-studio/assets/web/walkthrough.mp4'];
+  const videoSizes=film && !film.key ? {[film.url]:film.size} : {};
+  await writeFile(path.join(root,'sites/personal/src/portfolio-video-sizes.json'),json(videoSizes));
   await writeFile(path.join(output,'portfolio-version.json'),json({commit:revision,sourceRevision:source.revision}));
   console.log(`Built ${Object.keys(pages).length} portfolio pages from canonical source (${source.revision.slice(0,12)}). No deployment performed.`);
 }

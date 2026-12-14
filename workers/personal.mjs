@@ -3,7 +3,8 @@ import { projectRedirect } from './project-directory.mjs';
 import {retentionMaintenance} from './portfolio-retention.mjs';
 import {contact} from './portfolio-contact.mjs';
 import studio from './portfolio-studio.mjs';
-import { publicObject } from './portfolio-storage.mjs';
+import { publicObject, seekableVideo } from './portfolio-storage.mjs';
+import videoSizes from '../sites/personal/src/portfolio-video-sizes.json' with { type: 'json' };
 import portfolioMedia from '../sites/personal/src/portfolio-media.json' with { type: 'json' };
 
 export default {
@@ -64,6 +65,9 @@ export default {
       }
     }
     const response = await serveAssets(request, env.ASSETS, url);
+    if (Object.hasOwn(videoSizes, url.pathname) && (request.method === 'GET' || request.method === 'HEAD')) {
+      return seekableVideo(request, response, videoSizes[url.pathname]);
+    }
     return response;
   },
 };

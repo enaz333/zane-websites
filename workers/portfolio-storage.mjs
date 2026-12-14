@@ -48,6 +48,52 @@ export async function rangedObject(request,bucket,key,type,privateResponse=false
   return new Response(object.body,{status,headers});
 }
 
+// Static Assets can return a whole MP4 for a range request. Browsers then
+// treat the video as a non-seekable stream. Do not buffer the film per viewer.
+export function seekableVideo(request, response, assetSize) {
+  const size = Number(response.headers.get('Content-Length') ?? assetSize);
+  if (response.status !== 200 || !Number.isSafeInteger(size) || size <= 0 ||
+      response.headers.get('Content-Encoding') ||
+      response.headers.get('Content-Type')?.split(';')[0] !== 'video/mp4') return response;
+
+  const headers = new Headers(response.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  const range = request.headers.get('Range');
+  const validator = request.headers.get('If-Range');
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(range || '');
+  if (request.method === 'HEAD' || !match || (!match[1] && !match[2]) ||
+      (validator && validator !== headers.get('ETag'))) {
+    return new Response(response.body, {headers});
+  }
+
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+  if (start > end || start >= size) {
+    response.body?.cancel().catch(() => {});
+    headers.set('Content-Range', `bytes */${size}`);
+    headers.set('Content-Length', '0');
+    return new Response(null, {status: 416, headers});
+  }
+
+  const length = end - start + 1;
+  headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
+  headers.set('Content-Length', String(length));
+  // Forward the usual bytes=0- request without copying any chunks.
+  let body = response.body;
+  if (length !== size) {
+    let offset = 0;
+    body = body.pipeThrough(new TransformStream({
+      transform(chunk, controller) {
+        const next = offset + chunk.byteLength;
+        if (next > start) controller.enqueue(chunk.subarray(Math.max(0, start - offset), end + 1 - offset));
+        offset = next;
+        if (offset > end) controller.terminate();
+      },
+    })).pipeThrough(new FixedLengthStream(length));
+  }
+  return new Response(body, {status: 206, headers});
+}
+
 // Strip metadata and reject executable/unsupported uploads. Decoding/resizing is performed in the browser.
 export function sanitizeJPEG(input) {
   const bytes=new Uint8Array(input);if(bytes.length<4||bytes.length>10*1024*1024||bytes[0]!==255||bytes[1]!==216)throw Error('Upload a JPEG web derivative smaller than 10 MB.');

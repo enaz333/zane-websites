@@ -1,0 +1,93 @@
+{
+  "slug": "agentic-studio",
+  "route": "/agentic-studio",
+  "title": "Agentic Portfolio Studio",
+  "titleLines": [
+    "Agentic",
+    "Portfolio Studio"
+  ],
+  "description": "An open-source, AI-native tool for building your own portfolio.",
+  "metadata": [],
+  "palette": {
+    "accent": "#6959BF",
+    "textShade": "#43398F",
+    "middle": "#E4E0FC",
+    "mobileBase": "#6253BC",
+    "custom": true
+  },
+  "cardTuning": {
+    "desktop": {
+      "titleScale": 92
+    }
+  },
+  "gallery": [
+    {
+      "src": "assets/web/board.webp",
+      "alt": "Cicada Art in the desktop Studio editor beside the mobile version of TEDx Events.",
+      "caption": "I used these tools to build the portfolio you’re looking at.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/gallery.webp",
+      "alt": "The gallery controls for Cicada Art beside a live preview of the project card.",
+      "caption": "I can change which photos lead a project without rearranging the full gallery.",
+      "fit": "contain",
+      "position": "50% 50%"
+    },
+    {
+      "src": "assets/web/typing.webp",
+      "alt": "A text editor open on the heading “Get to know Fontaine” in Neighbors of the Past.",
+      "caption": "I can click the words right on the page to change them.",
+      "fit": "contain",
+      "position": "50% 50%"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Talk through a project.",
+      "text": "Give Codex a rough transcript and your photos. It can put together a first draft you can edit."
+    },
+    {
+      "title": "Keep the little decisions.",
+      "text": "Your agent can pick up on the way you rewrite captions and use those lessons on the next page."
+    },
+    {
+      "title": "Take the whole thing apart.",
+      "text": "The code is free. You can change everything from the type on a card to the way the editor works."
+    }
+  ],
+  "status": "ready",
+  "pdf": {
+    "include": false,
+    "coverImages": []
+  },
+  "chapters": [
+    {
+      "id": "architecture",
+      "title": "Architecture"
+    },
+    {
+      "id": "intelligence",
+      "title": "Creative Intelligence"
+    },
+    {
+      "id": "start",
+      "title": "Build your own"
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery"
+    }
+  ],
+  "photography": {
+    "featured": [
+      "assets/web/board.webp",
+      "assets/web/gallery.webp",
+      "assets/web/typing.webp"
+    ],
+    "galleryEnabled": false,
+    "showCaptions": true,
+    "slideshowFit": "natural"
+  }
+}

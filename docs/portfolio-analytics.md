@@ -14,7 +14,7 @@ Each interaction counts once per project per page load. Closing and reopening a 
 | --- | --- |
 | `project-seen` | At least 25% of the homepage card enters the viewport, or the visitor opens it first. |
 | `project-open` | The visitor expands **Full project details** on the homepage. |
-| `highlights-open` | The visitor opens **What makes it cool?** |
+| `highlights-open` | The visitor opens **What makes it cool?** on a card with [highlights enabled](../PORTFOLIO-WORKFLOW.md#optional-project-highlights). |
 | `gallery-use` | The visitor interacts with a project’s photos. Additional swipes or images count together. |
 | `chapter-open` | The visitor opens a chapter. Filter by `project` and `chapter`. Each chapter counts separately. Chapters already open at load contribute nothing. |
 | `contact-open` | The contact panel opens. No form contents or submission events are collected. |

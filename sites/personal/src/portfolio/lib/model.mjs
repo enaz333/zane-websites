@@ -10,7 +10,7 @@ for (const g of ['bio','title','body','credentials','philosophy','photo','phTitl
 for (const g of ['bio','title','body','credentials','phTitle','phIntro','steps','photo','bridge']) base[g+'Scale']=[80,120,100];
 Object.assign(base,{paragraphGap:[0,32,10],stepGap:[0,30,9],phGap:[-15,30,0]});
 export const openingTuning = {desktop:base,mobile:Object.fromEntries(Object.entries(base).map(([k,v])=>[k,/[XY]$/.test(k)?[-30,30,0]:v]))};
-export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','status','photography','palette','editorialEdits','elementLayout','photoPlacements','chapters','hidden'];
+export const editable = ['title','titleLines','description','role','award','metadata','gallery','cardTuning','highlights','highlightsEnabled','status','photography','palette','editorialEdits','elementLayout','photoPlacements','chapters','hidden'];
 export function gallerySettings(c) {
   return {featured:c.gallery.map(i=>i.src),showCaptions:c.slug!=='photography',galleryEnabled:true,slideshowFit:c.slug==='photography'?'natural':'auto',...c.photography};
 }
@@ -90,6 +90,7 @@ export function validateProject(c,source,preview=false) {
     assert(i.src,'Select a gallery image.');if('name' in i)text(i.name,255);if('width' in i||'height' in i)assert([i.width,i.height].every(n=>Number.isInteger(n)&&n>0&&n<=10000),'Invalid photograph dimensions.');if('caption' in i)text(i.caption,1000);
     assert(!i.position||/^(?:\d{1,3}% \d{1,3}%|center)$/.test(i.position),'Invalid crop position.');assert(['cover','contain'].includes(i.fit??'cover'),'Invalid image fit.');
   }
+  assert(c.highlightsEnabled===undefined||typeof c.highlightsEnabled==='boolean','Invalid highlight visibility.');
   assert(Array.isArray(c.highlights)&&c.highlights.length<=8,'Use up to eight highlights.');
   for(const h of c.highlights) { assert(h&&(Object.keys(h).sort().join(',')==='text,title'||c.slug==='photography'&&Object.keys(h).sort().join(',')==='text,title,url'&&h.url==='https://zanegiordano.com/PhotoNotes'),'Invalid highlight.');text(h.title,600);text(h.text,600); }
   devices(c.cardTuning,tuning);validateEditorial(c,source);validateElementLayout(c.elementLayout,projectElements(c));
@@ -97,7 +98,10 @@ export function validateProject(c,source,preview=false) {
   for(const k of ['start','accent','textShade','middle','end','mobileBase'])if(k in c.palette||['accent','textShade','middle','mobileBase'].includes(k))assert(/^#[0-9a-fA-F]{6}$/.test(c.palette[k]),'Invalid project palette.');
   assert(typeof(c.palette.custom??false)==='boolean','Invalid project palette.');
   if(c.displayFont)assert(/^[A-Za-z0-9 ,"'_-]{1,150}$/.test(c.displayFont),'Invalid display font.');
-  if(!preview&&c.status==='ready')assert(c.description.trim()&&c.gallery.length&&c.highlights.length>=3&&c.highlights.every(h=>h.title.trim()&&h.text.trim()),`${c.slug}: complete description, gallery and 3–8 highlights before publishing.`);
+  if(!preview&&c.status==='ready'){
+    assert(c.description.trim()&&c.gallery.length,`${c.slug}: complete the description and gallery before publishing.`);
+    if(c.highlightsEnabled)assert(c.highlights.length>=3&&c.highlights.every(h=>h.title.trim()&&h.text.trim()),`${c.slug}: complete 3–8 highlights or turn off “What makes it cool?” before publishing.`);
+  }
   if(c.status==='ready') {
     if(PDF_ENABLED){
       assert(c.pdf?.include&&Array.isArray(c.pdf.coverImages)&&c.pdf.coverImages.length>=1&&c.pdf.coverImages.length<=2,`${c.slug}: prepare an individual PDF cover before approving a new project for publication.`);
@@ -120,7 +124,7 @@ export function validateModel(m,source,preview=false) {
 }
 export function merge(source,data,preview=false) {
   const m=model(source);assert(Array.isArray(data.projects)&&data.projects.length===m.projects.length&&new Set(data.projects.map(p=>p.slug)).size===m.projects.length,'Invalid project list.');
-  m.projects=m.projects.map(original=>{const p=data.projects.find(c=>c.slug===original.slug);assert(p,'Missing project.');const c=clone(original);for(const k of editable)if(k in p)c[k]=clone(p[k]);else if(['editorialEdits','elementLayout','photoPlacements'].includes(k))delete c[k];return c;});
+  m.projects=m.projects.map(original=>{const p=data.projects.find(c=>c.slug===original.slug);assert(p,'Missing project.');const c=clone(original);for(const k of editable)if(k in p)c[k]=clone(p[k]);else if(['editorialEdits','elementLayout','photoPlacements','highlightsEnabled'].includes(k))delete c[k];return c;});
   m.site.projectOrder=clone(data.order);if(data.layout)m.site.expandedContentGap=data.layout.expandedContentGap; if(data.opening)m.opening=clone(data.opening);
   return validateModel(m,source,preview);
 }

@@ -46,7 +46,7 @@ GitHub source is public. Private notes, original media, private project document
 ## A targeted ChatGPT or Codex edit
 
 1. Retrieve the current `main` version of the project's manifest, editorial source, project CSS and relevant shared guidance. Check other recent PRs for concurrent edits. Do not use an old downloaded ZIP as the starting point.
-2. Create a focused branch and edit the project source. For a subtitle, edit `project.json` → `description`. For gallery order or captions, edit `gallery`. `metadata: []` intentionally removes all credentials; do not repopulate legacy role/award text. `highlights` supplies What's cool. Do not invent credits, awards or facts.
+2. Create a focused branch and edit the project source. For a subtitle, edit `project.json` → `description`. For gallery order or captions, edit `gallery`. `metadata: []` intentionally removes all credentials; do not repopulate legacy role/award text. Each project keeps its `highlights` even when [What makes it cool?](#optional-project-highlights) is off. Do not invent credits, awards or facts.
 3. Change only the project's content and local layout unless a shared change was explicitly requested. Keep desktop/mobile tuning independent. Custom HTML structure is engineering work reviewed through GitHub; direct Studio edits use source-checked text, image-placement and bounded alignment data only.
 4. Validate, inspect desktop/mobile previews and open a PR. Required `Validate Workers` CI must pass. A GitHub-connected ChatGPT conversation can make these source changes and inspect CI without running a local environment.
 5. Merge the reviewed PR. `Publish portfolio only` validates the exact merged main SHA, then waits for the existing protected `cloudflare-production` environment approval. Approve that run in GitHub Actions. Only `zane-personal` is deployed; Club, festivals, Photo Notes and Web App Builder are not redeployed.
@@ -91,6 +91,12 @@ Click card or opening text in the preview to open an editor at that text. Enter 
 Each project’s Gallery tab uses the same photo library: star photos into an independently ordered featured slideshow, reorder either view, import prepared images, adjust captions/crops/mobile sources, and undo library changes. Show project gallery hides only the public gallery; it retains the library and slideshow. Gallery chapters start collapsed, except Photography, which starts open. In the left project panel, Chapters controls titles, subtitles, visibility and order. Copy → Hide project from website keeps a ready project editable at the bottom of Studio and removes its homepage card and standalone page. The source architecture is documented in `sites/personal/src/portfolio/AGENTS.md`. Automatic slideshow fitting fills landscape images and preserves portraits against a transparent background; Fill frame crops every image, while Natural proportions keeps every image uncropped.
 
 Each project row’s color swatch opens coordinated presets, a color picker and a six-digit hex field without changing the selected project. It updates the project’s existing desktop/mobile gradient values together. Restore loaded color returns to the palette from the current canonical/recovered source. These are validated project manifest fields and use the same private snapshot, recovery and automatic content publishing path as other Studio edits. Engineering changes to the renderer/editor still need the protected production release approval.
+
+### Optional project highlights
+
+In **Projects**, select a project and open **What’s cool**. The **Show “What makes it cool?”** switch controls just that card. It starts off for existing and new projects. When highlights are off, the right edge of **Full project details** lines up with the right edge of the subtitle box on desktop and mobile. Switching off keeps the text editable in Studio and leaves it out of the rendered card. The source repository is public.
+
+To bring the section back, review the saved text, complete 3–8 highlights and turn the switch on. Check both device previews, then use the usual **Publish** flow. The project manifest stores `highlightsEnabled: true` only when enabled. [Future upgrade idea](docs/portfolio-creative/DESIGN.md#future-portfolio-upgrade)
 
 ## Studio synchronization and recovery
 

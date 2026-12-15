@@ -1,7 +1,7 @@
 {
   "slug": "social-impact-buildfest",
   "title": "Social Impact BuildFest",
-  "description": "A national event series teaching university students how to use emerging technology to make the world a better place.",
+  "description": "A hackathon for people who would never go to a hackathon.",
   "palette": {
     "accent": "#8986D5",
     "textShade": "#514C9E",
@@ -137,9 +137,15 @@
       "showSubtitle": true
     },
     {
+      "id": "scaling",
+      "title": "Scaling BuildFest",
+      "subtitle": "How the event becomes locally owned and what participants took away.",
+      "showSubtitle": false
+    },
+    {
       "id": "archive",
-      "title": "Scaling BuildFest + Project Archive",
-      "subtitle": "How the event becomes locally owned, what participants took away, and what they built.",
+      "title": "Project Archive",
+      "subtitle": "What participants built.",
       "showSubtitle": false
     },
     {

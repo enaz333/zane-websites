@@ -89,8 +89,24 @@
   "award": "Overall Gold + Best Use of MRTK · MIT Reality Hack 2022",
   "chapters": [
     {
-      "id": "contribution",
-      "title": "My contribution + Reflections"
+      "id": "laptops",
+      "title": "Laptops down"
+    },
+    {
+      "id": "audience",
+      "title": "A human-centered experience. Not just a tech demo."
+    },
+    {
+      "id": "why-ar",
+      "title": "Why do this in AR?"
+    },
+    {
+      "id": "priorities",
+      "title": "Using the design brief to drive decisions"
+    },
+    {
+      "id": "designer",
+      "title": "The value of having a designer on the team"
     },
     {
       "id": "gallery",
@@ -155,10 +171,6 @@
       "base": "<h4 data-studio-key=\"v-build-heading\">3. Build in real life</h4>\n@v-build-heading-t0",
       "text": "Build in real life"
     },
-    "v-how-t0": {
-      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-how\">How the project works</h3>\n@v-how-t0",
-      "text": "How it works:"
-    },
     "v-brief-t0": {
       "base": "<p data-studio-key=\"v-brief\">For someone just learning electronics, AR can visualize the flow of electricity that is a bit unintuitive on a traditional breadboard. A virtual circuit-building experience would allow us to teach these concepts in a way that is both much more intuitive and still directly applicable to real hardware.</p>\n@v-brief-t0",
       "text": "I encouraged the team to shift our focus to people just learning electronics. By visualizing the flow of electricity, AR could make circuit-building more intuitive while teaching concepts directly applicable to real hardware."
@@ -166,10 +178,6 @@
     "v-direction-t0": {
       "base": "<p data-studio-key=\"v-direction\">By taking the time to understand our audience and their needs, we were able to establish a shared direction for the tech development, user experience, and the creative assets, leading to a much more cohesive project with tangible impact in the world. Had we stuck with our original idea, we would have built an impressive tech demo that nobody would have wanted to use (a trend I see far too often at hackathons).</p>\n@v-direction-t0",
       "text": "This audience-first approach established a shared direction for the tech development, user experience, and creative assets, leading to a more cohesive and purposeful project. Had we stuck with our original idea, we might have built an impressive tech demo that nobody wanted to use (a trend I see far too often at hackathons)."
-    },
-    "v-audience-heading-t0": {
-      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-audience-heading\">A thoughtful experience. Not just a tech demo:</h3>\n@v-audience-heading-t0",
-      "text": "A human-centered experience. Not just a tech demo."
     },
     "v-workbench-t0": {
       "base": "<p data-studio-key=\"v-workbench\">Having worked on many XR projects, I’ve learned to ask whether the whole thing would work better as a website. You really need a good reason to get someone in a bulky headset. There are plenty of ways to show electricity moving through a breadboard, but what sold me on using AR was what happened next. The student could generate a photo-realistic model of the circuit they just designed, use AR to place that 3D model beside their own breadboard in real life, and then actually build it!</p>\n@v-workbench-t0",
@@ -186,10 +194,6 @@
     "v-impact-t0": {
       "base": "<p data-studio-key=\"v-impact\">My argument was rooted in a simple question. What features will make our project more impactful? Investing the time to build out a complete user experience was more impactful than just making the core technology slightly more advanced. Being able to reference our shared creative vision for the project made this shift in priority seem like the obvious option.</p>\n@v-impact-t0",
       "text": "However, investing our time in a complete user experience would better serve our audience. Having a shared creative vision established in the design brief made this shift in priorities an obvious choice."
-    },
-    "v-priority-t0": {
-      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-priority\">A strong design brief helped us prioritize</h3>\n@v-priority-t0",
-      "text": "Using the design brief to drive decisions"
     },
     "v-reflection-t0": {
       "base": "<p data-studio-key=\"v-reflection\">MIT Reality Hack was full of people who could build technically impressive things. There were a lot fewer people in attendance that could design a cohesive and impactful experience. Our project stood out because we could tell the judges exactly who our project was for, why they’d want to use it, and what impact it would have on them.</p>\n@v-reflection-t0",

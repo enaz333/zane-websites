@@ -9,18 +9,16 @@
 }
 .roses-trailer { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .roses-intro p { max-width: 62ch; }
-.roses-closing, .roses-scenes {
+.roses-scenes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(22px, 3vw, 40px);
-}
-.roses-scenes {
-  margin-block: 32px;
+  margin-top: 32px;
   padding-block: 28px;
-  border-block: var(--roses-rule);
+  border-top: var(--roses-rule);
 }
 .roses-scenes section { display: flex; flex-direction: column; }
-.roses-scenes h3, .roses-closing h3 { margin: 0 0 10px; }
+.roses-scenes h3 { margin: 0 0 10px; }
 .roses-scenes p { margin: 0 0 20px; }
 .roses-scenes figure { margin: auto 0 0; }
 .roses-pair, .roses-trio {
@@ -32,9 +30,7 @@
 .roses-pair img:last-child { object-position: 80% 50%; }
 .roses-trio { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
 .roses-scenes img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.roses-closing { align-items: center; margin-bottom: 32px; }
-.roses-encounter, .roses-process-body figure { margin: 0; }
-.roses-encounter img { display: block; width: 100%; }
+.roses-process-body figure { margin: 0; }
 .roses-process-body { padding-block: 12px 32px; }
 .roses-process-body > p { max-width: 75ch; }
 .roses-build-pair, .roses-workbench {
@@ -46,9 +42,9 @@
 .roses-workbench { grid-template-columns: 9fr 9fr 16fr; }
 .roses-process-body img { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) {
-  .roses-intro, .roses-scenes, .roses-closing { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .roses-intro, .roses-scenes { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .roses-trailer { max-width: 480px; }
-  .roses-scenes { margin-block: 24px; padding-block: 24px; }
+  .roses-scenes { margin-top: 24px; padding-block: 24px; }
 }
 @media (max-width: 760px) {
   .roses-build-pair { grid-template-columns: 1fr; }

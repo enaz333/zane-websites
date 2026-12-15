@@ -89,7 +89,10 @@ html:not(.name-pinned) .name-banner::before { visibility: hidden; }
   .name-actions { gap:3px; }
   .name-actions .name-contact, .project-picker > summary { padding-inline:4px; }
 }
-@media(max-width:520px) {
+@media(max-width:340px) {
+  .name-banner .name-home { font-size:18px; }
+}
+@media(max-width:600px) {
   .name-banner .name-status {top:var(--name-row);transform:translateX(-50%);width:min(66vw,245px)}
 }
 .name-status progress {
@@ -100,7 +103,7 @@ html:not(.name-pinned) .name-banner::before { visibility: hidden; }
 .name-status progress::-webkit-progress-value { background:#305c4d; transition:width .32s ease-out; }
 .name-status progress::-moz-progress-bar { background:#305c4d; }
 .name-status .invitation-link { display:inline-flex; align-items:center; justify-content:center; width:100%; min-height:42px; gap:.55em; color:#204b3c; font-weight:650; text-decoration:underline; text-underline-offset:.23em; }
-@media(max-width:520px) { .name-status .invitation-link {min-height:26px} }
+@media(max-width:600px) { .name-status .invitation-link {min-height:26px} }
 .name-status .invitation-link::after { content:'↗'; font-size:1.25em; }
 .name-banner :is(a,button,summary):focus-visible { outline:2px solid #2b6450; outline-offset:-2px; }
 .over-video .name-actions :is(.name-contact,summary):focus-visible { outline-color:white; }

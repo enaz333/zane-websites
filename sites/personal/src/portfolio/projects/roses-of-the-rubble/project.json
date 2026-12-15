@@ -256,10 +256,6 @@
       "base": "<p data-studio-key=\"v-005\">In 2022, Nox Corp. runs the world on Valens, a mineral its citizens mine under constant surveillance. Hidden in an abandoned extraction site is Trixi’s Quarter, the speakeasy where Damon and Trixi recruit guests into the rebellion.</p>\n@v-005-t0",
       "text": "In a world controlled by the oppressive Nox Corp., guests enter Trixi’s Quarter, a hidden speakeasy and home to an underground rebellion. Recruited into the resistance, guests help characters solve problems and collect Valens to activate an automaton capable of dismantling Nox’s surveillance system."
     },
-    "v-006-t0": {
-      "base": "<p data-studio-key=\"v-006\">When Nox hacks the speakeasy, recruits meet its patrons, help solve their problems, and collect enough Valens to wake Ben-i. The rebellion has hidden a virus inside the automaton that could bring down Nox’s surveillance system.</p>\n@v-006-t0",
-      "text": "Recruits meet the regular patrons of the bar, help them solve their problems, and collect enough Valens to wake up \"Ben-i\" the automaton with a hidden a virus inside that could bring down Nox’s surveillance system."
-    },
     "v-019-t0": {
       "base": "<p data-studio-key=\"v-019\">Recruits advanced the story through small technology-enabled interactions and larger collaborative escape room puzzles, collecting Valens to power Ben-i.</p>\n@v-019-t0",
       "text": "Recruits advanced the story by completing technology-enabled collaborative escape room puzzles related to the different characters and their backstory. Smaller tech activations encouraged exploration and deeper discovery of the world."
@@ -275,22 +271,6 @@
     "v-017-t0": {
       "base": "<figcaption data-studio-key=\"v-017\" class=\"ed-caption\">Collaborative puzzles / interactive station / virtual characters</figcaption>\n@v-017-t0",
       "text": "Recruits collaborate on a puzzle  / Interact with an activation / virtual characters help tell the story"
-    },
-    "v-reflection-photo": {
-      "base": "<img data-studio-key=\"v-reflection-photo\" src=\"assets/web/hero.jpg\" loading=\"lazy\" alt=\"Two recruits lean in to read the notices posted inside the speakeasy.\">",
-      "image": {
-        "src": "assets/web/recruits-at-terminal.jpg",
-        "alt": "Two recruits lean over a laptop surrounded by wanted posters.",
-        "caption": "Recruits investigate a terminal where they will have to solve a puzzle."
-      }
-    },
-    "v-004-t0": {
-      "base": "<h3 data-studio-key=\"v-004\">Participation is a design decision.</h3>\n@v-004-t0",
-      "text": "How do you use participation to tell a good story?"
-    },
-    "v-020-t0": {
-      "base": "<p data-studio-key=\"v-020\">I learned to be intentional about when to give an audience freedom and when to give them structure. We needed certain moments to be shared, but we also wanted people to feel like members of the rebellion, not spectators. Participation became a storytelling element in itself.</p>\n@v-020-t0",
-      "text": "This project taught me the delicate balance of when to give an audience freedom and when to give them structure. We needed certain moments to be shared and story beats to be scripted, but we also wanted people to feel like members of the rebellion, not spectators. \n\nParticipation became a storytelling element in itself."
     },
     "v-016": {
       "base": "<img data-studio-key=\"v-016\" src=\"assets/web/puzzles-editorial.jpg\" loading=\"lazy\" alt=\"Recruits gather around a puzzle table.\">",

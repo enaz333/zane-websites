@@ -56,8 +56,15 @@ try{
  await page.locator('#reconcile').click();await page.waitForTimeout(600);assert.deepEqual(await page.evaluate(()=>working.projects.find(p=>p.slug==='cicadas').editorialEdits),saved);
  console.log('private save/reload passed');await mode('preview');await select('photography');assert(await frame.locator('.photography-grid').isVisible());const card=frame.locator('portfolio-card');await card.locator('.photo-nav').last().click();await page.waitForTimeout(100);assert.equal(await card.evaluate(c=>c.getGalleryIndex()),1);
  await mode('edit');await card.locator('.photo-frame img').click();await page.locator('[data-photo]').nth(2).click();await page.locator('[data-alt]').fill('Synthetic featured replacement');await page.locator('[data-apply]').click();await page.waitForTimeout(500);await settle();assert.equal(await card.locator('.photo-frame img').getAttribute('alt'),'Synthetic featured replacement');
- await select('roses-of-the-rubble');await textEdit(frame.locator('.roses-coda [data-visual-text]'),'Synthetic Roses body');assert.match(await frame.locator('.roses-coda').textContent(),/Synthetic Roses body/);
+ await select('roses-of-the-rubble');
+ const theater=frame.locator('.roses-scenes section').first().locator('p');
+ await textEdit(theater.locator('[data-visual-text]'),'Synthetic Roses body');
+ assert.match(await theater.textContent(),/Synthetic Roses body/);
  await select('arrrduino');await textEdit(frame.locator('h2 [data-visual-text]').first(),'Synthetic ordinary heading');
+ const reflection=frame.locator('.ar-chapter:has([data-studio-key="v-workbench"])');
+ await reflection.locator('.chapter-state').click();
+ await textEdit(reflection.locator('p [data-visual-text]').first(),'Synthetic AR reflection');
+ assert.match(await reflection.locator('p').first().textContent(),/Synthetic AR reflection/);
  await page.locator('#opening-tab').click();await page.waitForTimeout(600);await settle();const outer=await page.evaluate(()=>scrollY);await textEdit(frame.locator('.bio-copy h2'),'Synthetic opening');assert.equal(await page.evaluate(()=>scrollY),outer);assert.match(await frame.locator('.bio-copy h2').textContent(),/Synthetic opening/);await page.locator('[data-opening-view=philosophy]').click();await page.waitForTimeout(100);await frame.locator('.philosophy-origin').evaluate(el=>window.scrollBy({top:80,behavior:'instant'}));const inner=await frame.locator('body').evaluate(()=>scrollY);await textEdit(frame.locator('.philosophy-origin'),'Synthetic philosophy');assert.equal(await frame.locator('body').evaluate(()=>scrollY),inner);
  await page.screenshot({path:process.env.PORTFOLIO_BROWSER_SCREENSHOT||'/tmp/studio-visual-acceptance.png'});assert.deepEqual(errors,[]);console.log('PASS: Cicada text/heading/caption/label, photo replacement/cancel, alignment/device/reset, modes/guides, swatches, private save/reload, Photography, Roses, ordinary project, opening and focus/scroll; no JS errors.');
 }finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

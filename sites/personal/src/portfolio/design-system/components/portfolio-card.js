@@ -24,7 +24,12 @@ function openPhotoViewer(items,start,opener,project){
 }
 document.addEventListener('click',e=>{const a=e.target.closest?.('[data-photo-open]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const grid=a.closest('[data-photo-gallery]');if(!grid)return;const links=[...grid.querySelectorAll('[data-photo-open]')];e.preventDefault();openPhotoViewer(links.map(x=>({src:x.href,alt:x.querySelector('img')?.alt,caption:x.dataset.caption})),links.indexOf(a),a,a.closest('[data-project]')?.dataset.project)});
 class PortfolioCard extends HTMLElement {
- connectedCallback(){if(this.shadowRoot)return;requestAnimationFrame(()=>this.render())}
+ connectedCallback(){
+  if(this.shadowRoot)return;
+  // Establish card heights before the browser follows a project fragment on load.
+  if(this.querySelector('script[type="application/json"]'))this.render();
+  else requestAnimationFrame(()=>this.render());
+ }
  render(){if(this.shadowRoot)return;const data=this.querySelector('script[type="application/json"]');if(!data)return;let cfg;try{cfg=JSON.parse(data.textContent)}catch(e){console.error('Invalid portfolio card data',e);return}if(cfg.slug==='roses-of-the-rubble'&&!cfg.palette?.custom)this.setAttribute('data-roses','');if(cfg.slug==='photography'&&cfg.photography)this.setAttribute('data-photography','');const gallery=cfg.gallery||[];const root=this.attachShadow({mode:'open'});const style=document.createElement('style');style.textContent=CSS_TEXT+(cfg.visualCSS||'');root.append(style);
  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
  const copyEl=(tag,cls,text)=>{const e=el(tag,cls);e.innerHTML=formatText(text);return e};

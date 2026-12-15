@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {editorSource} from './portfolio-editor.fixture.mjs';
 import {model,merge,gallerySettings,changedFiles} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
+import {chapterNodes} from '../sites/personal/src/portfolio/lib/visual.mjs';
 import {inlineText} from '../sites/personal/src/portfolio/lib/text.mjs';
 import {eligible} from '../scripts/studio_auto_publish.mjs';
 const source=await editorSource(),base=model(source);
 const payload=m=>({projects:m.projects,order:m.site.projectOrder,opening:m.opening});
+const chapterMarkup=html=>Object.fromEntries(chapterNodes(html).map(node=>[node.attrs['data-chapter-id'],html.slice(node.start,node.end)]));
 
 test('line breaks and emphasis render as bounded text while HTML stays escaped',()=>{
  assert.equal(inlineText('One\n**Two** and *three* <script>alert(1)</script>'),'One<br><strong>Two</strong> and <em>three</em> &lt;script&gt;alert(1)&lt;/script&gt;');
@@ -89,10 +91,15 @@ test('new project gallery and palette settings are eligible content and survive 
 test('Studio orders whole chapters, hides subtitles and can publish an intro alone',()=>{
  const m=structuredClone(base),p=m.projects.find(p=>p.slug==='social-impact-buildfest');
  p.hidden=false;p.chapters.forEach(ch=>delete ch.visible);p.photography.galleryEnabled=true;
- const ids=['weekend','distinction','design','archive','gallery'];
+ const ids=['weekend','distinction','design','scaling','archive','gallery'];
  p.chapters.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
  p.chapters.find(ch=>ch.id==='distinction').subtitle='Synthetic subtitle';
  const r=renderer(source),before=r.editorial(p);
+ const {scaling,archive}=chapterMarkup(before);
+ assert.match(scaling,/class="bf-playbook-diagram"/);
+ assert.doesNotMatch(scaling,/class="bf-project-list"/);
+ assert.match(archive,/class="bf-project-list"/);
+ assert.doesNotMatch(archive,/class="bf-playbook-diagram"/);
  const transcript=before.match(/<details class="bf-transcript">[\s\S]*?<\/details>/)[0];
  p.chapters.reverse();
  p.chapters.find(ch=>ch.id==='distinction').showSubtitle=false;
@@ -109,4 +116,25 @@ test('Studio orders whole chapters, hides subtitles and can publish an intro alo
  assert.ok(r.home(m,{selected:p.slug}).includes('id="social-impact-buildfest"'));
  p.chapters.pop();
  assert.throws(()=>merge(source,payload(m)),/registered chapter/);
+});
+
+test('ARRR.duino reflections start collapsed and retain their own content when reordered in Studio',()=>{
+ const m=structuredClone(base),p=m.projects.find(p=>p.slug==='arrrduino');
+ const r=renderer(source);
+ const stories=p.chapters.filter(ch=>ch.id!=='gallery');
+ for(const ch of stories)ch.visible=true;
+ p.photography.galleryEnabled=false;
+ const before=r.editorial(p);
+ assert.equal((before.match(/class="ar-chapter"/g)??[]).length,5);
+ assert.doesNotMatch(before,/<details[^>]*\sopen\b/);
+ assert.match(before.split('<details')[0],/data-studio-key="v-reflections"/);
+ const first=stories.find(ch=>ch.id==='laptops');
+ first.visible=false;
+ p.chapters.reverse();
+ const after=r.editorial(merge(source,payload(m)).projects.find(c=>c.slug===p.slug));
+ assert.doesNotMatch(after,/data-studio-key="v-laptops"/);
+ const reordered=chapterMarkup(after);
+ assert.deepEqual(Object.keys(reordered),stories.filter(ch=>ch.visible).reverse().map(ch=>ch.id));
+ assert.match(reordered.designer,/data-studio-key="v-team-photo"/);
+ assert.match(reordered['why-ar'],/data-studio-key="v-workbench-image"/);
 });

@@ -66,7 +66,7 @@ export function attachNavigation({getEmail = () => '', previewOnly}) {
   const part = key => line.querySelector('[data-part="'+key+'"]');
   const prefix = part('prefix'), first = part('first'), last = part('last'), stop = part('stop');
   function sizeBanner(row) {
-    const stacked=matchMedia('(max-width:520px)').matches && !status.hidden;
+    const stacked=matchMedia('(max-width:600px)').matches && !status.hidden;
     const height=stacked ? row+status.offsetHeight+7 : Math.max(row,status.offsetHeight+8);
     root.style.setProperty('--name-row',row+'px');
     root.style.setProperty('--name-height',height+'px');

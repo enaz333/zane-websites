@@ -17,7 +17,7 @@ async function landed(page, slug) {
   }, slug);
 }
 try {
-  for (const width of [1440, 390, 320]) {
+  for (const width of [1440, 540, 390, 320]) {
     const touch = width < 760;
     const context = await browser.newContext({hasTouch:touch, viewport:{width,height:844}, reducedMotion:'reduce'});
     context.setDefaultTimeout(7500);
@@ -29,6 +29,7 @@ try {
     await page.goto(origin + '/?ref=skip');
     const picker = page.locator('.project-picker'), toggle = picker.locator('summary');
     const contact = page.locator('.name-contact'), rows = picker.locator('li');
+    assert.equal(await toggle.textContent(), 'Projects');
     async function checkLabelColor() {
       assert.equal(await contact.evaluate(el => getComputedStyle(el).color), 'rgb(0, 0, 0)');
       assert.equal(await toggle.evaluate(el => getComputedStyle(el).color), 'rgb(0, 0, 0)');
@@ -77,7 +78,12 @@ try {
     const fresh = await context.newPage();
     await fresh.goto(copied);
     await landed(fresh, slugs[1]);
+    // Two standalone visits reveal exploration progress beside or below the menu.
+    await fresh.goto(origin + '/' + slugs[0] + '/');
     await fresh.goto(origin + '/' + slugs[1] + '/');
+    const status = await fresh.locator('.name-status').boundingBox();
+    const action = await fresh.locator('.name-contact').boundingBox();
+    assert(status.y >= action.y + action.height || status.x + status.width < action.x);
     await fresh.locator('.project-picker summary').click();
     await fresh.evaluate(() => {
       navigator.clipboard.writeText = async () => {throw new Error('Clipboard denied');};

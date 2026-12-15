@@ -64,6 +64,12 @@
   ],
   "metadata": [
     {
+      "kind": "role",
+      "label": "Role",
+      "text": "Experience Designer",
+      "bold": true
+    },
+    {
       "label": "Client",
       "text": "The City of Austin",
       "bold": true,
@@ -101,53 +107,9 @@
       "base": "<p data-studio-key=\"v-003\" class=\"ed-kicker\">The City of Austin asked us</p>\n@v-003-t0",
       "text": "The City of Austin asked us:"
     },
-    "v-009": {
-      "base": "<p data-studio-key=\"v-009\">",
-      "layout": {
-        "desktop": {
-          "visual": {
-            "x": 80,
-            "y": 0,
-            "scale": 100
-          }
-        }
-      }
-    },
-    "v-008": {
-      "base": "<h3 data-studio-key=\"v-008\">",
-      "layout": {
-        "desktop": {
-          "visual": {
-            "x": 80,
-            "y": 0,
-            "scale": 100
-          }
-        }
-      }
-    },
-    "v-006": {
-      "base": "<img data-studio-key=\"v-006\" class=\"np-dot\" src=\"assets/web/blue-dot.png\" width=\"70\" height=\"70\" alt=\"Blue location dot\">",
-      "layout": {
-        "desktop": {
-          "visual": {
-            "x": 39,
-            "y": 1,
-            "scale": 114
-          }
-        }
-      }
-    },
     "v-009-t0": {
       "base": "<p data-studio-key=\"v-009\">I kept thinking about the first thing people do when they see a map of their city. They zoom in on their own house. And when the blue dot shows up on a street they recognize, they say, “That’s me.” We made that dot the player. Once you’ve found yourself on the map, there’s a question worth asking about Austin’s past. Who lived closest to me?</p>\n@v-009-t0",
       "text": "One of the first things people do when they see a map of their city is zoom in on their house. When they see a little blue dot on that same map they say, “That’s me!” \n\nWe made that blue dot the main character in *Neighbors of the Past*. Players spawn in at their home and then the game asks: *Who from Austin’s past lived closest to where you do now?* This gameplay experience makes the history of Austin tangible and relevant to a students life. "
-    },
-    "v-journey-title-t0": {
-      "base": "<h3 data-studio-key=\"v-journey-title\">How it works</h3>\n@v-journey-title-t0",
-      "text": "How it works:"
-    },
-    "v-010-t0": {
-      "base": "<p data-studio-key=\"v-010\">Our team at the Texas Immersive Institute prototyped one neighbor’s story.</p>\n@v-010-t0",
-      "text": "My team at the Texas Immersive Institute prototyped one neighbor’s story."
     },
     "v-step-2-t0": {
       "base": "<h4 data-studio-key=\"v-step-2\">Find your historic neighbor</h4>\n@v-step-2-t0",
@@ -174,7 +136,7 @@
       "text": " "
     },
     "v-explore-title-t0": {
-      "base": "<h3 data-studio-key=\"v-explore-title\">Explore other neighbors</h3>\n@v-explore-title-t0",
+      "base": "<h3 class=\"ed-section-title\" data-studio-key=\"v-explore-title\">Explore other neighbors</h3>\n@v-explore-title-t0",
       "text": "Other Features:"
     },
     "v-deck-link": {
@@ -182,16 +144,10 @@
       "layout": {
         "desktop": {
           "visual": {
-            "x": 463,
+            "x": 0,
             "y": 46,
             "scale": 100,
-            "inline": true,
-            "review": {
-              "revision": "333980d8bf5c313340b844bf5a37e8c364c323fe",
-              "issues": [
-                "responsive"
-              ]
-            }
+            "inline": true
           }
         }
       }

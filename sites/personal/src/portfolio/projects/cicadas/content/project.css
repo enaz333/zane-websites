@@ -5,6 +5,7 @@
 [data-editorial="cicadas"] p{font-size:17px;line-height:1.65}
 [data-editorial="cicadas"] .cj-heading p:last-child{max-width:680px}
 [data-editorial="cicadas"] cicada-chapters{display:block}
+[data-editorial="cicadas"] .chapter-number{display:none}
 [data-editorial="cicadas"] .cj-chapter{border-top:1px solid var(--cj-rule);scroll-margin-top:12px}
 [data-editorial="cicadas"] .cj-chapter:last-child{border-bottom:1px solid var(--cj-rule)}
 [data-editorial="cicadas"] .cj-chapter>summary:not(.chapter-heading){display:flex;align-items:center;gap:22px;list-style:none;cursor:pointer;padding:25px 6px;min-height:108px;color:inherit}

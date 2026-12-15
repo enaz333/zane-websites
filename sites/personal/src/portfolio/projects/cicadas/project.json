@@ -242,9 +242,9 @@
     },
     {
       "id": "art",
-      "title": "Turning the shells into art (+ a gallery show)",
-      "subtitle": "One shell at a time, carefully sorted, flipped, and placed onto burlap.",
-      "showSubtitle": false
+      "title": "From shells to showtime",
+      "subtitle": "Making the art and designing the exhibition that would house it.",
+      "showSubtitle": true
     },
     {
       "id": "tree-credits",
@@ -254,9 +254,9 @@
     },
     {
       "id": "gallery",
-      "title": "Additional photos",
-      "subtitle": "More moments from the field, the studio, and the show.",
-      "showSubtitle": false
+      "title": "Through the lens",
+      "subtitle": "A closer look at the process and the finished exhibition.",
+      "showSubtitle": true
     }
   ],
   "elementLayout": {

@@ -13,10 +13,10 @@
 
   /* Founding story and statistic */
   & .bf-opening {margin:0 0 38px}
-  & .bf-opening h2 {font:normal clamp(36px,4.7vw,64px)/1.08 Georgia,serif;letter-spacing:-.04em;max-width:1050px;margin:0 0 25px}
+  & .bf-opening h2 {font:normal clamp(36px,4vw,56px)/1.08 Georgia,serif;letter-spacing:-.04em;text-wrap:balance;margin:0 0 25px}
   & .bf-opening-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
   & .bf-opening-copy :is(p,li) {font-size:clamp(20px,1.8vw,24px);line-height:1.55}
-  & .bf-origin {padding-left:1.5em;margin:22px 0 25px}
+  & .bf-origin {padding-left:1.5em;margin:0 0 25px}
   & .bf-origin li {padding-left:9px;margin-bottom:13px}
   & .bf-origin li::marker {font-family:Georgia,serif;color:var(--bf-accent)}
   & .bf-majors {text-align:center;color:#232329;padding:12px 0 14px;min-width:0}
@@ -63,7 +63,7 @@
   & .bf-weekend-story > h3 {font:normal clamp(23px,2.35vw,31px)/1.25 Georgia,serif;letter-spacing:-.02em;margin:0 0 20px}
   & .bf-day-rows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,34px);list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--bf-rule)}
   & .bf-day-rows li {display:grid;grid-template-rows:auto 1fr auto;align-items:start;gap:14px;min-width:0}
-  & .bf-day-heading h4 {font:normal clamp(30px,3.2vw,43px)/1.05 Georgia,serif;letter-spacing:-.04em;color:var(--bf-accent);margin:0 0 7px}
+  & .bf-day-heading h4 {font:700 clamp(36px,3.8vw,52px)/1.05 Georgia,serif;letter-spacing:-.04em;color:var(--bf-accent);margin:0 0 7px}
   & .bf-day-heading span {font-size:16px;color:var(--bf-muted)}
   & .bf-day-rows p {font-size:17px;line-height:1.55;margin:0}
   & .bf-day-rows img {aspect-ratio:3/2;object-fit:cover}
@@ -144,7 +144,7 @@
   & .bf-example-media > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:16px}
 
   /* Local handoff and student work */
-  & :is(.bf-scaling,.bf-feedback) {margin-bottom:36px}
+  & .bf-scaling {margin-bottom:36px}
   & .bf-playbook-diagram {display:grid;grid-template-columns:minmax(0,1.65fr) auto minmax(0,1.05fr) auto minmax(0,1fr);align-items:center;gap:16px;margin:32px 0 42px}
   & .bf-playbook-diagram h4 {font-size:15px;line-height:1.35;margin-bottom:14px;color:var(--bf-accent)}
   & .bf-resource-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -164,7 +164,7 @@
   & .bf-campus-mini {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:15px 10px}
   & .bf-campus-mini img {width:auto;max-width:100%;max-height:58px;object-fit:contain}
   & .bf-campus-mini img:last-child {grid-column:1/-1;max-width:65%}
-  & :is(.bf-feedback,.bf-projects) {border-top:1px solid var(--bf-rule);padding-top:30px}
+  & .bf-feedback {border-top:1px solid var(--bf-rule);padding-top:30px}
   & .bf-source {font-size:14px;color:var(--bf-muted);margin-top:-6px}
   & .bf-quotes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:24px}
   & blockquote {margin:0;border-left:2px solid var(--bf-diagram);padding-left:20px}

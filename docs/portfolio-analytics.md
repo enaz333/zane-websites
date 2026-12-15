@@ -2,11 +2,11 @@
 
 [Open Umami Cloud](https://cloud.umami.is/) and sign in with the account that owns **zanegiordano.com**. Choose **Websites → zanegiordano.com** and set the date range. The overview shows estimated visitors, visits, page views, referrers, devices and locations. The dashboard is separate from Portfolio Studio.
 
-## MIT link opens
+## Portfolio link opens
 
-Use `https://zanegiordano.com/mit` wherever you want to measure opens of this link. In the [portfolio dashboard](https://cloud.umami.is/analytics/us/websites/353a8fe9-edb6-48e6-a309-9cd66868e3de), open **Events** and select `mit-link-open` for the time range you want. The destination is the regular homepage. The event is separate from the normal homepage view.
+Share `https://zanegiordano.com/portfolio` to measure visits through this link. It redirects directly to the homepage. To see when the link was opened, choose a date range in [Umami → Events → Activity](https://cloud.umami.is/analytics/us/websites/353a8fe9-edb6-48e6-a309-9cd66868e3de/events/activity) and look for `portfolio-link-open`. Each open is separate from the normal homepage view.
 
-An eligible browser records one open when the page becomes visible. Refreshing the clean homepage or following a regular portfolio link adds no MIT event. Returning through `/mit` can count again. Owner exclusions and privacy preferences still apply. Simple link checks without JavaScript produce no event. Automated browsers and forwarded links can count, so an open cannot establish who followed the link or whether they reviewed the portfolio.
+An eligible browser records one open when the page becomes visible. Refreshing the clean homepage or following a regular portfolio link adds no link event. Returning through `/portfolio` can count again. Owner exclusions and privacy preferences still apply. Simple link checks without JavaScript produce no event. Automated browsers and forwarded links can count, so an open cannot establish who followed the link or whether they reviewed the portfolio.
 
 ## Which projects do people open?
 

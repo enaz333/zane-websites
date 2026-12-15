@@ -21,11 +21,11 @@ function paintProgress() {
 }
 // Strip the short-link marker even if analytics is blocked. Refreshing or
 // copying the homepage URL must not attribute a second visit to this link.
-const fromMit = location.pathname === '/' && location.hash === '#via=mit';
-if (fromMit) history.replaceState(history.state, '', location.pathname + location.search);
+const fromPortfolioLink = location.pathname === '/' && location.hash === '#via=portfolio';
+if (fromPortfolioLink) history.replaceState(history.state, '', location.pathname + location.search);
 // Load independently so a missing analytics module never breaks navigation.
 const analytics = import('./analytics.mjs')
-  .then(module => module.startAnalytics(catalog, standalone, fromMit))
+  .then(module => module.startAnalytics(catalog, standalone, fromPortfolioLink))
   .catch(() => null);
 function visit(project, photo) {
   if (!record(catalog, project, photo)) return;

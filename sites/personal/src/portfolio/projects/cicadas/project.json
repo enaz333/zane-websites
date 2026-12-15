@@ -273,7 +273,7 @@
   "editorialEdits": {
     "v-103-t0": {
       "base": "<p data-studio-key=\"v-103\">For years underground, the cicadas fed on tree roots to grow the very shells we collected. Diego wanted to credit those trees. I led the work of turning that idea into a data story: I wrote the tub labels, collected and sorted the location records, digitized the catalog, and built the interactive map.</p>\n@v-103-t0",
-      "text": "For years underground, the cicadas fed on a tree's roots to grow the very shells we collected. We wanted to credit those trees as creative collaborators on the work. I led the process of turning that idea into a data story: I labeled each tub with the tree's location data, digitized the catalog, and built an interactive map that lives along side the painting."
+      "text": "For years underground, the cicadas fed on a tree roots to grow the very shells we collected. We wanted to credit those trees as creative collaborators on the work. I led the process of turning that idea into a data story: I labeled each tub with the tree's location data, digitized the catalog, and built an interactive map that lives along side the painting."
     },
     "v-118": {
       "base": "<h3 data-studio-key=\"v-118\">",
@@ -321,7 +321,7 @@
     },
     "v-043-t0": {
       "base": "<p data-studio-key=\"v-043\">I sorted each tub, setting aside shells with broken legs and meticulously flipping the intact ones upright so Diego could easily place each shell exactly where he wanted. The little hooks on their feet grip the burlap: no glue, adhesives, or pins needed. The entire painting is fully organic.</p>\n@v-043-t0",
-      "text": "Each cicadas needed to be sorted by hand, setting aside ones with broken legs and meticulously flipping the intact ones upright onto a tray so that Diego could easily pick one up and place it exactly where he wanted. The little hooks on their feet grip the burlap: no glue, adhesives, or pins needed. The entire painting is fully organic.\n\nEach shell was touched by human hands five individual times in order to become a part of the painting: \n1- When we collected it off the tree. 2- When we dried it. 3- When we sorted it. 4- When we flipped it. 5- When it was placed on the canvas. \nIf its tiny legs broke at any point in that process, we had to throw it away."
+      "text": "Each shell was touched by human hands five separate times before becoming part of a painting: **collecting, drying, sorting, flipping, and placing**. If its tiny legs broke at any point in that process, we had to throw it away.\n\nEvery cicada needed to be sorted by hand, setting aside ones with broken legs and meticulously flipping the intact ones upright onto a tray so that Diego could easily pick one up and place it exactly where he wanted.\n\nThe little hooks on their feet grip the burlap: no glue, adhesives, or pins needed. The entire painting is **fully organic.**"
     },
     "v-052-t0": {
       "base": "<figcaption data-studio-key=\"v-052\">Coffee gave the burlap its color.</figcaption>\n@v-052-t0",
@@ -410,6 +410,10 @@
     "v-014-t0": {
       "base": "<p data-studio-key=\"v-014\">Diego and I spent two weeks climbing trees from sunrise to sunset. With help from friends, we gathered 100,000 cicada exoskeletons. There were huge piles of cicadas and shells under the trees, but we couldn’t just scoop them up: we needed to keep their tiny hooked feet intact.</p>\n@v-014-t0",
       "text": "After years underground, the cicadas climb the trees together, break out of their shells, and unfurl their wings. They fly into the canopy to mate, leaving behind a beautiful little sculpture of the body they’ve outgrown."
+    },
+    "v-115-t0": {
+      "base": "<h3 data-studio-key=\"v-115\">This interactive map shows all the trees that collaborated on Populous.</h3>\n@v-115-t0",
+      "text": "This interactive map shows all the trees that collaborated on Populous, a cicada shell artwork."
     }
   }
 }

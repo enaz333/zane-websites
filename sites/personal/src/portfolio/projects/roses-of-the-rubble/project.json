@@ -254,7 +254,7 @@
     },
     "v-005-t0": {
       "base": "<p data-studio-key=\"v-005\">In 2022, Nox Corp. runs the world on Valens, a mineral its citizens mine under constant surveillance. Hidden in an abandoned extraction site is Trixi’s Quarter, the speakeasy where Damon and Trixi recruit guests into the rebellion.</p>\n@v-005-t0",
-      "text": "The oppressive Nox Corp. runs the world on Valens, a mineral its citizens mine under constant surveillance. Hidden in an abandoned extraction site is Trixi’s Quarter, the speakeasy where Damon and Trixi recruit guests into their rebellion."
+      "text": "In a world controlled by the oppressive Nox Corp., guests enter Trixi’s Quarter, a hidden speakeasy and home to an underground rebellion. Recruited into the resistance, guests help characters solve problems and collect Valens to activate an automaton capable of dismantling Nox’s surveillance system."
     },
     "v-006-t0": {
       "base": "<p data-studio-key=\"v-006\">When Nox hacks the speakeasy, recruits meet its patrons, help solve their problems, and collect enough Valens to wake Ben-i. The rebellion has hidden a virus inside the automaton that could bring down Nox’s surveillance system.</p>\n@v-006-t0",
@@ -262,11 +262,11 @@
     },
     "v-019-t0": {
       "base": "<p data-studio-key=\"v-019\">Recruits advanced the story through small technology-enabled interactions and larger collaborative escape room puzzles, collecting Valens to power Ben-i.</p>\n@v-019-t0",
-      "text": "Recruits advanced the story by completing technology-enabled collaborative escape room puzzles related to the different characters and their backstory. Smaller tech activations let the audience discover interesting details about the world and how it got this way."
+      "text": "Recruits advanced the story by completing technology-enabled collaborative escape room puzzles related to the different characters and their backstory. Smaller tech activations encouraged exploration and deeper discovery of the world."
     },
     "v-013-t0": {
       "base": "<p data-studio-key=\"v-013\">We built a world audiences could step into, with physical sets, in-world graphics and live characters with distinct personalities who could engage with guests beyond the script. We gave each actor a character sheet with a backstory, so they could answer a recruit’s unexpected question in character.</p>\n@v-013-t0",
-      "text": "We built a world audiences could step into, with physical sets, in-world graphics and live characters with distinct personalities who could engage with guests beyond the script. We gave each actor a character sheet with a backstory, so they could improv an answer to a recruit’s question while remaining in character."
+      "text": "Environmental graphics and live characters immersed guests in the story world, giving them the agency to engage with guests beyond the script. Through interactive performances, audience members became active participants in the rebellion rather than passive spectators."
     },
     "v-011-t0": {
       "base": "<figcaption data-studio-key=\"v-011\" class=\"ed-caption\">A conversation with a recruit / Trixi addresses the crowd beside Ben-i</figcaption>\n@v-011-t0",
@@ -348,6 +348,10 @@
     "v-caption-lighting-t0": {
       "base": "<figcaption data-studio-key=\"v-caption-lighting\" class=\"ed-caption\">Testing colored lights against the warehouse wall.</figcaption>\n@v-caption-lighting-t0",
       "text": "Testing lighting ques against the venue wall."
+    },
+    "v-003-t0": {
+      "base": "<h2 data-studio-key=\"v-003\">A story world come to life.</h2>\n@v-003-t0",
+      "text": "A story world brought to life."
     }
   },
   "metadata": [

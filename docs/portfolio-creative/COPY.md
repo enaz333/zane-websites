@@ -57,6 +57,8 @@ See the [Cicada Art decision record](CICADAS.md) for the owner-confirmed major c
 
 BuildFest’s published Studio edit changed “Our design approach” to “The design workshop” and its subtitle to “The "Math Problem" approach to ideation”. For this chapter the heading names the session and the subtitle names the method. The other three story chapters hide their subtitles. [Published revision](https://github.com/enaz333/zane-websites/commit/1ad9b9d)
 
+In BuildFest, “Two kinds of mentorship.” became “Two kinds of mentorship for more accessible, impactful innovation.” The separate takeaway disappeared. In Roses of the Rubble, “Participatory Theater” became “The Storytelling Power of Participatory Theater”. Both headings give readers a reason to explore the section. When a heading carries the point, check whether the closing line still adds anything. [Studio PR #155](https://github.com/enaz333/zane-websites/pull/155) · [Studio PR #151](https://github.com/enaz333/zane-websites/pull/151)
+
 ### Voice in a personal reflection
 
 Let Zane be candid about an idea he doubted and a decision he pushed for. Name who took which action. In the ARRR.duino reflection, “I brought us back to the brief” gives him responsibility for intervening. “our collective commitment” gives the team credit for following through. A modest voice can make a strong claim. Preserve words such as “impactful” when the owner explains the criterion and applies it to a real choice. Automatic synonym swaps can erase deliberate emphasis.

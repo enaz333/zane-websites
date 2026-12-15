@@ -21,7 +21,7 @@ const script = process.env.PORTFOLIO_UMAMI_FIXTURE
 
 // Offline browser routing intercepts only the first URL of a redirect chain.
 // Use the Worker's actual Location as the browser's landing URL.
-async function mitDestination(path) {
+async function portfolioLinkDestination(path) {
   const response = await personal.fetch(new Request(origin + path), {});
   assert.equal(response.status, 302);
   return response.headers.get('location');
@@ -92,6 +92,7 @@ try {
     }
     assert.equal(events.find(e=>e.name==='chapter-open').data.chapter,'design');
     assert.equal(events.filter(e=>e.name==='contact-open').length,1);
+    assert.equal(events.filter(e=>e.name==='portfolio-link-open').length,0);
     assert.equal(events.filter(e=>!e.name).length,1);
     assert(events.every(e=>e.website==='353a8fe9-edb6-48e6-a309-9cd66868e3de' && e.url==='/' && e.referrer==='https://example.org'));
     assert.doesNotMatch(JSON.stringify(events),/omit|\.jpg|\.webp|\.png/);
@@ -111,10 +112,10 @@ try {
   for (const width of [390,1440]) {
     const {page, events, errors} = await fixture(width);
     const query = width === 390 ? '?tag=a%2Bb&tag=omit' : '';
-    const destination = await mitDestination((width === 390 ? '/mit/' : '/mit') + query);
+    const destination = await portfolioLinkDestination((width === 390 ? '/portfolio/' : '/portfolio') + query);
     await Promise.all([
       page.waitForRequest(request => request.method() === 'POST' &&
-        request.postDataJSON()?.payload?.name === 'mit-link-open'),
+        request.postDataJSON()?.payload?.name === 'portfolio-link-open'),
       page.goto(destination)
     ]);
     assert.equal(page.url(),origin + '/' + query);
@@ -122,20 +123,20 @@ try {
     await page.reload();
     await page.waitForFunction(() => window.umami);
     await page.waitForTimeout(150);
-    assert.equal(events.filter(e=>e.name==='mit-link-open').length,1);
+    assert.equal(events.filter(e=>e.name==='portfolio-link-open').length,1);
     assert.equal(events.filter(e=>!e.name).length,2);
     assert(events.every(e=>e.url==='/'));
-    assert.doesNotMatch(JSON.stringify(events),/via=mit|omit/);
+    assert.doesNotMatch(JSON.stringify(events),/via=portfolio|omit/);
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  console.log('Passed MIT redirects, single link events and clean reloads.');
+  console.log('Passed portfolio redirects, single link events and clean reloads.');
   for (const first of ['/#analytics-off','/studio']) {
     const {page, scripts, events} = await fixture(390);
     page.on('dialog', dialog=>dialog.accept());
     await page.goto(origin+first);
     await page.waitForFunction(()=>localStorage.getItem('umami.disabled')==='1');
-    for (const url of [await mitDestination('/mit'), origin+'/', origin+'/photography/']) {
+    for (const url of [await portfolioLinkDestination('/portfolio'), origin+'/', origin+'/photography/']) {
       await page.goto(url);
       await page.waitForFunction(()=>document.querySelector('.name-banner'));
       await page.waitForTimeout(100);
@@ -185,7 +186,7 @@ try {
     await page.waitForTimeout(100);
     assert.deepEqual(scripts,[]);
   }
-  await page.goto(await mitDestination('/mit'));
+  await page.goto(await portfolioLinkDestination('/portfolio'));
   await page.locator('#cicadas').getByRole('button',{name:/Full project details/}).click();
   assert.equal(page.url(),origin+'/');
   assert.equal(scripts.length,1);

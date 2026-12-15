@@ -109,23 +109,23 @@ test('Standalone roots redirect and prefixed HTML retains explicit file URLs', a
   }
 });
 
-test('MIT short link redirects only exact reads to the same homepage and keeps encoded queries', async () => {
-  assert.equal(validSlug('mit'), false);
+test('Portfolio short link redirects only exact reads to the same homepage and keeps encoded queries', async () => {
+  assert.equal(validSlug('portfolio'), false);
   const query = '?tag=a%2Bb&tag=two&next=https%3A%2F%2Fexample.org';
   for (const method of ['GET', 'HEAD']) {
-    for (const path of ['/mit', '/mit/']) {
+    for (const path of ['/portfolio', '/portfolio/']) {
       const response = await personal.fetch(request(path + query, method), {});
       assert.equal(response.status, 302);
-      assert.equal(response.headers.get('location'), 'https://local.test/' + query + '#via=mit');
+      assert.equal(response.headers.get('location'), 'https://local.test/' + query + '#via=portfolio');
       assert.equal(response.headers.get('cache-control'), 'no-store');
       assert.equal(response.headers.get('set-cookie'), null);
     }
   }
   const env = { ASSETS: mockAssets([]) };
-  for (const path of ['/mit/other', '/mit//', '/mitchell', '/MIT']) {
+  for (const path of ['/portfolio/other', '/portfolio//', '/portfolios', '/PORTFOLIO', '/mit', '/mit/']) {
     assert.equal((await personal.fetch(request(path), env)).status, 404);
   }
-  assert.equal((await personal.fetch(request('/mit', 'POST'), env)).status, 404);
+  assert.equal((await personal.fetch(request('/portfolio', 'POST'), env)).status, 404);
 });
 
 test('Personal redirects exact registered short URLs and preserves the query', async () => {

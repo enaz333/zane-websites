@@ -4,6 +4,8 @@
 
 Returning after a break? Start with the [current release and Studio status](docs/release-2026-11-30.md). The [original November 30 baseline](docs/baseline.md) preserves the findings before cleanup.
 
+**Portfolio analytics** · [Open Umami Cloud](https://cloud.umami.is/) or [find the most popular projects and exclude your own visits](docs/portfolio-analytics.md).
+
 For an everyday edit, describe the page and desired change. Edit its files in `sites/<project>/public/`, preview locally, run the checks below and open a PR. Shared request handling lives in `workers/`. The [project map](docs/projects.md) identifies each site and its public URL.
 
 For the new personal portfolio, follow [PORTFOLIO-WORKFLOW.md](PORTFOLIO-WORKFLOW.md). Its canonical editable source is `sites/personal/src/portfolio/`; public HTML is generated. The [rollout checklist](docs/portfolio-rollout.md) records the initial owner approvals still needed. Web App Builder remains the separate private app on its existing hostname.

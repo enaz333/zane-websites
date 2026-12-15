@@ -28,6 +28,7 @@ test('production-bundled Studio previews and downloads deliver a self-contained 
   payload.projects[0].description='First line\n**Bold** and *italic*.';
   const post=(path,body)=>runtime.dispatchFetch(origin+path,{method:'POST',headers:{Origin:'https://zanegiordano.com','X-Portfolio-Studio':'1','Content-Type':'application/json'},body:JSON.stringify(body)});
   const check=html=>{
+   assert.doesNotMatch(html,/umami\.is|_exploration\/(?:banner|analytics)\.mjs/,'Studio previews and exports never load analytics');
    const format=browserFormatter(html);
    assert.equal(format('First line\n**Bold** and *italic*.'),'First line<br><strong>Bold</strong> and <em>italic</em>.');
    assert.equal(format('<script>alert(1)</script>'),'&lt;script&gt;alert(1)&lt;/script&gt;');

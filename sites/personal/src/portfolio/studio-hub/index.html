@@ -72,6 +72,11 @@ header{position:relative;flex:none;flex-wrap:wrap;padding:10px 16px}
 <div class="align-popover" id="guides" popover aria-label="Alignment guides"><button class="small" id="guide-center" aria-pressed="false">Center lines</button><button class="small" id="guide-thirds" aria-pressed="false">Rule of thirds</button><button class="small" id="guide-horizontal">+ Horizontal guide</button><button class="small" id="guide-vertical">+ Vertical guide</button><button class="small" id="guide-clear">Clear guides</button></div>
 <div class="align-popover" id="align-warning" popover></div>
 <div class="preview-stage" id="stage"><div class="frame-wrap" id="wrap"><iframe id="preview" title="Live preview"></iframe><div class="guide-overlay" id="guide-overlay" aria-hidden="true"></div></div></div><div class="preview-meta"><span id="preview-info">Loading…</span><div class="flex"><button id="retry-preview" class="small" hidden>Retry preview</button><span id="dims"></span></div></div></section><aside id="alignment-controls" aria-label="Alignment controls" hidden><div id="alignment-selection"></div></aside></main><script>
+// Only the authenticated owner receives this editor. Exclude their public
+// portfolio visits in this browser without loading any analytics in Studio.
+if (location.origin === 'https://zanegiordano.com') {
+  try { localStorage.setItem('umami.disabled', '1'); } catch { /* Storage is optional. */ }
+}
 const $=s=>document.querySelector(s);let data,working,selected,device='desktop',view='home',tab='copy',dirty=false,timer=0,seq=0,busy=false,workspace='projects',openingView='intro',guideCenter=false,guideThirds=false,publishing=false;const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const current=()=>working.projects.find(p=>p.slug===selected);const imageURL=(s,p)=>'/studio/media/projects/'+encodeURIComponent(s)+'/'+p.split('/').map(encodeURIComponent).join('/')+'?commit='+encodeURIComponent(data.sourceCommit);
 const undoStack=[],redoStack=[];
 let historyBase,continuousField;

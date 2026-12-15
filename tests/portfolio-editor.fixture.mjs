@@ -20,6 +20,7 @@ export async function editorSource(){
   delete p.elementLayout;
   delete p.editorialEdits;
   p.status='ready';p.hidden=false;p.description='Fixture project description';
+  delete p.highlightsEnabled;
   p.highlights=['One','Two','Three'].map(title=>({title,text:'Fixture highlight'}));
   p.chapters?.forEach(ch=>delete ch.visible);
   source.files[`projects/${p.slug}/project.json`]=json(p);

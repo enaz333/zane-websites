@@ -21,6 +21,8 @@ export function renderer(source, options={}) {
   const rewrite=(markup,c,print=false)=>markup.replace(/\b(src|href|poster)="(assets\/[^"<>]+)"/g,(_,key,path)=>`${key}="${esc(projectURL(c,print?(c.pdf?.assetOverrides?.[path]??path):path))}"`);
   function card(c,href=null,standalone=false) {
     c=structuredClone(c);c.visualCSS=Object.entries(c.elementLayout??{}).filter(([id])=>!id.startsWith('grid:')).map(([id,v])=>layoutCSS(projectElements(c)[id],v)).join('');delete c.chapters;delete c.href;if(href)c.href=href;
+    // The editor keeps every highlight. Only opted-in homepage cards receive the text.
+    if(c.highlightsEnabled!==true || standalone)c.highlights=[];
     // Review markers live in canonical source only. Keep them out of card JSON.
     for(const layout of [...Object.values(c.elementLayout??{}),...Object.values(c.editorialEdits??{}).map(e=>e.layout)])
       for(const settings of Object.values(layout??{}))if(settings.visual)delete settings.visual.review;

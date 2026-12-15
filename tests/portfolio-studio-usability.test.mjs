@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {editorSource} from './portfolio-editor.fixture.mjs';
-import {model,merge,gallerySettings} from '../sites/personal/src/portfolio/lib/model.mjs';
+import {model,merge,gallerySettings,changedFiles} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderer} from '../sites/personal/src/portfolio/lib/render.mjs';
 import {inlineText} from '../sites/personal/src/portfolio/lib/text.mjs';
 import {eligible} from '../scripts/studio_auto_publish.mjs';
@@ -13,6 +13,46 @@ test('line breaks and emphasis render as bounded text while HTML stays escaped',
  assert.equal(inlineText('**Two\nlines**'),'<strong>Two<br>lines</strong>');
  const m=structuredClone(base);m.opening.paragraphs[0]='One\n**Two** and *three*';
  assert.match(renderer(source).opening(m.opening)[0],/One<br><strong>Two<\/strong> and <em>three<\/em>/);
+});
+
+test('highlights default off, publish per project and survive switching off again',()=>{
+ const m=structuredClone(base),first=m.projects[0];
+ const card=p=>JSON.parse(renderer(source).card(p).match(/application\/json">(.*?)<\/script>/s)[1]);
+ const saved=structuredClone(first.highlights);
+ assert.equal(first.highlightsEnabled,undefined);
+ assert.deepEqual(card(first).highlights,[]);
+ first.highlightsEnabled=true;
+ const enabled=merge(source,payload(m));
+ assert.deepEqual(card(enabled.projects[0]).highlights,saved);
+ assert.deepEqual(card(enabled.projects.find(p=>p.slug==='photography')).highlights,[]);
+ const path=`projects/${first.slug}/project.json`;
+ const after=structuredClone(source),changes=changedFiles(enabled,source);
+ assert.deepEqual(Object.keys(changes),[path]);
+ after.files[path]=changes[path];
+ assert(eligible(source,after,['sites/personal/src/portfolio/'+path]));
+ assert.equal(model(after).projects[0].highlightsEnabled,true);
+ delete first.highlightsEnabled;
+ const disabled=merge(after,payload(m));
+ assert.deepEqual(card(disabled.projects[0]).highlights,[]);
+ assert.deepEqual(disabled.projects[0].highlights,saved);
+ assert.deepEqual(disabled.projects,base.projects);
+ assert.deepEqual(changedFiles(disabled,source),{});
+});
+
+test('Studio can keep unfinished highlights hidden and validates visibility and public copy',()=>{
+ const m=structuredClone(base),p=m.projects[0];
+ p.highlightsEnabled=false;
+ p.highlights=[{title:'In progress',text:''}];
+ assert.doesNotThrow(()=>merge(source,payload(m)));
+ p.highlightsEnabled=true;
+ assert.throws(()=>merge(source,payload(m)),/complete 3–8 highlights/);
+ for(const invalid of ['false',1,null]){
+  p.highlightsEnabled=invalid;
+  assert.throws(()=>merge(source,payload(m),true),/Invalid highlight visibility/);
+ }
+ p.highlightsEnabled=false;
+ p.highlights[0].url='unapproved';
+ assert.throws(()=>merge(source,payload(m)),/Invalid highlight/);
 });
 
 test('all projects have an optional gallery, with Photography initially open',()=>{

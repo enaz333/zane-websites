@@ -206,6 +206,7 @@ function syntheticPhotography(p){
 }
 test('Photography renders the complete library separately from the featured order',async()=>{
   const source=await loadLocal(),m=model(source),live=m.projects.find(x=>x.slug==='photography'),p=syntheticPhotography(live);
+  p.highlightsEnabled=true;
   for(const item of live.gallery){assert.ok(source.assets['projects/photography/'+item.src]);if(item.thumbSrc)assert.ok(source.assets['projects/photography/'+item.thumbSrc]);}
   const r=renderer(source),html=r.standalone(p),card=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
   assert.deepEqual(card.gallery.map(x=>x.src),p.photography.featured.map(x=>'/photography/'+x));

@@ -7,7 +7,7 @@ These technical conventions describe the shared website and editor. Private feed
 - Preserve mobile cards: centered single-line title, gallery, left-aligned description, optional metadata and unboxed actions.
 - Keep desktop and mobile tuning independent. Maintain the existing palette, typography, gradients and motion unless a shared design change is explicitly requested.
 - Keep gallery dots, keyboard/pointer navigation, caption toggles and image selection state.
-- Highlights replace the desktop copy panel or the full mobile card while keeping action positions stable.
+- Align the right edge of “Full project details” with the subtitle box by default on desktop and mobile. Only projects with `highlightsEnabled: true` show “What makes it cool?” alongside it. Opening highlights replaces the desktop copy panel or the full mobile card while keeping the actions in place.
 - Expand project details inline without automatic scrolling. Support independently open shelves and synchronized collapse.
 - Preserve each project's independently linkable short route and return-to-home anchor.
 - Metadata is optional and ordered. An explicit empty metadata array stays empty.

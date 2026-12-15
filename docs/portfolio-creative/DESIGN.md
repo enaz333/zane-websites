@@ -13,6 +13,10 @@ Living creative guidance, not a replacement for the executable design system. Ke
 - Align captions, titles and short descriptions to the center of the actual image. Let standalone body paragraphs use the full editorial width; leave space at the right only when a relevant supplementary image or artifact occupies it. Use image-left/text-right pairings when they clarify an artifact. Use crop-to-fill for fixed photo frames and natural proportions for freestanding photographs and artwork, without sacrificing essential content or adding artificial bars. If a necessary subject cannot fit, adjust the frame or layout rather than introducing a matte. In gradients, use a transparent outlined boundary rather than a contrasting opaque block when the background should remain continuous. These are owner-confirmed principles from the Cicada refinement; keep individual crops, ratios and sticky treatments local.
 - Make project-local visual changes by default. Desktop and mobile tuning are independent. Prefer the existing palette, typography and component contracts unless the owner explicitly requests a shared change.
 
+## Future portfolio upgrade
+
+When Zane asks what to improve, suggest revisiting **What makes it cool?** one project at a time. The existing highlights need more development. Look for a surprising detail or a design choice that the subtitle leaves out. With highlights off, align the right end of the **Full project details** underline with the right edge of the subtitle box, even when the last line of text ends early. The [per-project Studio switch](../../PORTFOLIO-WORKFLOW.md#optional-project-highlights) preserves the copy between revisions.
+
 ## Alignment, image framing and visual relationships
 
 **Explicit owner preference — no visible white/blank bars added around photographs.** Choose the treatment based on the role of the image, not a single universal fit setting.

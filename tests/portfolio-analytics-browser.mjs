@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {root} from '../scripts/build_portfolio.mjs';
+import {editorSource} from './portfolio-editor.fixture.mjs';
+import {model} from '../sites/personal/src/portfolio/lib/model.mjs';
+import {renderWebsite} from '../sites/personal/src/portfolio/lib/render.mjs';
 
 const {chromium} = await import(process.env.PORTFOLIO_BROWSER_MODULE);
 const browser = await chromium.launch({executablePath: process.env.PORTFOLIO_CHROME});
@@ -15,7 +18,7 @@ const script = process.env.PORTFOLIO_UMAMI_FIXTURE
        method:'POST', body:JSON.stringify({type:'event',payload:fn({website,url:location.href,referrer:document.referrer})})
      })};`;
 
-async function fixture(width, blocked = false) {
+async function fixture(width, blocked = false, home) {
   const page = await browser.newPage({offline:true, serviceWorkers:'block', reducedMotion:'reduce',
     viewport:{width,height:900}});
   const events = [], errors = [], scripts = [];
@@ -33,6 +36,7 @@ async function fixture(width, blocked = false) {
       return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{}});
     }
     if (url.origin !== origin && url.origin !== 'https://stage.example') return route.abort();
+    if (home && url.pathname === '/') return route.fulfill({contentType:'text/html',body:home});
     if (url.pathname === '/studio') return route.fulfill({path:directory+'/__studio/index.html'});
     if (url.pathname.startsWith('/studio/')) return route.abort();
     if (!['document','script','stylesheet'].includes(request.resourceType())) return route.abort();
@@ -44,8 +48,12 @@ async function fixture(width, blocked = false) {
 }
 
 try {
+  // Keep exercising the opt-in event independently of the owner's current settings.
+  const source = await editorSource(), m = model(source);
+  m.projects.find(p=>p.slug==='social-impact-buildfest').highlightsEnabled = true;
+  const home = renderWebsite(source,m)['index.html'];
   for (const width of [390,1440]) {
-    const {page, events, scripts, errors} = await fixture(width);
+    const {page, events, scripts, errors} = await fixture(width,false,home);
     await page.goto(origin + '/?private=omit#home', {referer:'https://example.org/private?q=omit'});
     await page.waitForFunction(() => window.umami);
     const id = 'social-impact-buildfest', shelf = page.locator('#'+id);

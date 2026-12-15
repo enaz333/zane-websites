@@ -4,6 +4,7 @@ import {inlineText} from './text.mjs';
 import {gallerySettings,metadata,model,validateModel} from './model.mjs';
 export const esc = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;'}[c]));
 const surface='#F7FAF9';
+const portfolioURL='https://zanegiordano.com/';
 const treeFiles=['assets/web/tree-map/cicada-tree-map.js','assets/web/tree-map/chicago-naip.pmtiles'];
 const treeTag=/<cicada-tree-map\b[^>]*>\s*<\/cicada-tree-map>/g;
 export function renderer(source, options={}) {
@@ -104,12 +105,16 @@ export function renderer(source, options={}) {
     return page(c.title,css('detail')+css('gallery')+localCSS(c),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'&&!c.palette.custom?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component());
   }
   function home(m,{section='full',includeDrafts=false,selected=null,shareURL=null}={}) {
-    const active=m.site.projectOrder.map(slug=>m.projects.find(c=>c.slug===slug)).filter(c=>c.status==='ready'&&(!c.hidden||c.slug===selected)||includeDrafts&&c.status==='draft');
+    const active=orderedProjects(m,{includeDrafts,selected});
     const [intro,introCSS]=section==='projects'||selected?['','']:opening(m.opening);
     const body=selected?shelf(m.projects.find(c=>c.slug===selected)):`<main class="home" id="home">${intro}${section==='opening'?'':read('site/homepage/work-heading.html')+active.map(shelf).join('')+read('site/homepage/footer.html')}</main>`;
     const image=shareURL&&esc(new URL(media('site/homepage/'+m.opening.poster),shareURL).href);
     const head=image?`<meta property="og:type" content="website"><meta property="og:title" content="${esc(m.site.title)}"><meta property="og:url" content="${esc(shareURL)}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">`:'';
-    return page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS(),head);
+    const html=page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS(),head);
+    if(options.studio && section==='full' && !selected) {
+      return withBanner(html,active.filter(c=>c.status==='ready'),{preview:true,videoFirst:m.opening.bioPosition!=='above'});
+    }
+    return html;
   }
   function print(c) {
     const cover=c.pdf.coverImages;const meta=metadata(c).filter(row=>row.text).map(row=>(row.label?(row.bold!==false?`<strong>${esc(row.label)}:</strong> `:esc(row.label)+': '):'')+esc(row.text)).join('<br>');
@@ -120,15 +125,54 @@ export function renderer(source, options={}) {
   }
   return {home,standalone,print,card,shelf,editorial,component,opening};
 }
+function orderedProjects(m,{includeDrafts=false,selected=null}={}) {
+  const bySlug = new Map(m.projects.map(c => [c.slug,c]));
+  return m.site.projectOrder.map(slug => bySlug.get(slug)).filter(c =>
+    (c.status==='ready' && (!c.hidden || c.slug===selected)) || (includeDrafts && c.status==='draft')
+  );
+}
+
+function withBanner(html,projects,{preview=false,videoFirst=false,standalone=false,catalog=''}={}) {
+  const script=preview
+    ? '<script type="module">import {attachNavigation} from "/_exploration/navigation.mjs"; attachNavigation({previewOnly:true});</script>'
+    : '<script type="module" src="/_exploration/banner.mjs"></script>';
+  const head=catalog+'<link rel="stylesheet" href="/_exploration/banner.css"><link rel="stylesheet" href="/_exploration/contact.css">'+script;
+  const rows=projects.map(c=>{
+    const title=c.title.replace(/\s+/g,' ').trim();
+    const href=(preview?portfolioURL:standalone?'/':'')+'#'+c.slug;
+    return `<li><a href="${esc(href)}">${inlineText(title)}</a>
+      <button class="project-copy" type="button" aria-label="Copy link to ${esc(title)}" title="Copy link">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.75 1.75M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.75-1.75"/>
+          <path class="copy-check" d="m5 12 4 4 10-10"/>
+        </svg>
+      </button></li>`;
+  }).join('');
+  // Render the actions in the initial document, even while the reel and modules load.
+  const banner=`<header class="name-banner${videoFirst?' over-video':''}" aria-label="Portfolio">
+    <a class="name-home" href="/" aria-label="Zane Giordano, back to portfolio">
+      <span class="name-line" aria-hidden="true"><span data-part="prefix"></span><span data-part="first">Zane</span><span data-part="last"> Giordano</span><span data-part="stop"></span></span></a>
+    <div class="name-status" hidden><div class="meter" hidden><progress aria-label="Exploration progress"></progress><span class="hint"></span></div>
+      <a class="invitation-link" hidden></a></div>
+    <nav class="name-actions" aria-label="Portfolio">
+      <button class="name-contact" type="button">Contact</button>
+      ${rows?`<details class="project-picker"><summary>Projects</summary><ul class="project-links">${rows}</ul></details>`:''}
+    </nav>
+    <span class="name-reader" role="status"></span>
+  </header>`;
+  return html.replace('</head>',()=>head+'</head>').replace('<body>',()=>'<body>'+banner);
+}
+
 export function explorationCatalog(m) {
-  const projects=m.projects.filter(p=>p.status==='ready'&&!p.hidden);
+  const projects=orderedProjects(m);
   const catalog=Object.fromEntries(projects.map(p=>[p.slug,p.gallery.length]));
   return '<script type="application/json" id="exploration-catalog">'+JSON.stringify(catalog)+'</script>';
 }
 export function renderWebsite(source,m=model(source),options={}) {
-  validateModel(m,source);const r=renderer(source,options),out={'index.html':r.home(m,{shareURL:'https://zanegiordano.com/'})};
-  for(const c of m.projects)if(c.status==='ready'&&!c.hidden)out[c.slug+'/index.html']=r.standalone(c);
-  const head=explorationCatalog(m)+'<link rel="stylesheet" href="/_exploration/banner.css"><link rel="stylesheet" href="/_exploration/contact.css"><script type="module" src="/_exploration/banner.mjs"></script>';
-  for (const file of Object.keys(out)) out[file]=out[file].replace('</head>',head+'</head>');
+  validateModel(m,source);
+  const r=renderer(source,options),projects=orderedProjects(m),catalog=explorationCatalog(m);
+  const home=r.home(m,{shareURL:portfolioURL});
+  const out={'index.html':withBanner(home,projects,{catalog,videoFirst:m.opening.bioPosition!=='above'})};
+  for(const c of projects)out[c.slug+'/index.html']=withBanner(r.standalone(c),projects,{catalog,standalone:true});
   return out;
 }

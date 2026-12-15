@@ -23,7 +23,7 @@ Use a genuine alternative to give a choice stakes. Who would have used the origi
 
 ## Public examples
 
-**Roses of the Rubble:** “A story world come to life” frames the work around the immersive experience. The existing writing and layout guides describe combining technology with puzzles instead of giving every medium its own section; the audience's participation is the substantive story. Use the same reasoning when structuring unrelated projects, not the same section labels.
+**Roses of the Rubble** now opens with “A story world brought to life.” The revised introduction follows guests into Trixi’s Quarter and explains how collecting Valens lets them dismantle the surveillance system. **Cicada Art** moves the climb and the challenge of keeping the shells intact ahead of “So, why cicadas?” Both edits give the reader an action to picture before explaining the setting. [Roses](https://github.com/enaz333/zane-websites/pull/150) · [Cicada Art](https://github.com/enaz333/zane-websites/pull/153)
 
 **Personal Photography:** [The updated manifest](https://github.com/enaz333/zane-websites/blob/1da0e0b22ebd3c17428be13c57eb80654ad2c52d/sites/personal/src/portfolio/projects/photography/project.json) moves from a simple selection of photographs toward what carrying a camera changes about the author's behavior, how documentation expresses care, and how photographs accrue meaning. The photos and link to Photo Notes support that narrative. This is an example of framing an artistic practice through its personal significance rather than a universal structure for portfolio projects.
 

@@ -160,11 +160,63 @@
     },
     "v-founding-intimidation-t0": {
       "base": "<li data-studio-key=\"v-founding-intimidation\">Hackathons attract a very specific kind of person (and can be quite intimidating to everyone else).</li>\n@v-founding-intimidation-t0",
-      "text": "Hackathons attract a very specific kind of person, and can be intimidating to everyone else."
+      "text": "Hackathons attract a specific kind of person and can be intimidating to those who don’t see themselves fitting that mold."
     },
     "v-founding-excitement-t0": {
       "base": "<li data-studio-key=\"v-founding-excitement\">Hackathons are awesome. They make you feel excited about the future.</li>\n@v-founding-excitement-t0",
       "text": "Hackathons are awesome, and they make you feel excited about the future."
+    },
+    "v-campus-heading-t0": {
+      "base": "<h3 data-studio-key=\"v-campus-heading\">Since launching in 2022, BuildFest has grown into a series of annual events with these university partners.</h3>\n@v-campus-heading-t0",
+      "text": "Since launching in 2022, BuildFest has grown into a series of annual events with these university partners:"
+    },
+    "v-founding-purpose-t0": {
+      "base": "<p data-studio-key=\"v-founding-purpose\">I wanted to build an event where everyone, regardless of their discipline or expertise, was encouraged to build creative technology projects that address real-world problems. We felt it was important to drop the word “hackathon” altogether.</p>\n@v-founding-purpose-t0",
+      "text": "I wanted to build an event where everyone, regardless of their discipline or expertise, felt empowered to build creative technology projects that address real-world problems. We even dropped the word “hackathon” altogether."
+    },
+    "v-majors-examples-t0": {
+      "base": "<p data-studio-key=\"v-majors-examples\">From doctors and opera directors to economists, nutritionists and so many more.</p>\n@v-majors-examples-t0",
+      "text": "From medicine and opera studies to economics, nutrition, and so many more."
+    },
+    "v-friday-description-t0": {
+      "base": "<p data-studio-key=\"v-friday-description\">Explore the social-impact theme, meet the technology and mentors, form a team, and submit a creative brief.</p>\n@v-friday-description-t0",
+      "text": "Explore the social impact theme, meet the technology partner and mentors, form a team, and submit a creative brief."
+    },
+    "v-design-emphasis-copy-t0": {
+      "base": "<p data-studio-key=\"v-design-emphasis-copy\">As AI democratizes building, creative problem-solving, presentation and implementation become increasingly important. BuildFest puts extra emphasis on designing an effective and interesting project, then communicating its value to the people who need it.</p>\n@v-design-emphasis-copy-t0",
+      "text": "As AI democratizes building, skills like creative problem-solving, presentation and implementation become increasingly important. BuildFest emphasizes designing an effective and interesting project, then communicating its value to the people who need it."
+    },
+    "v-diversity-copy-t0": {
+      "base": "<p data-studio-key=\"v-diversity-copy\">Good design starts with understanding the people and problems we are designing for. Bringing together people from different disciplines, backgrounds and lived experiences helps teams see things they might otherwise miss. The more perspectives we bring to the design process, the better equipped we are to build something that actually helps.</p>\n@v-diversity-copy-t0",
+      "text": "Good design starts with understanding the people and problems we are designing for. Bringing together people from different disciplines, backgrounds, and lived experiences helps teams see things they might otherwise miss. The more perspectives we bring to the design process, the better equipped we are to build something that actually helps."
+    },
+    "v-social-mentor-copy-t0": {
+      "base": "<p data-studio-key=\"v-social-mentor-copy\">We invite faculty and experts from across the university to guide the design process. When dealing with sensitive social-impact issues, even good intentions can lead to projects that fall flat or come across as tone-deaf. These mentors help teams listen, challenge assumptions and design with the people they hope to serve in mind.</p>\n@v-social-mentor-copy-t0",
+      "text": "We invite faculty and experts from across the university to guide the design process. When dealing with sensitive social impact issues, even good intentions can lead to projects that fall flat or come across as tone-deaf. These mentors help teams listen, challenge assumptions and design with the people they hope to serve in mind."
+    },
+    "v-mentor-title-t0": {
+      "base": "<h3 data-studio-key=\"v-mentor-title\">Two kinds of mentorship.</h3>\n@v-mentor-title-t0",
+      "text": "Two kinds of mentorship for more accessible, impactful innovation."
+    },
+    "v-mentor-takeaway-t0": {
+      "base": "<p data-studio-key=\"v-mentor-takeaway\">Both kinds of expertise make the event more accessible and the projects more impactful.</p>\n@v-mentor-takeaway-t0",
+      "text": ""
+    },
+    "v-math-title-t0": {
+      "base": "<h2 data-studio-key=\"v-math-title\">The math problem approach</h2>\n@v-math-title-t0",
+      "text": "The Math Problem Approach"
+    },
+    "v-result-takeaway-t0": {
+      "base": "<p data-studio-key=\"v-result-takeaway\">This is one of the projects students actually built using this approach.</p>\n@v-result-takeaway-t0",
+      "text": "This is one of the projects students actually built using the Math Problem Approach."
+    },
+    "v-033-t0": {
+      "base": "<p data-studio-key=\"v-033\">After running BuildFest at UT Austin, my team and I turned the event into a playbook through the Immersive Experience Alliance. We package the production details, materials and teaching content so each new campus can focus on its own students and community rather than starting from scratch.</p>\n@v-033-t0",
+      "text": "After running BuildFest at UT Austin, my team and I developed a scalable event playbook through the Immersive Experience Alliance. By packaging the production details, materials, and teaching content, we give each new campus the tools to bring BuildFest to life while focusing on the unique needs of its students and community."
+    },
+    "v-032-t0": {
+      "base": "<h3 data-studio-key=\"v-032\">Making BuildFest something other campuses can run.</h3>\n@v-032-t0",
+      "text": "Giving other campuses the tools to make BuildFest their own."
     }
   }
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {root} from '../scripts/build_portfolio.mjs';
+import personal from '../workers/personal.mjs';
 import {editorSource} from './portfolio-editor.fixture.mjs';
 import {model} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {renderWebsite} from '../sites/personal/src/portfolio/lib/render.mjs';
@@ -17,6 +18,14 @@ const script = process.env.PORTFOLIO_UMAMI_FIXTURE
      window.umami = {track: fn => fetch('https://gateway.umami.is/api/send', {
        method:'POST', body:JSON.stringify({type:'event',payload:fn({website,url:location.href,referrer:document.referrer})})
      })};`;
+
+// Offline browser routing intercepts only the first URL of a redirect chain.
+// Use the Worker's actual Location as the browser's landing URL.
+async function mitDestination(path) {
+  const response = await personal.fetch(new Request(origin + path), {});
+  assert.equal(response.status, 302);
+  return response.headers.get('location');
+}
 
 async function fixture(width, blocked = false, home) {
   const page = await browser.newPage({offline:true, serviceWorkers:'block', reducedMotion:'reduce',
@@ -99,13 +108,35 @@ try {
     await page.close();
     console.log('Passed public interactions and direct visits at',width);
   }
+  for (const width of [390,1440]) {
+    const {page, events, errors} = await fixture(width);
+    const query = width === 390 ? '?tag=a%2Bb&tag=omit' : '';
+    const destination = await mitDestination((width === 390 ? '/mit/' : '/mit') + query);
+    await Promise.all([
+      page.waitForRequest(request => request.method() === 'POST' &&
+        request.postDataJSON()?.payload?.name === 'mit-link-open'),
+      page.goto(destination)
+    ]);
+    assert.equal(page.url(),origin + '/' + query);
+    assert(await page.locator('main.home').isVisible());
+    await page.reload();
+    await page.waitForFunction(() => window.umami);
+    await page.waitForTimeout(150);
+    assert.equal(events.filter(e=>e.name==='mit-link-open').length,1);
+    assert.equal(events.filter(e=>!e.name).length,2);
+    assert(events.every(e=>e.url==='/'));
+    assert.doesNotMatch(JSON.stringify(events),/via=mit|omit/);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+  console.log('Passed MIT redirects, single link events and clean reloads.');
   for (const first of ['/#analytics-off','/studio']) {
     const {page, scripts, events} = await fixture(390);
     page.on('dialog', dialog=>dialog.accept());
     await page.goto(origin+first);
     await page.waitForFunction(()=>localStorage.getItem('umami.disabled')==='1');
-    for (const url of ['/', '/photography/']) {
-      await page.goto(origin+url);
+    for (const url of [await mitDestination('/mit'), origin+'/', origin+'/photography/']) {
+      await page.goto(url);
       await page.waitForFunction(()=>document.querySelector('.name-banner'));
       await page.waitForTimeout(100);
     }
@@ -154,8 +185,9 @@ try {
     await page.waitForTimeout(100);
     assert.deepEqual(scripts,[]);
   }
-  await page.goto(origin);
+  await page.goto(await mitDestination('/mit'));
   await page.locator('#cicadas').getByRole('button',{name:/Full project details/}).click();
+  assert.equal(page.url(),origin+'/');
   assert.equal(scripts.length,1);
   assert(await page.locator('#cicadas.expanded').isVisible());
   assert.deepEqual(events,[]);

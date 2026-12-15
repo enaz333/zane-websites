@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import club from '../workers/club.mjs';
 import personal from '../workers/personal.mjs';
+import { validSlug } from '../sites/personal/src/portfolio/lib/model.mjs';
 import prefixedSite from '../workers/prefixed-site.mjs';
 
 const config = site => JSON.parse(readFileSync(new URL(`../sites/${site}/wrangler.json`, import.meta.url)));
@@ -106,6 +107,25 @@ test('Standalone roots redirect and prefixed HTML retains explicit file URLs', a
     assert.equal((await prefixedSite.fetch(request(entry), env)).status, 200);
     assert.equal((await prefixedSite.fetch(request(vars.SITE_PREFIX + '/'), env)).status, 200);
   }
+});
+
+test('MIT short link redirects only exact reads to the same homepage and keeps encoded queries', async () => {
+  assert.equal(validSlug('mit'), false);
+  const query = '?tag=a%2Bb&tag=two&next=https%3A%2F%2Fexample.org';
+  for (const method of ['GET', 'HEAD']) {
+    for (const path of ['/mit', '/mit/']) {
+      const response = await personal.fetch(request(path + query, method), {});
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get('location'), 'https://local.test/' + query + '#via=mit');
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.equal(response.headers.get('set-cookie'), null);
+    }
+  }
+  const env = { ASSETS: mockAssets([]) };
+  for (const path of ['/mit/other', '/mit//', '/mitchell', '/MIT']) {
+    assert.equal((await personal.fetch(request(path), env)).status, 404);
+  }
+  assert.equal((await personal.fetch(request('/mit', 'POST'), env)).status, 404);
 });
 
 test('Personal redirects exact registered short URLs and preserves the query', async () => {

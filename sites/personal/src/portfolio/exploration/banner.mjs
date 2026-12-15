@@ -39,7 +39,16 @@ function paintProgress() {
   lastUnlocked=score.unlocked;
   status.hidden=!score.revealed;
 }
-function visit(project, photo) { if (record(catalog, project, photo)) paintProgress(); }
+// Load independently so a missing analytics module never breaks navigation.
+const analytics = import('./analytics.mjs')
+  .then(module => module.startAnalytics(catalog, standalone))
+  .catch(() => null);
+function visit(project, photo) {
+  if (!record(catalog, project, photo)) return;
+  const wasLocked = !score.unlocked;
+  paintProgress();
+  if (wasLocked && score.unlocked) analytics.then(onUnlock => onUnlock?.());
+}
 paintProgress();
 onChange(paintProgress);
 document.addEventListener('portfolio:explore', e => visit(e.detail?.project,e.detail?.photo));

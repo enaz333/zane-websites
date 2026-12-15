@@ -1,0 +1,158 @@
+// Build first. All sites, including production-looking URLs, are served offline.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {root} from '../scripts/build_portfolio.mjs';
+
+const {chromium} = await import(process.env.PORTFOLIO_BROWSER_MODULE);
+const browser = await chromium.launch({executablePath: process.env.PORTFOLIO_CHROME});
+const origin = 'https://zanegiordano.com';
+const directory = resolve(root, 'sites/personal/public');
+const script = process.env.PORTFOLIO_UMAMI_FIXTURE
+  ? await readFile(process.env.PORTFOLIO_UMAMI_FIXTURE, 'utf8')
+  : `const website = document.currentScript.dataset.websiteId;
+     window.umami = {track: fn => fetch('https://gateway.umami.is/api/send', {
+       method:'POST', body:JSON.stringify({type:'event',payload:fn({website,url:location.href,referrer:document.referrer})})
+     })};`;
+
+async function fixture(width, blocked = false) {
+  const page = await browser.newPage({offline:true, serviceWorkers:'block', reducedMotion:'reduce',
+    viewport:{width,height:900}});
+  const events = [], errors = [], scripts = [];
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', async route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.href === 'https://cloud.umami.is/script.js') {
+      scripts.push(url.href);
+      if (blocked) return route.abort();
+      return route.fulfill({contentType:'text/javascript',body:script});
+    }
+    if (url.href === 'https://gateway.umami.is/api/send') {
+      if (request.method() === 'POST') events.push(request.postDataJSON().payload);
+      return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{}});
+    }
+    if (url.origin !== origin && url.origin !== 'https://stage.example') return route.abort();
+    if (url.pathname === '/studio') return route.fulfill({path:directory+'/__studio/index.html'});
+    if (url.pathname.startsWith('/studio/')) return route.abort();
+    if (!['document','script','stylesheet'].includes(request.resourceType())) return route.abort();
+    const file = resolve(directory, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
+    assert(file.startsWith(directory + '/'));
+    return route.fulfill({path:file,contentType:file.endsWith('.mjs') ? 'text/javascript' : undefined});
+  });
+  return {page, events, scripts, errors};
+}
+
+try {
+  for (const width of [390,1440]) {
+    const {page, events, scripts, errors} = await fixture(width);
+    await page.goto(origin + '/?private=omit#home', {referer:'https://example.org/private?q=omit'});
+    await page.waitForFunction(() => window.umami);
+    const id = 'social-impact-buildfest', shelf = page.locator('#'+id);
+    const count = name => events.filter(e=>e.name===name && e.data?.project===id).length;
+    await shelf.locator('portfolio-card').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    assert.equal(count('project-seen'),1);
+    assert.equal(count('chapter-open'),0);
+    await shelf.locator('.track').press('ArrowRight');
+    await shelf.locator('.track').press('ArrowRight');
+    await shelf.getByRole('button',{name:/What makes it cool/}).click();
+    assert.equal(count('project-open'),0);
+    await shelf.getByRole('button',{name:/Full project details/}).press('Enter');
+    const chapter = shelf.locator('details[data-chapter-id="social-impact-buildfest-design"] > summary');
+    await chapter.press('Enter');
+    assert(await chapter.evaluate(el=>el.parentElement.open));
+    await chapter.press('Enter');
+    await page.locator('.name-contact').click();
+    await page.locator('.contact-form textarea').fill('omit');
+    await page.locator('.contact-close').click();
+    await shelf.locator('[data-collapse-project]:visible').first().press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#social-impact-buildfest').classList.contains('is-closing'));
+    await shelf.getByRole('button',{name:/Full project details/}).press('Space');
+    await page.waitForTimeout(150);
+    for (const name of ['project-seen','project-open','highlights-open','gallery-use','chapter-open']) {
+      assert.equal(count(name),1,name);
+    }
+    assert.equal(events.find(e=>e.name==='chapter-open').data.chapter,'design');
+    assert.equal(events.filter(e=>e.name==='contact-open').length,1);
+    assert.equal(events.filter(e=>!e.name).length,1);
+    assert(events.every(e=>e.website==='353a8fe9-edb6-48e6-a309-9cd66868e3de' && e.url==='/' && e.referrer==='https://example.org'));
+    assert.doesNotMatch(JSON.stringify(events),/omit|\.jpg|\.webp|\.png/);
+    assert.deepEqual(errors,[]);
+    await page.goto(origin + '/cicadas/');
+    await page.waitForFunction(() => window.umami);
+    await page.locator('details[data-chapter-id="collection"] > summary').press('Enter');
+    await page.waitForTimeout(150);
+    const direct = events.filter(e=>e.url==='/cicadas/');
+    assert.deepEqual(direct.map(e=>e.name), [undefined,'chapter-open']);
+    assert.deepEqual(direct[1].data, {project:'cicadas',chapter:'collection'});
+    assert.equal(scripts.length,2);
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log('Passed public interactions and direct visits at',width);
+  }
+  for (const first of ['/#analytics-off','/studio']) {
+    const {page, scripts, events} = await fixture(390);
+    page.on('dialog', dialog=>dialog.accept());
+    await page.goto(origin+first);
+    await page.waitForFunction(()=>localStorage.getItem('umami.disabled')==='1');
+    for (const url of ['/', '/photography/']) {
+      await page.goto(origin+url);
+      await page.waitForFunction(()=>document.querySelector('.name-banner'));
+      await page.waitForTimeout(100);
+    }
+    assert.deepEqual(scripts,[]);
+    assert.deepEqual(events,[]);
+    await page.close();
+  }
+  for (const preference of ['globalPrivacyControl','doNotTrack','unavailable']) {
+    const {page, scripts, errors} = await fixture(390);
+    await page.addInitScript(key => {
+      if (key==='unavailable') Object.defineProperty(window,'localStorage',{get(){throw new Error('denied')}});
+      else Object.defineProperty(navigator,key,{value:key==='doNotTrack'?'1':true});
+    },preference);
+    await page.goto(origin);
+    await page.locator('#cicadas').getByRole('button',{name:/Full project details/}).press('Enter');
+    assert.deepEqual(scripts,[]);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+  {
+    const {page, events, errors} = await fixture(1440);
+    await page.addInitScript(()=>localStorage.setItem('zane.exploration.v1.settings',JSON.stringify({goal:2,reveal:2})));
+    await page.goto(origin);
+    await page.waitForFunction(()=>window.umami);
+    await page.locator('#cicadas').getByRole('button',{name:/Full project details/}).press('Enter');
+    await page.locator('#photography').getByRole('button',{name:/Full project details/}).press('Enter');
+    await page.waitForTimeout(150);
+    assert.equal(events.filter(e=>e.name==='invitation-unlocked').length,1);
+    await page.reload();
+    await page.waitForFunction(()=>window.umami);
+    await page.waitForTimeout(150);
+    assert.equal(events.filter(e=>e.name==='invitation-unlocked').length,1);
+    const before = events.length;
+    page.on('dialog', dialog=>dialog.accept());
+    await page.goto(origin+'/#analytics-off');
+    await page.waitForFunction(()=>localStorage.getItem('umami.disabled')==='1');
+    await page.locator('#cicadas').getByRole('button',{name:/Full project details/}).press('Enter');
+    await page.waitForTimeout(150);
+    assert.equal(events.length,before);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+  const {page, scripts, events, errors} = await fixture(1440,true);
+  for (const url of ['https://stage.example/', origin+'/?preview=studio', origin+'/open-invitation/']) {
+    await page.goto(url);
+    await page.waitForTimeout(100);
+    assert.deepEqual(scripts,[]);
+  }
+  await page.goto(origin);
+  await page.locator('#cicadas').getByRole('button',{name:/Full project details/}).click();
+  assert.equal(scripts.length,1);
+  assert(await page.locator('#cicadas.expanded').isVisible());
+  assert.deepEqual(events,[]);
+  assert.deepEqual(errors,[]);
+  console.log('Passed owner exclusions, preview isolation and blocked tracker checks.');
+} finally {
+  await browser.close();
+}

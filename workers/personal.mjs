@@ -53,6 +53,12 @@ export default {
       });
     }
     if (request.method === 'GET' || request.method === 'HEAD') {
+      if (url.pathname === '/mit' || url.pathname === '/mit/') {
+        // Preserve the query verbatim. The homepage consumes this fixed fragment once.
+        url.pathname = '/';
+        url.hash = 'via=mit';
+        return new Response(null, {status: 302, headers: {Location: url.href, 'Cache-Control': 'no-store'}});
+      }
       const project = projectRedirect(url, env.STAGING_PROJECT_ORIGINS);
       if (project) return project;
       // Ordinary pages use /slug/ with an index.html. Preserve queries and

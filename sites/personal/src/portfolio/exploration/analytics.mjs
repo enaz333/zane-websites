@@ -42,7 +42,7 @@ function loadTracker() {
   });
 }
 
-export function startAnalytics(catalog, standalone) {
+export function startAnalytics(catalog, standalone, fromMit) {
   if (location.origin !== 'https://zanegiordano.com' || window !== window.top ||
       new URLSearchParams(location.search).has('preview')) return;
   const path = standalone ? '/' + standalone + '/' : '/';
@@ -70,6 +70,16 @@ export function startAnalytics(catalog, standalone) {
     }).catch(() => {}); // A blocked tracker must never interrupt the portfolio.
   }
   track(); // One pageview per document, including direct project visits.
+  if (fromMit) {
+    // A background tab or prerender counts only when the page becomes visible.
+    const opened = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', opened);
+      track('mit-link-open');
+    };
+    document.addEventListener('visibilitychange', opened);
+    opened();
+  }
 
   if (!standalone && 'IntersectionObserver' in window) {
     const impressions = new IntersectionObserver(entries => {

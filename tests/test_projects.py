@@ -50,7 +50,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(entry["canonical_url"], "https://new-site.zanegiordano.com/")
         with self.assertRaisesRegex(ValueError, "disabled"):
             select(load(self.root), argparse.Namespace(project="new-site"))
-        for slug in ("new-site", "all", "www", "../outside"):
+        for slug in ("new-site", "all", "www", "mit", "../outside"):
             with self.assertRaises(ValueError):
                 scaffold(slug, self.root)
 

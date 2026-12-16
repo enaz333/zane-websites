@@ -23,9 +23,17 @@ function paintProgress() {
 // copying the homepage URL must not attribute a second visit to this link.
 const fromPortfolioLink = location.pathname === '/' && location.hash === '#via=portfolio';
 if (fromPortfolioLink) history.replaceState(history.state, '', location.pathname + location.search);
+let sharedProject;
+const landing = new URL(location.href);
+if (landing.pathname === '/' && landing.searchParams.get('via') === 'project') {
+  const slug = landing.hash.slice(1);
+  if (Object.hasOwn(catalog, slug)) sharedProject = slug;
+  landing.searchParams.delete('via');
+  history.replaceState(history.state, '', landing);
+}
 // Load independently so a missing analytics module never breaks navigation.
 const analytics = import('./analytics.mjs')
-  .then(module => module.startAnalytics(catalog, standalone, fromPortfolioLink))
+  .then(module => module.startAnalytics(catalog, standalone, fromPortfolioLink, sharedProject))
   .catch(() => null);
 function visit(project, photo) {
   if (!record(catalog, project, photo)) return;

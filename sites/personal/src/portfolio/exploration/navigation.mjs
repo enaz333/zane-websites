@@ -32,8 +32,10 @@ function attachProjects(banner, previewOnly) {
     });
     let reset;
     copy.addEventListener('click', async () => {
-      // Always share a clean homepage fragment, even from a standalone page or a campaign URL.
-      const url = new URL('/' + link.hash, link.href).href;
+      // Build from the project anchor so the current page and campaign parameters never carry over.
+      const share = new URL('/' + link.hash, link.href);
+      if (!previewOnly) share.searchParams.set('via', 'project');
+      const url = share.href;
       try {
         await navigator.clipboard.writeText(url);
       } catch {

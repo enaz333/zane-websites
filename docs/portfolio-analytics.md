@@ -12,14 +12,17 @@ An eligible browser records one open when the page becomes visible. Refreshing t
 
 1. Open [**Events**](https://docs.umami.is/docs/track-events), filter by `project-open`, then choose **Properties → project**. Compare the counts for each project. For example, `cicadas` means someone expanded Cicadas on the homepage.
 2. To account for project order, repeat with `project-seen` for the same dates. Divide each project’s opens by its appearances. For example, 12 opens from 60 appearances gives a 20% open rate.
-3. Look in **Pages** for direct visits to a project URL such as `/cicadas/`. Opening a shared link or a new tab counts there. Expanding a card keeps the visitor on the homepage.
+3. For visits through links made with **Projects → Copy link**, filter **Events** by `project-link-open` and choose **Properties → project**.
+4. Look in **Pages** for visits to standalone project URLs such as `/cicadas/`.
 
+A copied project link jumps to its card on the homepage. An eligible browser records the event when the page becomes visible and clears the tracking marker from the address. Reloading that address and navigating through the Projects menu add no project link event.
 Each interaction counts once per project per page load. Closing and reopening a card leaves its count unchanged. A reload starts a fresh count. The open rate measures page loads, so one visitor can contribute more than once. Blockers and privacy preferences can reduce the totals.
 
 | Event | What counts |
 | --- | --- |
 | `project-seen` | At least 25% of the homepage card enters the viewport, or the visitor opens it first. |
 | `project-open` | The visitor expands **Full project details** on the homepage. |
+| `project-link-open` | The visitor opens a link created with the Projects menu’s copy button. Filter by `project`. |
 | `highlights-open` | The visitor opens **What makes it cool?** on a card with [highlights enabled](../PORTFOLIO-WORKFLOW.md#optional-project-highlights). |
 | `gallery-use` | The visitor interacts with a project’s photos. Additional swipes or images count together. |
 | `chapter-open` | The visitor opens a chapter. Filter by `project` and `chapter`. Each chapter counts separately. Chapters already open at load contribute nothing. |

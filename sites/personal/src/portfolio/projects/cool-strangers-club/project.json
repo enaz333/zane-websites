@@ -6,7 +6,7 @@
     "Cool Strangers",
     "Club"
   ],
-  "description": "A fun way for me to make new friends.",
+  "description": "Making new friends through fun local events.",
   "metadata": [],
   "palette": {
     "accent": "#303030",
@@ -61,6 +61,10 @@
     "v-site-t0": {
       "base": "<a data-studio-key=\"v-site\" href=\"https://coolstrangersclub.com/\" target=\"_blank\" rel=\"noopener noreferrer\">coolstrangersclub.com <span aria-hidden=\"true\">↗</span></a>\n@v-site-t0",
       "text": "Learn more at: coolstrangersclub.com "
+    },
+    "v-interests-t0": {
+      "base": "<li data-studio-key=\"v-interests\">They sign up on CoolStrangersClub.com and tell us a bit about themselves</li>\n@v-interests-t0",
+      "text": "They sign up on CoolStrangersClub.com and tell us a bit about themselves."
     }
   },
   "chapters": [
@@ -72,5 +76,15 @@
       "id": "gallery",
       "title": "Gallery"
     }
-  ]
+  ],
+  "photoPlacements": {
+    "card:assets/web/magic-workshop.webp": {
+      "src": "assets/web/magic-workshop.webp",
+      "alt": "Club members practice card tricks around a picnic table under the trees.",
+      "caption": "One of our members, a local magician, teaching a card trick workshop in the park.",
+      "width": 1440,
+      "height": 2038,
+      "position": "50% 40%"
+    }
+  }
 }

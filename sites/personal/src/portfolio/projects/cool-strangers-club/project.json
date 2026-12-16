@@ -6,13 +6,14 @@
     "Cool Strangers",
     "Club"
   ],
-  "description": "I started this project because it’s really hard to make new friends as a young adult.",
+  "description": "A fun way for me to make new friends",
   "metadata": [],
   "palette": {
-    "accent": "#A35B2C",
-    "textShade": "#763716",
-    "mobileBase": "#934A22",
-    "middle": "#F4DFCA"
+    "accent": "#303030",
+    "textShade": "#232E30",
+    "middle": "#BBBDBD",
+    "mobileBase": "#303030",
+    "custom": true
   },
   "gallery": [
     {
@@ -44,6 +45,12 @@
     },
     "mobile": {
       "subtitleGap": 6
+    }
+  },
+  "editorialEdits": {
+    "v-site-t0": {
+      "base": "<a data-studio-key=\"v-site\" href=\"https://coolstrangersclub.com/\" target=\"_blank\" rel=\"noopener noreferrer\">coolstrangersclub.com <span aria-hidden=\"true\">↗</span></a>\n@v-site-t0",
+      "text": "Learn more at: coolstrangersclub.com "
     }
   }
 }

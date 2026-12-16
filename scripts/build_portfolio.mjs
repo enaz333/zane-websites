@@ -31,8 +31,8 @@ export async function build(output=path.join(root,'sites/personal/public'),revis
     await writeFile(path.join(publicFeature,file),source.exploration[file]);
   }
   const withCatalog=file=>source.exploration[file].replace('</head>',explorationCatalog(model(source))+'</head>');
-  await mkdir(path.join(output,'open-invitation'),{recursive:true});
-  await writeFile(path.join(output,'open-invitation/index.html'),withCatalog('invitation.html'));
+  await mkdir(path.join(output,'secret-page'),{recursive:true});
+  await writeFile(path.join(output,'secret-page/index.html'),withCatalog('invitation.html'));
   await writeFile(path.join(output,'__studio/exploration.html'),withCatalog('studio.html'));
   const manifest=Object.fromEntries(Object.values(source.assets).filter(a=>a.key).map(a=>[publicMediaURL(a),a]));await writeFile(path.join(root,'sites/personal/src/portfolio-media.json'),json(manifest));
   // Static Assets may omit Content-Length inside the Worker. Use the actual build

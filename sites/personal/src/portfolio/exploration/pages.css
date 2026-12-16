@@ -6,30 +6,56 @@ button {cursor:pointer} :focus-visible {outline:3px solid #407556;outline-offset
 .page-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:16px clamp(20px,6vw,100px);background:white;border-bottom:1px solid #d4dbd5}
 .wordmark {font-size:clamp(20px,2vw,30px);font-weight:750;letter-spacing:-.055em;text-decoration:none}
 .back {font-size:13px;text-decoration:underline;text-underline-offset:4px}
-.invite-main {max-width:1220px;margin:0 auto;padding:clamp(44px,6vw,94px) clamp(22px,5vw,72px) 70px}
-h1,h2,p,figure {margin:0}
-.invite-main h1 {font:normal clamp(48px,6.8vw,94px)/1.02 Georgia,serif;letter-spacing:-.065em}
-.thanks,#locked p {margin-top:18px;max-width:56ch;color:#405047;font-size:clamp(16px,1.45vw,20px)}
-.invitations {margin-top:clamp(28px,4vw,52px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(15px,2.7vw,38px)}
-.invite-card {border:1px solid #ced7cd;display:flex;flex-direction:column;background:#fff;border-radius:4px;overflow:hidden}
-.artifact {height:clamp(150px,17.5vw,235px);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.club-ticket {background:#e3e9dc;color:#274034}
-.ticket-face,.ticket-side {height:72%;background:#fcfaf0;display:flex;justify-content:center;box-shadow:0 4px 12px #243a3020}
-.ticket-face {width:47%;flex-direction:column;text-align:center;font:normal clamp(22px,2.5vw,35px)/.91 Georgia,serif;letter-spacing:-.05em;transform:rotate(-5deg);transform-origin:right center;border:1px solid #476450}
-.ticket-side {width:9%;align-items:center;writing-mode:vertical-rl;letter-spacing:.13em;text-transform:uppercase;font:600 9px Arial;transform:rotate(-5deg);transform-origin:left center;border:1px solid #476450;border-left:1px dashed #738974}
-.prints {background:#e2eaf0}
-.prints figure {background:#fffdf6;height:78%;aspect-ratio:1.42;padding:7px 7px 15px;transform:rotate(5deg);box-shadow:0 3px 9px #203c4c32}
-.prints img {height:100%;width:100%;object-fit:cover}
-.invite-body {padding:clamp(20px,2.5vw,35px);display:flex;flex:1;align-items:flex-start;flex-direction:column}
-.location {font-size:13px;color:#48584d;font-weight:650}
-.invite-body h2 {font:normal clamp(29px,3.05vw,43px)/1.08 Georgia,serif;letter-spacing:-.055em;margin:7px 0 14px}
-.invite-body>p:not(.location,.invite-code) {line-height:1.6;max-width:46ch;overflow-wrap:anywhere}
-.invite-code {display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center;font-size:13px;margin:18px 0 0}
-.invite-code strong {font:600 13px ui-monospace,monospace;background:#edf1e8;padding:3px 7px;overflow-wrap:anywhere}
+h1,h2,.invite h3,p,figure {margin:0}
+.invite-main {max-width:1220px;margin:0 auto;padding:clamp(40px,4.5vw,68px) clamp(18px,5vw,72px) 70px}
+.invite-main h1 {font:normal clamp(39px,4.95vw,68px)/1.05 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+#invitation>h1,.thanks {text-align:center}
+.thanks,#locked p {margin-top:16px;color:#405047;font-size:clamp(16px,1.45vw,20px);text-wrap:balance}
+.invitations {margin-top:clamp(32px,3.8vw,52px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,2.7vw,38px)}
+.invitations section {display:flex;flex-direction:column}
+.invitations h2 {font:normal clamp(24px,2.2vw,31px)/1.2 Georgia,serif;letter-spacing:-.035em;margin-bottom:14px}
+.invite-card {border:1px solid #ced7cd;display:flex;flex:1;flex-direction:column;background:#fff;border-radius:4px;overflow:hidden}
+.artifact {display:block;width:100%;height:auto;aspect-ratio:722/422}
+.prints {display:grid;container-type:inline-size;grid-template-columns:1fr 1fr;align-items:start;text-align:center;background:#f3f7fc;border-bottom:1px solid #dce7f3;padding:3.5% 5%;gap:0 4%}
+.prints figcaption,.prints strong,.prints text {font-family:"Bradley Hand","Segoe Print",cursive}
+.prints figcaption {grid-column:1/-1;font-size:clamp(23px,6cqw,32px);line-height:1.2}
+.prints figcaption span {position:relative;isolation:isolate;white-space:nowrap}
+.prints figcaption span::after {content:"";position:absolute;z-index:-1;inset:auto 0 .1em 0;height:.13em;background:#f3d778;transform:rotate(-2deg);border-radius:55% 35% 45% 30%}
+.prints svg {display:block;width:72%;margin:0 auto;fill:none;stroke:#535a53;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.prints text {stroke:none;fill:#414b43}
+.prints strong {display:block;color:#426aa0;font-size:clamp(19px,4.6cqw,25px);line-height:1.1}
+.prints p {font-size:clamp(13px,2.85cqw,15px);line-height:1.4;text-wrap:balance;margin-top:5px;color:#454f49}
+.invite-body {padding:clamp(20px,2.3vw,32px);display:flex;flex:1;align-items:flex-start;flex-direction:column}
+.invite-body h3 {font:normal clamp(28px,3vw,42px)/1.08 Georgia,serif;letter-spacing:-.05em;margin-bottom:14px}
+.invite-body h3 span {display:block;font:600 14px/1.4 Arial,Helvetica,sans-serif;letter-spacing:normal;color:#48584d;margin-bottom:6px}
+.invite-body p {line-height:1.55;overflow-wrap:anywhere;max-width:100%;text-wrap:pretty}
+.invite-code {display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center;font-size:14px;margin-top:auto;padding-top:20px}
+.invite-code strong {font:600 14px ui-monospace,monospace;background:#edf1e8;padding:4px 8px;user-select:all}
 .action {background:none;border:0;border-bottom:1px solid currentColor;color:#224b37;padding:7px 0 4px;display:inline-flex;align-items:center;gap:10px;font-weight:650;text-decoration:none;font-size:15px;min-height:40px}
-.invite-body>.action {margin-top:auto;align-self:flex-start}
-.invite-body>.invite-code+.action,.invite-body>p+.action {margin-top:19px}
+.invite-body>.action {margin-top:12px}
+.note .invite-body p {margin-bottom:auto}
 #locked .action {margin-top:18px} dialog {max-width:min(410px,90vw);padding:28px;border:1px solid #7c9285;color:#203c30;border-radius:5px}
 dialog::backdrop {background:#13241aba} dialog p {margin:10px 0}
-@media(max-width:620px) {.invitations{grid-template-columns:1fr}.artifact{height:145px}.invite-main{padding-top:40px}.thanks{margin-top:13px}}
+/* Share the media row so the two invitations stay aligned as captions wrap. */
+@media(min-width:761px) {
+  .invitations section,.invite-card {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0}
+  .invitations section {grid-row:span 3}
+  .invite-card {grid-row:span 2}
+  .club img {height:100%;object-fit:cover}
+  .prints {aspect-ratio:auto;align-self:stretch}
+}
+@media(max-width:760px) {
+  .invite-main {max-width:590px}
+  .invitations {grid-template-columns:1fr;gap:36px}
+  .invitations h2 {margin-bottom:10px}
+  .thanks {margin-top:13px}
+  .prints {padding-block:20px}
+}
+@media(max-width:380px) {
+  .invite-main h1 {font-size:10.5vw}
+  .invite .page-head {flex-wrap:wrap;gap:4px 12px}
+  .invite .back {font-size:12px}
+  .invite-body {padding:18px}
+  .invite-body>.action {font-size:14px;gap:5px}
+}
 @media(prefers-reduced-motion:reduce) {* {scroll-behavior:auto!important}}

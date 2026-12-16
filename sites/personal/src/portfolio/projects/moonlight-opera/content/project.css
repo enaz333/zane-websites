@@ -41,3 +41,11 @@ main.project[data-project="moonlight-opera"] .overview {
 @media (min-width: 761px) {
   main.project[data-project="moonlight-opera"] .overview { --overlap: 5vw; margin-top: calc(-1 * var(--overlap)); }
 }
+
+/* Leave room between the premiere date and the rendering note on narrow cards. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  [data-project="moonlight-opera"] portfolio-card {
+    --tune-titleY: calc(10vw - 100px);
+    --tune-subtitleY: calc(5vw - 50px);
+  }
+}

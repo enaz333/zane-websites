@@ -99,7 +99,9 @@ export function validateProject(c,source,preview=false) {
   assert(typeof(c.palette.custom??false)==='boolean','Invalid project palette.');
   if(c.displayFont)assert(/^[A-Za-z0-9 ,"'_-]{1,150}$/.test(c.displayFont),'Invalid display font.');
   if(!preview&&c.status==='ready'){
-    assert(c.description.trim()&&c.gallery.length,`${c.slug}: complete the description and gallery before publishing.`);
+    const hasDescription=c.description?.trim()||rows.some(row=>(row.kind??'custom')==='custom'&&!row.label?.trim()&&row.text?.trim());
+    assert(hasDescription,`${c.slug}: add a subtitle or an unlabeled description in Additional text before publishing.`);
+    assert(c.gallery.length,`${c.slug}: complete the gallery before publishing.`);
     if(c.highlightsEnabled)assert(c.highlights.length>=3&&c.highlights.every(h=>h.title.trim()&&h.text.trim()),`${c.slug}: complete 3–8 highlights or turn off “What makes it cool?” before publishing.`);
   }
   if(c.status==='ready') {

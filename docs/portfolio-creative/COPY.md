@@ -41,7 +41,7 @@ Before: “A selection of photographs by Zane Giordano.”
 
 After: “I love how having a camera in my hand changes the way I walk through the world. I’m more observant of the world around me and more willing to climb that rock, strike up a conversation, or take the unfamiliar street.”
 
-This is a real source comparison, not a claim that the earlier wording was the original AI draft. The current project also uses “Documentation is my love language.” and “Photographs age like wine.” as memorable, personal highlight headings. Use the principle of a distinctive point of view, not these phrases as a formula.
+This is a real source comparison, not a claim that the earlier wording was the original AI draft. For the [Photography card](../../sites/personal/src/portfolio/projects/photography/project.json), Zane wants the observation and its examples to read as one reflection. Keep the paragraph break inside one unlabeled Additional text field and leave the subtitle empty. The current project also uses “Documentation is my love language.” and “Photographs age like wine.” as memorable, personal highlight headings. Use the principle of a distinctive point of view, not these phrases as a formula.
 
 **Homepage — micro-level Studio revision** ([PR #56](https://github.com/enaz333/zane-websites/pull/56), `opening.json`, philosophy Repeat step).
 

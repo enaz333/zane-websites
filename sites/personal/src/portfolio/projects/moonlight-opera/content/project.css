@@ -1,1 +1,43 @@
-[data-project="moonlight-opera"]{--gallery-surface:#E0E4F2}[data-editorial="moonlight-opera"] .moonlight-opening{max-width:840px;margin:0 0 42px}[data-editorial="moonlight-opera"] .moonlight-opening h2{font-family:Georgia,serif;font-weight:normal;font-size:clamp(36px,4.8vw,68px);line-height:1.08;letter-spacing:-.04em}[data-editorial="moonlight-opera"] .moonlight-score{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #747fb966;border-bottom:1px solid #747fb966;position:relative}[data-editorial="moonlight-opera"] .moonlight-act{padding:32px 40px 32px 0}[data-editorial="moonlight-opera"] .moonlight-act+.moonlight-act{padding-left:40px;border-left:1px solid #747fb966}[data-editorial="moonlight-opera"] .moonlight-act h3{max-width:430px;margin:15px 0}[data-editorial="moonlight-opera"] .moonlight-act p:last-child{margin-bottom:0}[data-editorial="moonlight-opera"] .moonlight-role{display:grid;grid-template-columns:.7fr 1.3fr;gap:60px;margin-top:36px;align-items:start}[data-editorial="moonlight-opera"] .moonlight-role h3{font:italic 29px/1.2 Georgia,serif;letter-spacing:-.025em;margin:0}[data-editorial="moonlight-opera"] .moonlight-role p{margin:0}@media(max-width:760px){[data-editorial="moonlight-opera"] .moonlight-opening{margin-bottom:25px}[data-editorial="moonlight-opera"] .moonlight-score{grid-template-columns:1fr}[data-editorial="moonlight-opera"] .moonlight-act{padding:24px 0}[data-editorial="moonlight-opera"] .moonlight-act+.moonlight-act{padding:24px 0;border-left:0;border-top:1px solid #747fb933}[data-editorial="moonlight-opera"] .moonlight-role{grid-template-columns:1fr;gap:15px;margin-top:28px}}
+[data-editorial="moonlight-opera"] .opera-scene {
+  display: grid;
+  max-width: 980px;
+  grid-template-columns: 1fr min(34%, 350px);
+  align-items: center;
+  gap: clamp(38px, 7vw, 102px);
+  color: #fff;
+}
+.opera-scene h2 {
+  font: normal clamp(36px, 4.2vw, 64px)/1.04 Georgia, serif;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.opera-scene p { text-wrap: pretty; }
+.opera-team { margin-top: 26px; }
+.opera-team h3 { margin: 0 0 7px; font-size: 16px; letter-spacing: 0; }
+.opera-team ul { margin: 0; padding: 0; list-style: none; }
+.opera-team li { font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.opera-team li + li { margin-top: 4px; }
+.opera-team strong { font-weight: 600; }
+.opera-scene video { display: block; width: 100%; height: auto; background: #171528; }
+.opera-scene figcaption { text-align: center; color: inherit; }
+@media (max-width: 760px) {
+  [data-editorial="moonlight-opera"] .opera-scene { grid-template-columns: 1fr; gap: 24px; }
+  .opera-scene figure { width: min(100%, 340px); justify-self: center; }
+}
+
+/* Keep the card color behind the text and dock the button below the media. */
+.project-shelf[data-project="moonlight-opera"].expanded::before {
+  --story-end: calc(var(--base-height) + var(--expanded-panel-offset) + var(--shelf-gradient-through));
+  mask-image: linear-gradient(transparent var(--tune-top-start), #000 var(--tune-top-full),
+    #000 var(--story-end), transparent calc(var(--story-end) + 90px));
+}
+.project-shelf[data-project="moonlight-opera"] .collapse-dock { position: static; }
+main[data-project="moonlight-opera"] portfolio-card { --card-detail-end: var(--text-shade); }
+main.project[data-project="moonlight-opera"] .overview {
+  padding-block: 18px 6rem;
+  background: linear-gradient(transparent, var(--start) var(--overlap, 0px), var(--start) calc(100% - 6rem), var(--end)) !important;
+}
+@media (max-width: 760px) { .opera-scene { padding-top: 18px; } }
+@media (min-width: 761px) {
+  main.project[data-project="moonlight-opera"] .overview { --overlap: 5vw; margin-top: calc(-1 * var(--overlap)); }
+}

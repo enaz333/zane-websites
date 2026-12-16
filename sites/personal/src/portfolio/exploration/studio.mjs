@@ -18,7 +18,7 @@ function preview() {
 }
 function updatePoints() {
   const config=settings(catalog), score=progress(catalog,config);
-  document.querySelector('#points').textContent=score.projects+' projects · '+score.points+' / '+config.goal+' points'+(score.unlocked?' · Invitation unlocked':'');
+  document.querySelector('#points').textContent=score.projects+' projects · '+score.points+' / '+config.goal+' points'+(score.unlocked?' · Secret page unlocked':'');
 }
 for (const button of document.querySelectorAll('[data-state]')) button.onclick=()=>{
   sample=button.dataset.state;

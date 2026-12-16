@@ -33,7 +33,9 @@ h1,h2,.invite h3,p,figure {margin:0}
 .invite-code strong {font:600 14px ui-monospace,monospace;background:#edf1e8;padding:4px 8px;user-select:all}
 .action {background:none;border:0;border-bottom:1px solid currentColor;color:#224b37;padding:7px 0 4px;display:inline-flex;align-items:center;gap:10px;font-weight:650;text-decoration:none;font-size:15px;min-height:40px}
 .invite-body>.action {margin-top:12px}
-.note .invite-body p {margin-bottom:auto}
+.note-actions {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;width:100%;margin-top:auto;padding-top:12px}
+.note-actions .action {letter-spacing:-.026em;gap:5px}
+.note-more {margin-left:auto;text-align:right}
 #locked .action {margin-top:18px} dialog {max-width:min(410px,90vw);padding:28px;border:1px solid #7c9285;color:#203c30;border-radius:5px}
 dialog::backdrop {background:#13241aba} dialog p {margin:10px 0}
 /* Share the media row so the two invitations stay aligned as captions wrap. */
@@ -56,6 +58,6 @@ dialog::backdrop {background:#13241aba} dialog p {margin:10px 0}
   .invite .page-head {flex-wrap:wrap;gap:4px 12px}
   .invite .back {font-size:12px}
   .invite-body {padding:18px}
-  .invite-body>.action {font-size:14px;gap:5px}
+  .invite-body .action {font-size:14px;gap:5px}
 }
 @media(prefers-reduced-motion:reduce) {* {scroll-behavior:auto!important}}

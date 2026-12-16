@@ -212,11 +212,19 @@
     },
     "v-033-t0": {
       "base": "<p data-studio-key=\"v-033\">After running BuildFest at UT Austin, my team and I turned the event into a playbook through the Immersive Experience Alliance. We package the production details, materials and teaching content so each new campus can focus on its own students and community rather than starting from scratch.</p>\n@v-033-t0",
-      "text": "After running BuildFest at UT Austin, my team and I developed a scalable event playbook through the Immersive Experience Alliance. By packaging the production details, materials, and teaching content, we give each new campus the tools to bring BuildFest to life while focusing on the unique needs of its students and community."
+      "text": "After running BuildFest at UT Austin, my team and I developed a scalable event playbook through the Immersive Experience Alliance (IXA). By packaging the production details, materials, and teaching content, we give each new campus the tools to bring BuildFest to life while focusing on the unique needs of its students and community."
     },
     "v-032-t0": {
       "base": "<h3 data-studio-key=\"v-032\">Making BuildFest something other campuses can run.</h3>\n@v-032-t0",
       "text": "Giving other campuses the tools to make BuildFest their own."
+    },
+    "v-expansion-oregon-t0": {
+      "base": "<li data-studio-key=\"v-expansion-oregon\">University of Oregon</li>\n@v-expansion-oregon-t0",
+      "text": "Georgia Tech"
+    },
+    "v-expansion-heading-t0": {
+      "base": "<p class=\"bf-label\" data-studio-key=\"v-expansion-heading\">We have plans to expand to these schools in 2027</p>\n@v-expansion-heading-t0",
+      "text": "We have plans to expand to these schools in 2027:"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "slug": "moonlight-opera",
   "title": "Midnight Opera",
-  "description": "A mixed reality opera.\nPremiering spring 2027.",
+  "description": "An XR opera inside James Turrell's *Skyspace*\n\nWIP: Premiering Spring 2027",
   "palette": {
     "accent": "#4B456B",
     "textShade": "#282744",
@@ -55,14 +55,14 @@
   "displayFont": "Georgia, Times New Roman, serif",
   "role": "Experience designer, creative director & producer",
   "titleLines": [
-    "Midnight",
-    "Opera"
+    "Moonstruck",
+    "under the sky"
   ],
   "metadata": [
     {
       "kind": "custom",
       "label": "",
-      "text": "*These renderings combine scenes from the demo with AI-generated imagery.*",
+      "text": "*Note: These renderings combine scenes from the demo with AI-generated imagery.*",
       "bold": false
     }
   ],

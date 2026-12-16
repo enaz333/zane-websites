@@ -18,3 +18,10 @@
 }
 
 [data-editorial="photography"] .photo-thoughts{margin:36px auto 0;max-width:760px;border-top:1px solid #12363a35;padding-top:18px}[data-editorial="photography"] .photo-thoughts ul{display:grid;gap:12px;padding-left:1.2em}[data-editorial="photography"] .photo-thoughts a{color:inherit;text-decoration:underline}
+
+/* Clear the two-paragraph description just above the mobile breakpoint. */
+@media (min-width: 761px) and (max-width: 960px) {
+  [data-project="photography"] portfolio-card {
+    --tune-titleY: calc(12vw - 115.2px);
+  }
+}

@@ -622,7 +622,11 @@ function bindPreviewText(doc=$('#preview').contentDocument){
  const bind=(element,label,get,set,max)=>{if(!element)return;decorate(element.getRootNode());element.classList.add('studio-text-edit');element.tabIndex=0;element.title='Click to edit '+label.toLowerCase();const open=e=>{if(busy||interactionMode==='preview'||e.altKey)return;if(interactionMode==='align'&&(!element._studioAlign||e.type==='click'&&!hitTarget(element._studioAlign,e)))return;e.preventDefault();e.stopImmediatePropagation();if(interactionMode==='align'){selectAlignment(element._studioAlign,e.shiftKey);return}editPreviewText(element,label,get,set,max)};element.onclick=open;element.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){open(e)}}};
  for(const card of doc.querySelectorAll('portfolio-card')){
   const cfg=JSON.parse(card.querySelector('script[type="application/json"]').textContent),p=working.projects.find(x=>x.slug===cfg.slug),root=card.shadowRoot;if(!p||!root)continue;
-  for(const el of root.querySelectorAll('.title,.mobile-title'))bind(el,'Project title',()=>p.titleLines?.length?p.titleLines.join('\n'):p.title,value=>{if(p.titleLines?.length)p.titleLines=value.split('\n').slice(0,3);else{p.title=value;p.titleLines=[]}},p.titleLines?.length?450:150);
+  const bindTitle=el=>bind(el,'Project title',()=>p.title,value=>p.title=value,150);
+  bindTitle(root.querySelector('.mobile-title'));
+  const desktopTitle=root.querySelector('.title');
+  if(p.titleLines?.length)bind(desktopTitle,'Desktop title',()=>p.titleLines.join('\n'),value=>p.titleLines=value.split('\n').slice(0,3),450);
+  else bindTitle(desktopTitle);
   bind(root.querySelector('.deck'),'Subtitle',()=>p.description,value=>p.description=value,1000);
   for(const line of root.querySelectorAll('.meta-line')){const i=Number(line.dataset.metaIndex);for(const [selector,key,max] of [['.meta-label','label',80],['.meta-text','text',1000]])bind(line.querySelector(selector),'Additional '+key,()=>ensureMeta(p)[i][key],value=>ensureMeta(p)[i][key]=value,max)}
   for(const list of root.querySelectorAll('.insight-list'))[...list.children].forEach((li,i)=>{for(const [selector,key] of [['.insight-title','title'],['.insight-text','text']])bind(li.querySelector(selector),'Insight '+key,()=>p.highlights[i][key],value=>p.highlights[i][key]=value,600)});

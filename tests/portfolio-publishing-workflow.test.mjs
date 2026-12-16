@@ -45,6 +45,8 @@ test('canonical startup preserves existing unpublished work and skips all PDF re
 
 test('one Publish snapshots all editors and preserves PDF settings without a manual Save',async()=>{
  const env=await fixture(),s=await state(env),edit=payload(s),photo=edit.projects.find(p=>p.slug==='photography');
+ photo.description='';
+ photo.metadata=[{kind:'custom',label:'',text:'First paragraph.\n\nSecond paragraph.'}];
  photo.gallery.reverse();photo.photography.featured.reverse();photo.photography.showCaptions=!photo.photography.showCaptions;
  edit.opening.title+=' published';edit.projects[0].description+='\n**Updated** with *emphasis*.';
  const project=edit.projects[0];project.photography={featured:project.gallery.slice(0,2).map(i=>i.src),showCaptions:true,galleryEnabled:false,slideshowFit:'natural'};project.palette={...project.palette,accent:'#759B83',custom:true};
@@ -54,6 +56,7 @@ test('one Publish snapshots all editors and preserves PDF settings without a man
   assert.deepEqual(published.editor.projects.map(p=>p.pdf),pdf);
   const tree=calls.find(c=>c.url.endsWith('/git/trees')).body.tree;
   const savedPhoto=JSON.parse(tree.find(f=>f.path.endsWith('/photography/project.json')).content);assert.deepEqual(savedPhoto.photography,photo.photography);assert.deepEqual(savedPhoto.gallery,photo.gallery);
+  assert.equal(savedPhoto.description,'');assert.deepEqual(savedPhoto.metadata,photo.metadata);
   const savedProject=JSON.parse(tree.find(f=>f.path.endsWith('/'+project.slug+'/project.json')).content);assert.deepEqual(savedProject.photography,project.photography);assert.deepEqual(savedProject.palette,project.palette);assert.equal(savedProject.description,project.description);
   assert(tree.some(f=>f.path.endsWith('/opening.json')&&JSON.parse(f.content).title===edit.opening.title));
   assert(env.PORTFOLIO_DATA.objects.has('drafts/current.json'));assert(env.PORTFOLIO_DATA.objects.has('deployments/latest.json'));
@@ -61,6 +64,18 @@ test('one Publish snapshots all editors and preserves PDF settings without a man
   const progress=await (await handler(req('/api/deployment'),env)).json();assert.equal(progress.state,'queued');
   const newer=payload(closedBrowser);newer.opening.title+=' overlap';assert.equal((await handler(req('/api/publish',newer),env)).status,409);
   assert.equal(calls.filter(c=>c.url.endsWith('/pulls')).length,1);
+ });
+});
+
+test('blank copy, credits and labels alone do not replace a card description',async()=>{
+ const env=await fixture(),edit=payload(await state(env)),photo=edit.projects.find(p=>p.slug==='photography');
+ photo.description='   ';
+ photo.metadata=[{kind:'custom',label:'',text:' \n '},{kind:'role',text:'Photographer'},{kind:'award',text:'Prize'},{kind:'custom',label:'Year',text:'2026'}];
+ await mockPublishing(async calls=>{
+  const response=await handler(req('/api/publish',edit),env);
+  assert.equal(response.status,400);
+  assert.match((await response.json()).error,/photography: add a subtitle/);
+  assert.equal(calls.length,0);
  });
 });
 

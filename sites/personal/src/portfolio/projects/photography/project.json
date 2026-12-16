@@ -1,7 +1,7 @@
 {
   "slug": "photography",
   "title": "Personal Photography",
-  "description": "I love how holding a camera changes the way I walk through the world. \n\n",
+  "description": "",
   "palette": {
     "accent": "#898989",
     "textShade": "#596465",
@@ -415,7 +415,7 @@
   "metadata": [
     {
       "label": "",
-      "text": "I become more observant of the world around me: more willing to climb that rock, strike up a conversation, or take the unfamiliar street.",
+      "text": "I love how holding a camera changes the way I walk through the world.\n\nI become more observant of the world around me: more willing to climb that rock, strike up a conversation, or take the unfamiliar street.",
       "bold": true,
       "kind": "custom"
     }

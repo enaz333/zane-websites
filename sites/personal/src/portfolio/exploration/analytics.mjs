@@ -107,8 +107,7 @@ export function startAnalytics(catalog, standalone, fromPortfolioLink) {
     if (!(event.target instanceof Element)) return;
     if (event.target.closest('.name-contact')) track('contact-open');
     const summary = event.target.closest('details[data-chapter-id] > summary');
-    // Click bubbles before the browser toggles the disclosure. Ignore closes
-    // and chapters expanded by default, including the Photography gallery.
+    // Click bubbles before the browser toggles the disclosure. Ignore closes.
     if (!summary || event.defaultPrevented || summary.parentElement.open) return;
     const project = summary.closest('[data-project]').dataset.project;
     const id = summary.parentElement.dataset.chapterId;

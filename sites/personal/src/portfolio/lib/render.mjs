@@ -58,7 +58,7 @@ export function renderer(source, options={}) {
         const summary=node?.children.find(child=>child.tag==='summary');
         const body=gallery?(node?`<div class="cj-body">${grid}</div>`:grid):markup.slice(summary.end,node.close);
         const cls=node?.attrs.class??(gallery?'project-gallery-disclosure':'portfolio-chapter');
-        const open=node?/\sopen(?:\s|>)/.test(markup.slice(node.start,node.open)):gallery&&c.slug==='photography';
+        const open=node && /\sopen(?:\s|>)/.test(markup.slice(node.start,node.open));
         const subtitle=ch.showSubtitle!==false&&ch.subtitle?`<span class="chapter-subtitle">${esc(ch.subtitle)}</span>`:'';
         return `<details class="${esc(cls)}" data-chapter-id="${esc(ch.id)}"${gallery?' data-project-gallery':''}${open?' open':''}><summary class="chapter-heading"><span class="chapter-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="chapter-title">${esc(ch.title)}${subtitle}</span><span class="chapter-state cj-state" aria-hidden="true"></span></summary>${body}</details>`;
       }).join('');

@@ -4,7 +4,7 @@
   "description": "A game concept that makes Austin’s history tangible to middle schoolers.",
   "palette": {
     "accent": "#EDAF58",
-    "textShade": "#957B48",
+    "textShade": "#EDAF58",
     "middle": "#F4E4C9",
     "mobileBase": "#EDAF58",
     "custom": true

@@ -21,21 +21,25 @@
   align-items: start;
 }
 @media screen {
-  [data-editorial="tedx"] .tedx-opening-lead { color: #fff; margin-bottom: 44px; }
-  .project-shelf[data-project="tedx"].shared-shelf.expanded {
-    --tedx-panel-start: calc(var(--base-height) + var(--expanded-panel-offset, 0px));
-    --tedx-tail-start: calc(var(--tedx-panel-start) + var(--shelf-gradient-through, 220px));
-    --tedx-card-field: linear-gradient(90deg, var(--shelf-accent) 37%, var(--shelf-strong) 86%);
+  [data-editorial="tedx"] .tedx-opening-lead { color: #fff; margin-bottom: 64px; }
+
+  /* Ease out below the last white line, following the lead as its text wraps. */
+  .project-shelf[data-project="tedx"].shared-shelf.expanded::before,
+  main[data-project="tedx"] .tedx-opening-lead::before {
+    --tedx-fade:
+      var(--tedx-ink) calc(var(--tedx-tail-start) - 8px),
+      color-mix(in srgb, var(--tedx-ink) 92%, transparent) calc(var(--tedx-tail-start) + 10px),
+      color-mix(in srgb, var(--tedx-ink) 54%, transparent) calc(var(--tedx-tail-start) + 38px),
+      color-mix(in srgb, var(--tedx-ink) 14%, transparent) calc(var(--tedx-tail-start) + 70px),
+      transparent calc(var(--tedx-tail-start) + 104px);
   }
   .project-shelf[data-project="tedx"].shared-shelf.expanded::before {
-    background:
-      linear-gradient(180deg, transparent var(--tedx-panel-start), var(--tedx-opening-red) calc(var(--tedx-panel-start) + 30px)),
-      var(--tedx-card-field);
+    --tedx-ink: #000;
+    --tedx-tail-start: calc(var(--base-height) + var(--expanded-panel-offset, 0px) + var(--shelf-gradient-through, 220px));
     mask-image: linear-gradient(
       transparent var(--tune-top-start, 0px),
       #000 var(--tune-top-full, 85px),
-      #000 calc(var(--tedx-tail-start) + 6px),
-      transparent calc(var(--tedx-tail-start) + 44px)
+      var(--tedx-fade)
     );
   }
   main[data-project="tedx"] > portfolio-card {
@@ -49,8 +53,10 @@
     position: absolute;
     z-index: -1;
     pointer-events: none;
-    inset: -52px 0 -44px;
-    border-image: linear-gradient(var(--tedx-opening-red) calc(100% - 38px), transparent) 1 fill / 0 / 0 100vmax;
+    --tedx-ink: var(--tedx-opening-red);
+    --tedx-tail-start: calc(100% - 104px);
+    inset: -52px 0 -104px;
+    border-image: linear-gradient(var(--tedx-fade)) 1 fill / 0 / 0 100vmax;
   }
 }
 [data-editorial="tedx"] .tedx-intro {
@@ -135,6 +141,10 @@
   margin-bottom: var(--tedx-gap);
 }
 [data-editorial="tedx"] .tedx-library { border-top: 1px solid var(--tedx-rule); padding-top: var(--tedx-gap); }
+/* When the lead wraps to more lines, keep the dark caption below the fade. */
+@media screen and (min-width: 651px) and (max-width: 1000px) {
+  [data-editorial="tedx"] .tedx-opening > figure { align-self: center; }
+}
 @media (max-width: 850px) {
   [data-editorial="tedx"] .tedx-intro { grid-template-columns: 1fr; }
   [data-editorial="tedx"] .tedx-workshops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -148,6 +158,5 @@
   [data-editorial="tedx"] .tedx-discomfort-poster { width: min(85%, 350px); }
 }
 @media screen and (max-width: 760px) {
-  .project-shelf[data-project="tedx"].shared-shelf.expanded { --tedx-card-field: var(--shelf-mobile); }
   main[data-project="tedx"] .tedx-opening-lead::before { top: -34px; }
 }

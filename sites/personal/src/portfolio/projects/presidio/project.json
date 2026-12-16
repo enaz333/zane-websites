@@ -57,5 +57,6 @@
     "desktop": {
       "bodyScale": 115
     }
-  }
+  },
+  "hidden": true
 }

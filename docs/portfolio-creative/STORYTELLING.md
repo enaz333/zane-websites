@@ -21,6 +21,8 @@ Decide what the reader needs to experience first and what the author wants them 
 
 Use a genuine alternative to give a choice stakes. Who would have used the original idea? Why would the proposed medium be worth the trouble? What did the team give up to finish the experience? Keep only the questions that bear on this project. Show what the owner advocated, where the team had a real choice, and what they achieved together. A shorter project may need only one sentence of that reasoning. [ARRR.duino at three editorial scales](ARRRDUINO.md)
 
+For [Cool Strangers Club](../../sites/personal/src/portfolio/projects/cool-strangers-club/content/editorial.html), Zane wanted one photo and a short reason for starting the club. “A stranger hands you this card.” became “When I meet someone cool out in public, I hand them this card.” Keep the personal encounter in his voice. The change from “I” to “they” and back to “I” shows who hands out the card, who signs up and who brings the group together.
+
 ## Public examples
 
 **Roses of the Rubble** now opens with “A story world brought to life.” The revised introduction follows guests into Trixi’s Quarter and explains how collecting Valens lets them dismantle the surveillance system. **Cicada Art** moves the climb and the challenge of keeping the shells intact ahead of “So, why cicadas?” Both edits give the reader an action to picture before explaining the setting. [Roses](https://github.com/enaz333/zane-websites/pull/150) · [Cicada Art](https://github.com/enaz333/zane-websites/pull/153)

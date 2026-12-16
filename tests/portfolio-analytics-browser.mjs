@@ -131,12 +131,46 @@ try {
     await page.close();
   }
   console.log('Passed portfolio redirects, single link events and clean reloads.');
+  for (const width of [390,1440]) {
+    const {page, events, errors} = await fixture(width);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {value:{
+        writeText: async url => {window.copied = url;}
+      }});
+    });
+    const project = width === 390 ? 'cicadas' : 'photography';
+    const picker = page.locator('.project-picker');
+    await page.goto(origin + (width === 390 ? '/?campaign=omit' : '/cicadas/'));
+    await picker.locator('summary').click();
+    const row = picker.locator('li').filter({has:page.locator(`a[href$="#${project}"]`)});
+    await row.locator('a').hover();
+    await row.locator('button').click();
+    await row.locator('.copied').waitFor();
+    const copied = await page.evaluate(() => window.copied);
+    assert.equal(copied, origin + '/?via=project#' + project);
+    const linkEvents = () => events.filter(e=>e.name==='project-link-open');
+    assert.deepEqual(linkEvents(),[]);
+    await Promise.all([
+      page.waitForRequest(request => request.method() === 'POST' &&
+        request.postDataJSON()?.payload?.name === 'project-link-open'),
+      page.goto(copied)
+    ]);
+    assert.equal(page.url(),origin+'/#'+project);
+    await page.locator('#'+project+':target').waitFor();
+    await page.reload();
+    await page.waitForFunction(() => window.umami);
+    await page.waitForTimeout(150);
+    assert.deepEqual(linkEvents().map(e=>({url:e.url,data:e.data})), [{url:'/',data:{project}}]);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+  console.log('Passed copied project links, project attribution and clean reloads.');
   for (const first of ['/#analytics-off','/studio']) {
     const {page, scripts, events} = await fixture(390);
     page.on('dialog', dialog=>dialog.accept());
     await page.goto(origin+first);
     await page.waitForFunction(()=>localStorage.getItem('umami.disabled')==='1');
-    for (const url of [await portfolioLinkDestination('/portfolio'), origin+'/', origin+'/photography/']) {
+    for (const url of [await portfolioLinkDestination('/portfolio'), origin+'/', origin+'/?via=project#cicadas', origin+'/photography/']) {
       await page.goto(url);
       await page.waitForFunction(()=>document.querySelector('.name-banner'));
       await page.waitForTimeout(100);

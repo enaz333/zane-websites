@@ -55,7 +55,7 @@ try {
     assert.equal(await page.evaluate(() => scrollY), 0);
     assert.equal(page.url(), origin + '/?ref=skip');
     const copied = await page.evaluate(() => window.copied);
-    assert.equal(copied, origin + '/#' + slugs[1]);
+    assert.equal(copied, origin + '/?via=project#' + slugs[1]);
     assert(await picker.evaluate(d => d.open));
     await page.keyboard.press('Escape');
     assert(await toggle.evaluate(el => document.activeElement === el));
@@ -85,7 +85,7 @@ try {
     const dialog = fresh.waitForEvent('dialog');
     const fallback = fresh.locator('.project-copy').first().click();
     const prompt = await dialog;
-    assert.equal(prompt.defaultValue(), origin + '/#' + slugs[0]);
+    assert.equal(prompt.defaultValue(), origin + '/?via=project#' + slugs[0]);
     await prompt.dismiss();
     await fallback;
     assert.equal(fresh.url(), origin + '/' + slugs[1] + '/');

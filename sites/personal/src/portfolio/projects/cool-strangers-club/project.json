@@ -1,0 +1,49 @@
+{
+  "slug": "cool-strangers-club",
+  "route": "/cool-strangers-club",
+  "title": "Cool Strangers Club",
+  "titleLines": [
+    "Cool Strangers",
+    "Club"
+  ],
+  "description": "I started this project because it’s really hard to make new friends as a young adult.",
+  "metadata": [],
+  "palette": {
+    "accent": "#A35B2C",
+    "textShade": "#763716",
+    "mobileBase": "#934A22",
+    "middle": "#F4DFCA"
+  },
+  "gallery": [
+    {
+      "src": "assets/web/invitation.webp",
+      "alt": "A hand holding a printed invitation to join Cool Strangers Club.",
+      "width": 722,
+      "height": 422,
+      "position": "55% 50%"
+    }
+  ],
+  "photography": {
+    "featured": [
+      "assets/web/invitation.webp"
+    ],
+    "showCaptions": false,
+    "galleryEnabled": false
+  },
+  "highlights": [],
+  "status": "ready",
+  "pdf": {
+    "coverImages": [],
+    "include": false
+  },
+  "editorialMode": "html",
+  "displayFont": "Baskerville, \"Times New Roman\", serif",
+  "cardTuning": {
+    "desktop": {
+      "titleScale": 94
+    },
+    "mobile": {
+      "subtitleGap": 6
+    }
+  }
+}

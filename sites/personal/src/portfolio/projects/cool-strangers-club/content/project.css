@@ -1,0 +1,71 @@
+[data-project="cool-strangers-club"] .club-flow {
+  color: #fff;
+  text-align: center;
+}
+[data-project="cool-strangers-club"] ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(40px, 5vw, 80px);
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+[data-project="cool-strangers-club"] li {
+  position: relative;
+  align-self: center;
+  font: clamp(21px, 2.15vw, 32px)/1.2 Baskerville, "Times New Roman", serif;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+[data-project="cool-strangers-club"] li + li::before {
+  content: "→" / "";
+  position: absolute;
+  left: clamp(-40px, -2.5vw, -20px);
+  top: 50%;
+  translate: -50% -50%;
+}
+[data-project="cool-strangers-club"] .club-flow a {
+  display: inline-block;
+  padding: .6rem 0;
+  color: inherit;
+  font-size: clamp(16px, 1.3vw, 20px);
+  text-underline-offset: .22em;
+}
+@media (max-width: 760px) {
+  [data-project="cool-strangers-club"] .club-flow { padding-top: 1rem; }
+  [data-project="cool-strangers-club"] ol {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    max-width: 22rem;
+    margin: 0 auto 1rem;
+  }
+  [data-project="cool-strangers-club"] li + li::before {
+    content: "↓" / "";
+    left: 50%;
+    top: -1.125rem;
+  }
+}
+
+/* Keep the steps on the same color as the invitation until the link ends. */
+.project-shelf[data-project="cool-strangers-club"].expanded::before {
+  --flow-end: calc(var(--base-height) + var(--expanded-panel-offset) + var(--shelf-gradient-through));
+  mask-image: linear-gradient(transparent var(--tune-top-start), #000 var(--tune-top-full),
+    #000 var(--flow-end), transparent calc(var(--flow-end) + 90px));
+}
+/* On a short screen a floating collapse button can cover the site link. */
+.project-shelf[data-project="cool-strangers-club"] .collapse-dock {
+  position: static;
+}
+main[data-project="cool-strangers-club"] portfolio-card {
+  --card-detail-end: var(--text-shade);
+}
+main.project[data-project="cool-strangers-club"] .overview {
+  --overlap: 0px;
+  margin-top: calc(-1 * var(--overlap));
+  padding-block: 1rem 5rem;
+  background: linear-gradient(transparent, var(--start) var(--overlap),
+    var(--start) calc(100% - 5rem), var(--end)) !important;
+}
+@media (min-width: 761px) {
+  main.project[data-project="cool-strangers-club"] .overview { --overlap: 3.5vw; }
+}

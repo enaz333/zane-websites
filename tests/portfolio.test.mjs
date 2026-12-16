@@ -211,7 +211,7 @@ test('Photography renders the complete library separately from the featured orde
   const r=renderer(source),html=r.standalone(p),card=JSON.parse(r.card(p).match(/<script type="application\/json">(.*?)<\/script>/s)[1]);
   assert.deepEqual(card.gallery.map(x=>x.src),p.photography.featured.map(x=>'/photography/'+x));
   assert.equal((html.match(/data-photo-open aria-label=/g)||[]).length,p.gallery.length);
-  assert.match(html,/data-project-gallery open><summary[^>]*>.*?Full Gallery<\/span>/);
+  assert.match(html,/data-project-gallery><summary[^>]*>.*?Full Gallery<\/span>/);
   assert.doesNotMatch(r.editorial(p),/photo-thoughts|What makes it cool\?/);
   assert.deepEqual(card.highlights,p.highlights);
   assert.equal((r.editorial(p).match(/<figcaption>/g)||[]).length,0);

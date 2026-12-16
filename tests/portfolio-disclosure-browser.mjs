@@ -24,6 +24,12 @@ try {
     await page.waitForFunction(() => !document.querySelector('#social-impact-buildfest').classList.contains('is-closing'));
     await open.press('Enter');
     assert(await close.isVisible());
+    await shelf.locator('details[data-chapter-id] > summary').first().press('Enter');
+    assert.equal(await shelf.locator('details[open]').count(),1);
+    await page.reload();
+    assert.equal(await page.locator('.project-shelf.expanded, .inline-details.is-open, .project-shelf details[open]').count(),0);
+    await open.press('Enter');
+    assert.equal(await shelf.locator('details[open]').count(),0);
   }
   console.log('Passed mobile and desktop project disclosure checks.');
 

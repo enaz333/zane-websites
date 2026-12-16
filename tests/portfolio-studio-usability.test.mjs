@@ -55,15 +55,16 @@ test('Studio can keep unfinished highlights hidden and validates visibility and 
  assert.throws(()=>merge(source,payload(m)),/Invalid highlight/);
 });
 
-test('all projects have an optional gallery, with Photography initially open',()=>{
+test('all project chapters and optional galleries start collapsed',()=>{
  const r=renderer(source);
  for(const project of base.projects){
   // Exercise default disclosure independently of saved editorial settings.
   const {photography,...p}=project;if(p.slug==='photography')delete p.chapters;
   const story=r.editorial(p),settings=gallerySettings(p);
   assert(settings.galleryEnabled);assert.equal(settings.slideshowFit,p.slug==='photography'?'natural':'auto');
-  if(p.slug==='photography'){assert.match(story,/data-project-gallery open>/);assert.match(story,/Full Gallery/)}
-  else assert.match(story,/<details class="(?:project-gallery-disclosure|cj-chapter)"[^>]*>/);
+  assert.doesNotMatch(story,/<details\b[^>]*\sopen\b/,p.slug);
+  assert.match(story,/data-project-gallery>/);
+  if(p.slug==='photography')assert.match(story,/Full Gallery/);
   const hidden=structuredClone(p);hidden.photography={...settings,galleryEnabled:false};
   assert.doesNotMatch(r.editorial(hidden),/data-project-gallery|project-gallery-disclosure|class="photography-grid"/);
   assert.equal(JSON.parse(r.card(hidden).match(/application\/json">(.*?)<\/script>/s)[1]).gallery.length,settings.featured.length);

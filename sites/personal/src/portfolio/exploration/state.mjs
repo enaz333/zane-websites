@@ -1,11 +1,11 @@
-export const path = '/open-invitation/';
+export const path = '/secret-page/';
 export const defaults = Object.freeze({
   reveal: 2, goal: 8, photoLimit: 2,
   hint: 'Keep exploring to unlock a secret.',
   unlock: 'You found a secret page',
   code: 'VIP-ZANES-SITE', requestURL: '', contactEmail: 'zanegiordano@gmail.com',
-  clubCopy: 'I’d love for you to join Cool Strangers Club. We bring small groups of people together around Austin for an activity chosen just for them.',
-  noteCopy: 'I’ll mail you one of my photographs with a handwritten note on the back. I keep a second copy with your name on it.'
+  clubCopy: 'Every time I meet someone cool out in the world, I give them one of these cards. That’s how we’ve built a small community of the “coolest strangers” in Austin. Once you sign up, I’ll invite you to meet a few people I think you’d get along with.',
+  noteCopy: 'I love taking photos, but I never really knew what to do with them. I’d rather have a photo cherished by one person than scrolled past by fifty. So I started giving them away. I’ll pick one out for you, and you’ll be the only person I ever give it to.'
 });
 const namespace = 'zane.exploration.v1.';
 const configKey = namespace + 'settings';

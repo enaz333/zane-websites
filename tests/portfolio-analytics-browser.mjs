@@ -170,6 +170,10 @@ try {
     await page.waitForFunction(()=>window.umami);
     await page.waitForTimeout(150);
     assert.equal(events.filter(e=>e.name==='invitation-unlocked').length,1);
+    await page.locator('.invitation-link').press('Enter');
+    await page.waitForURL(origin+'/secret-page/');
+    await page.locator('#invitation').waitFor();
+    assert(await page.locator('#locked').isHidden());
     const before = events.length;
     page.on('dialog', dialog=>dialog.accept());
     await page.goto(origin+'/#analytics-off');
@@ -181,7 +185,7 @@ try {
     await page.close();
   }
   const {page, scripts, events, errors} = await fixture(1440,true);
-  for (const url of ['https://stage.example/', origin+'/?preview=studio', origin+'/open-invitation/']) {
+  for (const url of ['https://stage.example/', origin+'/?preview=studio', origin+'/secret-page/']) {
     await page.goto(url);
     await page.waitForTimeout(100);
     assert.deepEqual(scripts,[]);

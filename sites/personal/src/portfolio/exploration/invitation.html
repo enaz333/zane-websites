@@ -1,12 +1,84 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>An open invitation · Zane Giordano</title><link rel="stylesheet" href="/_exploration/pages.css"></head>
-<body class="invite"><header class="page-head"><a class="wordmark" href="/">Zane Giordano</a><a class="back" href="/">← Back to the portfolio</a></header>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Secret page · Zane Giordano</title>
+  <link rel="stylesheet" href="/_exploration/pages.css">
+</head>
+<body class="invite">
+<header class="page-head">
+  <a class="wordmark" href="/">Zane Giordano</a>
+  <a class="back" href="/">← Back to the portfolio</a>
+</header>
 <main class="invite-main">
-<section id="locked"><h1>There’s an invitation here.</h1><p>Explore a few projects and photographs in my portfolio to find it.</p><a class="action" href="/">Explore the portfolio <span aria-hidden="true">→</span></a></section>
-<div id="invitation" hidden><h1>An open invitation.</h1><p class="thanks">Thanks for spending some time with my work. I have something for you.</p>
-<div class="invitations"><section class="invite-card club"><div class="artifact club-ticket" aria-hidden="true"><div class="ticket-face"><i>Cool</i><span>Strangers</span><i>Club</i></div><div class="ticket-side">Austin, Texas</div></div>
-<div class="invite-body"><p class="location">If you live in Austin</p><h2>Cool Strangers Club</h2><p id="club-copy"></p><p class="invite-code">Your registration code <strong id="code"></strong></p>
-<a class="action" href="https://coolstrangersclub.com/" target="_blank" rel="noopener noreferrer">Join Cool Strangers Club <span aria-hidden="true">↗</span></a></div></section>
-<section class="invite-card note"><div class="artifact prints"><figure><img src="/photography/assets/web/photography/p04-thumb.webp" alt="A silhouette above the surf at sunset, from my photography collection."></figure></div>
-<div class="invite-body"><p class="location">If you live outside Austin</p><h2>A Photo Note</h2><p id="note-copy"></p><button class="action" id="request-placeholder" type="button">Request a Photo Note <span aria-hidden="true">→</span></button><a id="request-link" class="action" hidden target="_blank" rel="noopener noreferrer">Request a Photo Note <span aria-hidden="true">↗</span></a></div></section></div></div></main>
+  <section id="locked">
+    <h1>There’s a secret here.</h1>
+    <p>Explore a few projects and photographs in my portfolio to find it.</p>
+    <a class="action" href="/">Explore the portfolio <span aria-hidden="true">→</span></a>
+  </section>
+  <div id="invitation" hidden>
+    <h1>Congrats on finding the secret page!</h1>
+    <p class="thanks">As a reward for spending so much time with my work, I have a gift for you.</p>
+    <div class="invitations">
+      <section>
+        <h2>If you live in Austin:</h2>
+        <div class="invite-card club">
+          <img class="artifact" src="/cool-strangers-club/assets/web/invitation.webp" width="722" height="422" alt="My hand holding a printed invitation to join Cool Strangers Club.">
+          <div class="invite-body">
+            <h3><span>I want to officially invite you to join</span> Cool Strangers Club</h3>
+            <p id="club-copy"></p>
+            <p class="invite-code">Use this registration code <strong id="code"></strong></p>
+            <a class="action" href="https://coolstrangersclub.com/" target="_blank" rel="noopener noreferrer">Join at coolstrangersclub.com <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>If you don’t live in Austin:</h2>
+        <div class="invite-card note">
+          <figure class="artifact prints">
+            <figcaption>One photo, <span>two copies.</span></figcaption>
+            <!-- Print illustrations from the Photo Notes page. -->
+            <div>
+              <svg class="photo photo-mine" viewBox="0 0 240 238" role="img" aria-label="The back of the print I keep, with your name handwritten on it">
+                <g transform="rotate(-7 120 119)">
+                  <path fill="white" d="M22 40Q117 38 217 42L216 197Q115 195 21 199Q23 120 22 40Z"/>
+                  <path d="M25 43Q114 41 213 44M213 46l1 147M24 195q96-3 187 0" opacity=".25" stroke-width=".8"/>
+                  <text x="120" y="125" text-anchor="middle" font-size="30">your name</text>
+                  <path d="M60 138q53-3 120 0m-117 3q60-3 108-1" stroke-width=".9" opacity=".5"/>
+                </g>
+              </svg>
+              <strong>My copy</strong>
+              <p>I write your name on the back and keep it in my binder.</p>
+            </div>
+            <div>
+              <svg class="photo photo-yours" viewBox="0 0 240 238" role="img" aria-label="The back of your print, with a personal handwritten note">
+                <g transform="rotate(6 120 119)">
+                  <path fill="white" d="M22 40Q112 42 217 39L218 198Q115 196 22 199Q24 122 22 40Z"/>
+                  <path d="M26 43q95 2 187-1m1 2 1 150M26 195l185 1" opacity=".25" stroke-width=".8"/>
+                  <text x="120" y="82" text-anchor="middle" font-size="20">a note, just for you</text>
+                  <path d="M44 105q6-8 9-1t8-2q3-7 6 1t10 0q3-6 7 0t12 0m8 0q6-7 9-1t9 0q4-8 7 0t13-1m8 0q6-6 9 0t12 0q5-7 8 0t12-2M43 122q7-6 10 0t9-1q5-6 8 0t13 0m7 0q5-7 9 0t10-1q5-6 9 0t12 0m8-1q5-6 9 1t11-1q5-7 8 0t12 0M44 139q5-7 8-1t11 1q4-8 8-1t13 0m8 0q6-7 10-1t12 0q6-7 9 0t10-1m9 1q4-7 8-1t11 0" stroke-width="1.15" opacity=".75"/>
+                  <path d="M53 173c-22-12-11-25-2-13 10-15 23-3 2 13m1-2c-13-7-15-14-12-16" stroke-width="1.3"/>
+                  <text x="195" y="177" text-anchor="end" font-size="23">— Zane</text>
+                </g>
+              </svg>
+              <strong>Your copy</strong>
+              <p>I write you a note on the back and mail it to you.</p>
+            </div>
+          </figure>
+          <div class="invite-body">
+            <h3><span>I’d love to send you</span> A Photo Note</h3>
+            <p id="note-copy"></p>
+            <button class="action" id="request-placeholder" type="button">Request a Photo Note <span aria-hidden="true">→</span></button>
+            <a id="request-link" class="action" hidden target="_blank" rel="noopener noreferrer">Request a Photo Note <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
 <dialog id="form-info"><h2>Photo Note requests</h2><p>The request form will go here. Once it’s ready, you can leave your mailing address and I’ll send you a print.</p><form method="dialog"><button class="action">Close</button></form></dialog>
-<script type="module" src="/_exploration/invitation.mjs"></script></body></html>
+<script type="module" src="/_exploration/invitation.mjs"></script>
+</body>
+</html>

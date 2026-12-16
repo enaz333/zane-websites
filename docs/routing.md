@@ -37,4 +37,4 @@ The professor reached the site by switching from HTTP to explicit HTTPS. The cau
 
 [Cloudflare HTTPS enforcement](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/) · [HSTS settings and rollback](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/) · [Cloudflare incident capture](https://developers.cloudflare.com/support/troubleshooting/general-troubleshooting/gathering-information-for-troubleshooting-sites/)
 
-The personal portfolio reserves `/open-invitation/` for the exploration reward. Its tuning preview opens through authenticated `/studio/exploration/`.
+The personal portfolio reserves `/secret-page/` for the exploration reward. Its tuning preview opens through authenticated `/studio/exploration/`.

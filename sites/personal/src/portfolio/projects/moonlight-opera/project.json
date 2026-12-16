@@ -1,19 +1,31 @@
 {
   "slug": "moonlight-opera",
-  "title": "Moonlight Opera",
-  "description": "A live opera in development, using mixed reality as part of its artistic language.",
+  "title": "Midnight Opera",
+  "description": "A mixed reality opera.\nPremiering spring 2027.",
   "palette": {
-    "accent": "#747FB9",
-    "textShade": "#454F8B",
-    "middle": "#E0E4F2",
-    "mobileBase": "#747FB9"
+    "accent": "#4B456B",
+    "textShade": "#282744",
+    "middle": "#E6E3EF",
+    "mobileBase": "#393654"
   },
   "gallery": [
     {
-      "src": "assets/web/process.svg",
-      "alt": "Process illustration for Moonlight Opera.",
-      "caption": "Concept illustration — production in development.",
-      "fit": "contain"
+      "src": "assets/web/skyspace.webp",
+      "alt": "Concept rendering of three singers surrounded by an audience in headsets, with light streaming down from an opening in the ceiling.",
+      "width": 1344,
+      "height": 756
+    },
+    {
+      "src": "assets/web/city.webp",
+      "alt": "A city skyline rises behind the three singers under a red and violet sky.",
+      "width": 1344,
+      "height": 756
+    },
+    {
+      "src": "assets/web/dots.webp",
+      "alt": "Black spheres float around the singers and audience in a bright yellow room.",
+      "width": 1344,
+      "height": 756
     }
   ],
   "highlights": [
@@ -43,22 +55,25 @@
   "displayFont": "Georgia, Times New Roman, serif",
   "role": "Experience designer, creative director & producer",
   "titleLines": [
-    "Moonlight",
+    "Midnight",
     "Opera"
   ],
   "metadata": [
     {
-      "label": "Role",
-      "text": "Experience Design & Production",
-      "bold": true,
-      "kind": "role"
-    },
-    {
-      "label": "Stage",
-      "text": "In development",
-      "bold": true,
-      "kind": "custom"
+      "kind": "custom",
+      "label": "",
+      "text": "*These renderings combine scenes from the demo with AI-generated imagery.*",
+      "bold": false
     }
   ],
-  "hidden": true
+  "photography": {
+    "featured": [
+      "assets/web/skyspace.webp",
+      "assets/web/city.webp",
+      "assets/web/dots.webp"
+    ],
+    "showCaptions": false,
+    "galleryEnabled": false,
+    "slideshowFit": "natural"
+  }
 }

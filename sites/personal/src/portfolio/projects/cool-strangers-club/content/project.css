@@ -1,3 +1,8 @@
+[data-project="cool-strangers-club"] portfolio-card {
+  --gallery-dot: #ffffff80;
+  --gallery-dot-active: #fff;
+  --gallery-caption-bg: linear-gradient(transparent, #000a 22px, #000c);
+}
 [data-project="cool-strangers-club"] .club-flow {
   color: #fff;
   text-align: center;
@@ -46,6 +51,16 @@
   }
 }
 
+[data-project="cool-strangers-club"] .club-chapters {
+  padding-block: 0 2rem;
+}
+.project-shelf[data-project="cool-strangers-club"] .club-chapters {
+  padding-top: 64px;
+}
+[data-project="cool-strangers-club"] .club-reflection {
+  padding-block: 1.5rem 2rem;
+}
+
 /* Keep the steps on the same color as the invitation until the link ends. */
 .project-shelf[data-project="cool-strangers-club"].expanded::before {
   --flow-end: calc(var(--base-height) + var(--expanded-panel-offset) + var(--shelf-gradient-through));
@@ -58,6 +73,7 @@
 }
 main[data-project="cool-strangers-club"] portfolio-card {
   --card-detail-end: var(--text-shade);
+  --detail-caption-opacity: 1;
 }
 main.project[data-project="cool-strangers-club"] .overview {
   --overlap: 0px;

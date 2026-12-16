@@ -22,14 +22,24 @@
       "width": 722,
       "height": 422,
       "position": "55% 50%"
+    },
+    {
+      "src": "assets/web/magic-workshop.webp",
+      "alt": "Club members practice card tricks around a picnic table under the trees.",
+      "caption": "One of our members, a local magician, hosted a workshop for us in the park.",
+      "width": 1440,
+      "height": 2038,
+      "position": "50% 40%"
     }
   ],
   "photography": {
     "featured": [
-      "assets/web/invitation.webp"
+      "assets/web/invitation.webp",
+      "assets/web/magic-workshop.webp"
     ],
-    "showCaptions": false,
-    "galleryEnabled": false
+    "showCaptions": true,
+    "galleryEnabled": false,
+    "slideshowFit": "cover"
   },
   "highlights": [],
   "status": "ready",
@@ -52,5 +62,15 @@
       "base": "<a data-studio-key=\"v-site\" href=\"https://coolstrangersclub.com/\" target=\"_blank\" rel=\"noopener noreferrer\">coolstrangersclub.com <span aria-hidden=\"true\">↗</span></a>\n@v-site-t0",
       "text": "Learn more at: coolstrangersclub.com "
     }
-  }
+  },
+  "chapters": [
+    {
+      "id": "philosophy",
+      "title": "Philosophy"
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery"
+    }
+  ]
 }

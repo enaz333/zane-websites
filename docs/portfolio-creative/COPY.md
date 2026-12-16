@@ -33,7 +33,7 @@ The BuildFest card changed “Program designer & facilitator” to “Founder & 
 
 ## Public examples and early observations
 
-**Cool Strangers Club.** In [Studio PR #161](https://github.com/enaz333/zane-websites/pull/161), “I started this project because it’s really hard to make new friends as a young adult.” became “A fun way for me to make new friends”. The subtitle leads with the personal payoff and leaves the steps to the story. The closing link gained “Learn more at” before the domain.
+**Cool Strangers Club.** In [Studio PR #161](https://github.com/enaz333/zane-websites/pull/161), “I started this project because it’s really hard to make new friends as a young adult.” became “A fun way for me to make new friends”. The subtitle leads with the personal payoff and leaves the steps to the story. The closing link gained “Learn more at” before the domain. [Studio PR #166](https://github.com/enaz333/zane-websites/pull/166) added a period to “A fun way for me to make new friends.” Keep that punctuation on this card.
 
 **Photography — personal meaning over catalog description** ([before](https://github.com/enaz333/zane-websites/blob/c050fad3d5599233ff26640cc2abd4ebb36eeb04/sites/personal/src/portfolio/projects/photography/project.json), [after](https://github.com/enaz333/zane-websites/blob/1da0e0b22ebd3c17428be13c57eb80654ad2c52d/sites/personal/src/portfolio/projects/photography/project.json), `description`).
 

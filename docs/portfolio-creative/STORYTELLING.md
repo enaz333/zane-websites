@@ -21,7 +21,7 @@ Decide what the reader needs to experience first and what the author wants them 
 
 Use a genuine alternative to give a choice stakes. Who would have used the original idea? Why would the proposed medium be worth the trouble? What did the team give up to finish the experience? Keep only the questions that bear on this project. Show what the owner advocated, where the team had a real choice, and what they achieved together. A shorter project may need only one sentence of that reasoning. [ARRR.duino at three editorial scales](ARRRDUINO.md)
 
-For [Cool Strangers Club](../../sites/personal/src/portfolio/projects/cool-strangers-club/content/editorial.html), Zane wanted one photo and a short reason for starting the club. “A stranger hands you this card.” became “When I meet someone cool out in public, I hand them this card.” Keep the personal encounter in his voice. The change from “I” to “they” and back to “I” shows who hands out the card, who signs up and who brings the group together.
+For [Cool Strangers Club](../../sites/personal/src/portfolio/projects/cool-strangers-club/content/editorial.html), Zane wants the invitation first, followed by a workshop photo whose caption credits the member who hosted it. Keep the three steps visible and let the optional Philosophy chapter explain why he makes the first move. “A stranger hands you this card.” became “When I meet someone cool out in public, I hand them this card.” Keep the personal encounter in his voice. The change from “I” to “they” and back to “I” shows who hands out the card, who signs up and who brings the group together.
 
 ## Public examples
 

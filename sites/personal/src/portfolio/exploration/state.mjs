@@ -3,7 +3,7 @@ export const defaults = Object.freeze({
   reveal: 2, goal: 8, photoLimit: 2,
   hint: 'Keep exploring to unlock a secret.',
   unlock: 'You found a secret page',
-  code: 'VIP-ZANES-SITE', requestURL: '', contactEmail: 'zanegiordano@gmail.com',
+  code: 'VIP-ZANES-SITE', requestURL: 'https://forms.gle/GocvcowesVVEQqfH6', contactEmail: 'zanegiordano@gmail.com',
   clubCopy: 'Every time I meet someone cool out in the world, I give them one of these cards. That’s how we’ve built a small community of the “coolest strangers” in Austin. Once you sign up, I’ll invite you to meet a few people I think you’d get along with.',
   noteCopy: 'I love taking photos, but I never really knew what to do with them. I’d rather have a photo cherished by one person than scrolled past by fifty. So I started giving them away. I’ll pick one out for you, and you’ll be the only person I ever give it to.'
 });
@@ -35,10 +35,12 @@ export function normalize(config, catalog) {
   for (const [key, limit] of Object.entries({hint:72, unlock:45, code:40, clubCopy:420, noteCopy:420})) {
     if (typeof config?.[key] === 'string') value[key] = config[key].trim().slice(0,limit) || defaults[key];
   }
+  // Studio can still preview the placeholder by explicitly clearing the URL.
+  if (config?.requestURL !== undefined) value.requestURL = '';
   try {
     const url = new URL(config?.requestURL);
     if (url.protocol === 'https:' && !url.username && !url.password && url.href.length <= 512) value.requestURL = url.href;
-  } catch { /* Empty until a request form is ready. */ }
+  } catch { /* Ignore blank or malformed overrides. */ }
   const address = config?.contactEmail ?? defaults.contactEmail;
   value.contactEmail='';
   if (typeof address === 'string' && address.length<=254 && /^[^\s@<>?&#:]+@[^\s@<>?&#:]+\.[^\s@<>?&#:]+$/.test(address.trim())) value.contactEmail=address.trim();

@@ -8,6 +8,8 @@ test('the invitation stays attainable for the visible portfolio',()=>{
   assert.equal(normalize({reveal:8,goal:1},catalog).reveal,3);
   assert.equal(normalize({reveal:8,goal:1},catalog).goal,3);
   assert.equal(normalize({hint:'   ',requestURL:'javascript:void(0)'},catalog).hint,defaults.hint);
+  assert.equal(normalize({},catalog).requestURL,'https://forms.gle/GocvcowesVVEQqfH6');
+  assert.equal(normalize({requestURL:''},catalog).requestURL,'');
   assert.equal(normalize({requestURL:'http://example.com'},catalog).requestURL,'');
   assert.equal(normalize({requestURL:'https://example.com/invitation'},catalog).requestURL,'https://example.com/invitation');
 });

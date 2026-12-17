@@ -5,18 +5,6 @@
     "type": "application/octet-stream",
     "size": 37455625
   },
-  "site/homepage/assets/import-9adf98b49f896adbea4dead12a0bfa9efdd3bdc3ba2f67d4634bab4a5460e12b.mp4": {
-    "key": "draft-video/9adf98b49f896adbea4dead12a0bfa9efdd3bdc3ba2f67d4634bab4a5460e12b.mp4",
-    "sha256": "9adf98b49f896adbea4dead12a0bfa9efdd3bdc3ba2f67d4634bab4a5460e12b",
-    "type": "video/mp4",
-    "size": 27617432
-  },
-  "site/homepage/assets/import-b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb.jpg": {
-    "key": "draft-posters/b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb.jpg",
-    "sha256": "b7b4f4602751766be1f7a44e9bc640fa6e9455f6a770e368e6f13b4548b858bb",
-    "type": "image/jpeg",
-    "size": 79076
-  },
   "projects/arrrduino/assets/web/import-082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg": {
     "key": "draft-media/arrrduino/082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3.jpg",
     "sha256": "082e3d3d3fdd3569dec8b1d27cd115a22634446a445f0cfde0d79a5999d34ff3",
@@ -46,5 +34,17 @@
     "sha256": "dfe0f6610b0fcc112aba265e92231b70da0bc6f13a561c9e581a80961ee9c359",
     "type": "image/jpeg",
     "size": 447613
+  },
+  "site/homepage/assets/import-87a59a66290700056a8960e864709d4d3ad495ad55991540c4b0cbe551b8ee36.mp4": {
+    "key": "draft-video/87a59a66290700056a8960e864709d4d3ad495ad55991540c4b0cbe551b8ee36.mp4",
+    "sha256": "87a59a66290700056a8960e864709d4d3ad495ad55991540c4b0cbe551b8ee36",
+    "type": "video/mp4",
+    "size": 31072846
+  },
+  "site/homepage/assets/import-2b5b67e89890be94e7fc186488519169b06853088c725d5c21a727e80eb54ade.jpg": {
+    "key": "draft-posters/2b5b67e89890be94e7fc186488519169b06853088c725d5c21a727e80eb54ade.jpg",
+    "sha256": "2b5b67e89890be94e7fc186488519169b06853088c725d5c21a727e80eb54ade",
+    "type": "image/jpeg",
+    "size": 86954
   }
 }

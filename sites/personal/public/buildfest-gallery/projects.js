@@ -32,7 +32,7 @@ export function projectSections(project) {
   const {deck, images, video} = project;
   const groups = [];
   if (deck?.length) groups.push({name: 'Deck', items: deck});
-  if (video) groups.push({name: 'Video', video});
+  if (video) groups.push({name: 'Video', video, label: project.videoLabel});
   if (images?.length) {
     const name = images.every(image => image.kind === 'recap') ? 'Photos' : 'Screenshots';
     groups.push({name, items: images});

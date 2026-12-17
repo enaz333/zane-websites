@@ -216,7 +216,7 @@ function openProject(p) {
     if (group.video) {
       viewer.innerHTML = `<div class="video">
         <iframe title="${escape(p.title)} on YouTube" src="https://www.youtube-nocookie.com/embed/${group.video}?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-        <div class="sources">${external('Watch on YouTube','https://www.youtube.com/watch?v='+group.video)}</div>`;
+        <div class="sources">${group.label ? `<span class="note">${escape(group.label)}</span>` : ''}${external('Watch on YouTube','https://www.youtube.com/watch?v='+group.video)}</div>`;
       details.onkeydown = null;
       return;
     }

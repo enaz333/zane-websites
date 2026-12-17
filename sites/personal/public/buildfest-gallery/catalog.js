@@ -86,7 +86,8 @@ export const projects = [
         "kind": "still"
       }
     ],
-    "caption": "Visualize the invisible pollutants left behind by wildfires."
+    "caption": "Visualize the invisible pollutants left behind by wildfires.",
+    "video": "MEOdHvHMoDg"
   },
   {
     "id": "afterword",
@@ -280,7 +281,8 @@ export const projects = [
         "kind": "still"
       }
     ],
-    "caption": "Advocating for ugly endangered animals who don't get as much support as the cute ones."
+    "caption": "Advocating for ugly endangered animals who don't get as much support as the cute ones.",
+    "video": "4mobs_OWIYo"
   },
   {
     "id": "cashocracy",
@@ -451,7 +453,8 @@ export const projects = [
         "https://canva.link/dna6s42ng7dluc5"
       ]
     ],
-    "caption": "Helping classmates make friends by turning calculus into a game for two."
+    "caption": "Helping classmates make friends by turning calculus into a game for two.",
+    "video": "J4TRdrYP-GY"
   },
   {
     "id": "it-feel-like-it",
@@ -520,7 +523,8 @@ export const projects = [
         "https://calendar.colorado.edu/event/2026-social-impact-buildfest"
       ]
     ],
-    "caption": "Showing students why closing dorm windows in winter can prevent a flood."
+    "caption": "Showing students why closing dorm windows in winter can prevent a flood.",
+    "video": "rCUyuudL2vM"
   },
   {
     "id": "beathoven",
@@ -609,7 +613,8 @@ export const projects = [
         "https://docs.google.com/presentation/d/1CWnimn_7_NTjySLUpcxKF-m44TC5eURzf1cej9dyMr8/edit"
       ]
     ],
-    "caption": "Letting deaf and hard-of-hearing concertgoers experience music through visuals."
+    "caption": "Letting deaf and hard-of-hearing concertgoers experience music through visuals.",
+    "video": "P_eIB7Z33Gg"
   },
   {
     "id": "inner-worlds",
@@ -635,7 +640,8 @@ export const projects = [
       "alt": "The Inner Worlds team introduces its members during the pitch.",
       "kind": "team"
     },
-    "caption": "Helping neurodivergent teens practice everyday skills through interactive stories."
+    "caption": "Helping neurodivergent teens practice everyday skills through interactive stories.",
+    "video": "MKxR9bHHZ0I"
   },
   {
     "id": "longhorn-photobooth",
@@ -763,7 +769,8 @@ export const projects = [
         "https://www.canva.com/design/DAHCqkEhkPI/v9rteErbvm_k52oyH2J-QA/view"
       ]
     ],
-    "caption": "Helping people tell when a remark is sincere, sarcastic, or joking."
+    "caption": "Helping people tell when a remark is sincere, sarcastic, or joking.",
+    "video": "-L4sjgEXe7o"
   },
   {
     "id": "arise",
@@ -1459,7 +1466,8 @@ export const projects = [
         "https://www.canva.com/design/DAF9Wt73ECM/k-GLRAuBeUVoajOrBzcWeA/view"
       ]
     ],
-    "caption": "Showing city planners what traffic pollution feels like on a walk to school."
+    "caption": "Showing city planners what traffic pollution feels like on a walk to school.",
+    "video": "Gr2DezKmFQk"
   },
   {
     "id": "eduvrse",
@@ -1640,7 +1648,8 @@ export const projects = [
         "https://www.canva.com/design/DAF9Wt73ECM/k-GLRAuBeUVoajOrBzcWeA/view"
       ]
     ],
-    "caption": "Exploring how economic inequality changes the choices people get to make."
+    "caption": "Exploring how economic inequality changes the choices people get to make.",
+    "video": "KaoAMG4kYEM"
   },
   {
     "id": "green-purchase",
@@ -2156,7 +2165,9 @@ export const projects = [
       }
     ],
     "deckNote": "The original demo link on slide 10 is unavailable, so that slide is omitted.",
-    "caption": "Helping students check in with themselves when anxiety makes it hard to get started."
+    "caption": "Helping students check in with themselves when anxiety makes it hard to get started.",
+    "video": "-CQoPHN7xpk",
+    "videoLabel": "Prototype preview"
   },
   {
     "id": "tillie-nelson",

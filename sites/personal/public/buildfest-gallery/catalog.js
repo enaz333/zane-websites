@@ -315,7 +315,8 @@ export const projects = [
     "quote": "Campaign finance shouldn’t be hidden in spreadsheets.",
     "devpost": "candicash",
     "video": "fTguFheT6xQ",
-    "caption": "Making campaign finances more tangible by visualizing candidate donations as real stacks of cash."
+    "caption": "Making campaign finances more tangible by visualizing candidate donations as real stacks of cash.",
+    "featureRank": 1
   },
   {
     "id": "guidebite",
@@ -524,7 +525,8 @@ export const projects = [
       ]
     ],
     "caption": "Showing students why closing dorm windows in winter can prevent a flood.",
-    "video": "rCUyuudL2vM"
+    "video": "rCUyuudL2vM",
+    "featureRank": 10
   },
   {
     "id": "beathoven",
@@ -614,7 +616,9 @@ export const projects = [
       ]
     ],
     "caption": "Letting deaf and hard-of-hearing concertgoers experience music through visuals.",
-    "video": "P_eIB7Z33Gg"
+    "video": "P_eIB7Z33Gg",
+    "standardYouTubePlayer": true,
+    "featureRank": 9
   },
   {
     "id": "inner-worlds",
@@ -1198,7 +1202,8 @@ export const projects = [
         "https://www.canva.com/design/DAGg4gCoRAI/RNCPL4_n0XGY8vUmILOSjA/view"
       ]
     ],
-    "caption": "Starting conversations about banned books with a penguin egg that hatches in your hands."
+    "caption": "Starting conversations about banned books with a penguin egg that hatches in your hands.",
+    "featureRank": 6
   },
   {
     "id": "the-book-hunt",
@@ -1467,7 +1472,8 @@ export const projects = [
       ]
     ],
     "caption": "Showing city planners what traffic pollution feels like on a walk to school.",
-    "video": "Gr2DezKmFQk"
+    "video": "Gr2DezKmFQk",
+    "featureRank": 8
   },
   {
     "id": "eduvrse",
@@ -1548,7 +1554,8 @@ export const projects = [
         "https://www.canva.com/design/DAF9Wt73ECM/k-GLRAuBeUVoajOrBzcWeA/view"
       ]
     ],
-    "caption": "Building empathy for trans people through their stories."
+    "caption": "Building empathy for trans people through their stories.",
+    "featureRank": 7
   },
   {
     "id": "ripple-effect",
@@ -1674,7 +1681,8 @@ export const projects = [
         "kind": "screenshot"
       }
     ],
-    "caption": "Helping shoppers understand what’s in their food and how it affects the planet."
+    "caption": "Helping shoppers understand what’s in their food and how it affects the planet.",
+    "featureRank": 5
   },
   {
     "id": "judy",
@@ -1750,7 +1758,8 @@ export const projects = [
         "https://medium.com/texas-immersive/build-fest-total-success-f16649e04c59"
       ]
     ],
-    "caption": "Helping educators understand why students need testing accommodations."
+    "caption": "Helping educators understand why students need testing accommodations.",
+    "platform": "Mozilla Hubs"
   },
   {
     "id": "virtual-polling-on-mozilla-hubs",
@@ -1770,7 +1779,8 @@ export const projects = [
         "kind": "screenshot"
       }
     ],
-    "caption": "Helping first-time voters practice casting a ballot."
+    "caption": "Helping first-time voters practice casting a ballot.",
+    "platform": "Mozilla Hubs"
   },
   {
     "id": "ecoar",
@@ -1845,7 +1855,8 @@ export const projects = [
         "total": 7
       }
     ],
-    "caption": "Showing how small thermostat changes can save energy."
+    "caption": "Showing how small thermostat changes can save energy.",
+    "featureRank": 2
   },
   {
     "id": "urban-divide",
@@ -2039,7 +2050,8 @@ export const projects = [
         "total": 8
       }
     ],
-    "caption": "Bringing Austin’s Black history to life in a neighborhood coffee shop."
+    "caption": "Bringing Austin’s Black history to life in a neighborhood coffee shop.",
+    "featureRank": 3
   },
   {
     "id": "allie",
@@ -2685,7 +2697,8 @@ export const projects = [
     "quote": "We empower students with the knowledge necessary to confront ignorant and irresponsible recycling habits in order to improve the efficacy of recycling",
     "devpost": "recyclar-7dy0ik",
     "video": "eauDuuCAkRM",
-    "caption": "Helping students identify what is recyclable."
+    "caption": "Helping students identify what is recyclable.",
+    "featureRank": 4
   },
   {
     "id": "what-we-hear",

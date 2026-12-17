@@ -61,7 +61,19 @@
       <button id="reset" type="button" class="text-button" hidden>Clear filters</button>
       <span id="count" role="status"></span>
     </search>
-    <section id="results" aria-label="Gallery projects"></section>
+    <section id="featured" class="gallery-section" aria-labelledby="featured-title" hidden>
+      <h2 id="featured-title">Featured projects</h2>
+      <div class="project-grid"></div>
+    </section>
+    <section id="all-projects" class="gallery-section" aria-labelledby="all-projects-title">
+      <h2 id="all-projects-title">All projects</h2>
+      <div class="project-grid"></div>
+    </section>
+    <div id="no-results" class="empty" hidden>
+      <h2>No matching projects</h2>
+      <p>Try a different school, year or search.</p>
+      <button class="primary" type="button">Show all projects</button>
+    </div>
     <noscript>Please enable JavaScript to explore the gallery.</noscript>
     <footer>
       <button type="button" class="text-button" id="back-to-top">Back to top ↑</button>

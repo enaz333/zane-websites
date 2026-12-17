@@ -1,4 +1,4 @@
-import {projects, events, projectMedia, projectSections, sortProjects} from './projects.js';
+import {projects, events, projectMedia, projectSections, sortProjects, yearOf, platformOf} from './projects.js';
 
 const $ = selector => document.querySelector(selector);
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
@@ -6,13 +6,12 @@ const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&l
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const external = (text, href) => `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(text)} ${icon('diagonal')}</a>`;
 const path = name => '/buildfest-gallery/media/' + name + '.webp';
-const yearOf = p => events[p.event].date.slice(0, 4);
 const schoolOf = p => events[p.event].school;
-const meta = p => `<span class="meta">${yearOf(p)}<span aria-hidden="true">·</span>${schoolOf(p)}</span>`;
+const meta = (p, label) => `<span class="meta">${yearOf(p)}<span aria-hidden="true">·</span>${escape(label)}</span>`;
 const catalog = [...projects].sort(sortProjects);
-const results = $('#results'), search = $('#search'), year = $('#year'), school = $('#school');
+const featured = $('#featured'), allProjects = $('#all-projects'), noResults = $('#no-results');
+const search = $('#search'), year = $('#year'), school = $('#school');
 const details = $('#details'), enlarged = $('#enlarged');
-let visible = catalog;
 
 function picture(item, p, lazy = false) {
   if (item.kind === 'title') {
@@ -78,7 +77,7 @@ function trackpad(el, step) {
   }, {passive: false});
 }
 
-function card(p, index) {
+function card(p, index, collection) {
   const frames = projectMedia(p).previews;
   let pos = 0;
   const multi = frames.length > 1;
@@ -98,10 +97,10 @@ function card(p, index) {
     <div class="summary">
       <h3><button type="button" class="open-project" aria-haspopup="dialog">${escape(p.title)}${icon('diagonal')}</button></h3>
       <p>${escape(p.caption)}</p>
-      <div class="card-foot">${meta(p)}</div>
+      <div class="card-foot">${meta(p, platformOf(p))}</div>
     </div>`;
   const open = el.querySelector('.open-project');
-  open.onclick = () => openProject(p);
+  open.onclick = () => openProject(p, collection);
   const photo = el.querySelector('.preview-image');
   photo.onclick = open.onclick;
   if (multi) {
@@ -127,32 +126,24 @@ function card(p, index) {
 function update() {
   const query = search.value.trim().toLocaleLowerCase().replaceAll('’', "'").split(/\s+/);
   const matches = p => {
-    const text = [p.title, p.team, p.credits, p.about, p.caption, yearOf(p), schoolOf(p)]
+    const text = [p.title, p.team, p.credits, p.about, p.caption, yearOf(p), schoolOf(p), platformOf(p)]
       .join(' ').toLocaleLowerCase().replaceAll('’', "'");
     return query.every(q => text.includes(q));
   };
-  visible = catalog.filter(p => (!year.value || yearOf(p) === year.value) &&
+  const visible = catalog.filter(p => (!year.value || yearOf(p) === year.value) &&
     (!school.value || schoolOf(p) === school.value) && matches(p));
+  const picks = visible.filter(p => p.featureRank > 0).sort((a, b) => a.featureRank - b.featureRank);
   $('#reset').hidden = !year.value && !school.value && !search.value;
   $('#count').textContent = `${visible.length} project${visible.length === 1 ? '' : 's'}`;
-  const content = document.createDocumentFragment();
-  let previousGroup;
-  for (const [index, project] of visible.entries()) {
-    const group = project.featureRank ? 'Featured' : `${yearOf(project)} · ${schoolOf(project)}`;
-    if (group !== previousGroup) {
-      const heading = document.createElement('h2');
-      heading.className = 'event-heading';
-      heading.textContent = group;
-      content.append(heading);
-      previousGroup = group;
-    }
-    content.append(card(project, index));
-  }
-  results.replaceChildren(content);
-  if (!visible.length) {
-    results.innerHTML = '<div class="empty"><h2>No matching projects</h2><p>Try a different school, year or search.</p><button class="primary" type="button">Show all projects</button></div>';
-    results.querySelector('button').onclick = reset;
-  }
+  featured.hidden = !picks.length;
+  allProjects.hidden = !visible.length;
+  noResults.hidden = visible.length > 0;
+  featured.querySelector('.project-grid').replaceChildren(
+    ...picks.map((project, index) => card(project, index, picks))
+  );
+  allProjects.querySelector('.project-grid').replaceChildren(
+    ...visible.map((project, index) => card(project, index + picks.length, visible))
+  );
 }
 function reset() {
   search.value = year.value = school.value = '';
@@ -160,19 +151,20 @@ function reset() {
   search.focus({preventScroll:true});
 }
 for (const value of new Set(catalog.map(yearOf))) year.add(new Option(value,value));
-for (const value of new Set(catalog.map(schoolOf))) school.add(new Option(value,value));
+for (const value of [...new Set(catalog.map(schoolOf))].sort()) school.add(new Option(value,value));
 search.oninput = year.onchange = school.onchange = update;
 $('#reset').onclick = reset;
+noResults.querySelector('button').onclick = reset;
 $('#back-to-top').onclick = () => {
   window.scrollTo(0, 0);
   $('.breadcrumb').focus({preventScroll: true});
 };
 update();
 
-function openProject(p) {
+function openProject(p, collection) {
   const groups = projectSections(p);
-  const index = visible.indexOf(p);
-  const multiple = visible.length > 1;
+  const index = collection.indexOf(p);
+  const multiple = collection.length > 1;
   const sources = [...(p.links || [])];
   if (p.devpost) sources.unshift(['Read on Devpost', 'https://devpost.com/software/' + p.devpost]);
   const linkList = sources.map(([label, href]) => external(label, href)).join('');
@@ -180,13 +172,13 @@ function openProject(p) {
     <div class="dialog-bar">
       <div class="project-nav">
         ${multiple ? `<button class="round" data-project="-1" aria-label="Previous project">${icon('left')}</button>` : ''}
-        <span>Project ${index+1} of ${visible.length}</span>
+        <span>Project ${index+1} of ${collection.length}</span>
         ${multiple ? `<button class="round" data-project="1" aria-label="Next project">${icon('right')}</button>` : ''}
       </div>
       <button class="round close" aria-label="Close project" autofocus>${icon('close')}</button>
     </div>
     <div class="detail-inner">
-      <div class="detail-title">${meta(p)}<h2 id="project-name">${escape(p.title)}</h2></div>
+      <div class="detail-title">${meta(p, schoolOf(p))}<h2 id="project-name">${escape(p.title)}</h2></div>
       <div class="media-side">
         <div class="media-choices" role="group" aria-label="Project media">
           ${groups.map((g,i) => `<button type="button" data-group="${i}" aria-pressed="false">${g.video ? icon('play') : ''}${g.name}${g.items?.length > 1 ? ` <small>${g.items.length}</small>` : ''}</button>`).join('')}
@@ -204,7 +196,7 @@ function openProject(p) {
     </div>`;
   details.querySelector('.close').onclick = () => details.close();
   for (const b of details.querySelectorAll('[data-project]')) b.onclick = () => {
-    openProject(visible[(index + Number(b.dataset.project) + visible.length) % visible.length]);
+    openProject(collection[(index + Number(b.dataset.project) + collection.length) % collection.length], collection);
     details.querySelector(`[data-project="${b.dataset.project}"]`).focus({preventScroll:true});
   };
   const viewer = details.querySelector('.viewer');
@@ -214,8 +206,9 @@ function openProject(p) {
     const group = groups[i];
     tabs.forEach((b,j) => b.setAttribute('aria-pressed', j===i));
     if (group.video) {
+      const playerHost = p.standardYouTubePlayer ? 'www.youtube.com' : 'www.youtube-nocookie.com';
       viewer.innerHTML = `<div class="video">
-        <iframe title="${escape(p.title)} on YouTube" src="https://www.youtube-nocookie.com/embed/${group.video}?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <iframe title="${escape(p.title)} on YouTube" src="https://${playerHost}/embed/${group.video}?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         <div class="sources">${group.label ? `<span class="note">${escape(group.label)}</span>` : ''}${external('Watch on YouTube','https://www.youtube.com/watch?v='+group.video)}</div>`;
       details.onkeydown = null;
       return;

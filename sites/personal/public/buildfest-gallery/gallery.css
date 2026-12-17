@@ -101,9 +101,9 @@ h1 em { color: var(--accent); font-weight: 400; letter-spacing: -.056em; }
 .text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 #reset { margin-left: 6px; }
 #count { margin-left: auto; color: var(--muted); font-size: 14px; letter-spacing: -.012em; }
-#results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
-.event-heading { grid-column: 1/-1; padding-top: 12px; color: var(--ink); font-family: inherit; font-size: 17px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
-.event-heading:not(:first-child) { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 20px; }
+.project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
+.gallery-section > h2 { margin: 6px 0 20px; font-size: clamp(27px,3vw,40px); }
+#featured:not([hidden]) + #all-projects { border-top: 1px solid var(--line); margin-top: clamp(38px,6vw,84px); padding-top: clamp(20px,3.4vw,42px); }
 .project {
   position: relative; isolation: isolate; min-width: 0;
   border-radius: 18px; background: var(--card);
@@ -168,7 +168,7 @@ h2, .summary h3 { font: normal clamp(25px,2.16vw,32px)/1.14 var(--serif); letter
   .project:hover { box-shadow: 0 5px 20px #30295813; transform: translateY(-3px); }
   .open-project:hover .icon { transform: translate(2px,-2px); }
 }
-.empty { grid-column: 1/-1; text-align: center; padding: 70px 0; }
+.empty { text-align: center; padding: 70px 0; }
 .empty p { margin: 12px 0 24px; }
 footer { justify-content: flex-end; margin: 54px 0 20px; border-top: 1px solid var(--line); padding: 20px 0; font-size: 13px; color: var(--muted); gap: 12px; }
 footer button { flex: none; }
@@ -285,7 +285,7 @@ dialog::backdrop { background: #13102499; backdrop-filter: blur(5px); }
   .filters:has(#reset:not([hidden])) #count, #reset { flex: none; }
 }
 @media (max-width: 940px) {
-  #results { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .collage .loop { display: none; }
   .topbar-inner { gap: 10px; }
   .breadcrumb { gap: 5px; }
@@ -323,7 +323,7 @@ dialog::backdrop { background: #13102499; backdrop-filter: blur(5px); }
   .summary { padding: 3px 15px 10px; }
 }
 @media (max-width: 620px) {
-  #results { grid-template-columns: minmax(0,1fr); }
+  .project-grid { grid-template-columns: minmax(0,1fr); }
   .topbar-inner { gap: 5px; }
   .intro { padding: 26px 0 24px; display: block; }
   .intro p { max-width: 390px; font-size: 16px; }

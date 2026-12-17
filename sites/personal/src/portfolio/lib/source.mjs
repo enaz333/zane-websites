@@ -21,13 +21,33 @@ export function validateCloudMedia(path,a) {
   throw Error('Cloud media must reference an approved web derivative namespace.');
 }
 export async function digest(bytes) {return [...new Uint8Array(await crypto.subtle.digest('SHA-256',typeof bytes==='string'?new TextEncoder().encode(bytes):bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
-export async function github(env,path,method='GET',body) {
-  if(!env.PORTFOLIO_GITHUB_TOKEN)throw Error('GitHub publishing connection is not configured.');
-  const response=await fetch('https://api.github.com/repos/'+repo+path,{method,redirect:'manual',headers:{Authorization:'Bearer '+env.PORTFOLIO_GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Portfolio-Studio','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
-  if(!response.ok)throw Error(`GitHub request failed (${response.status}). Check the server connection and repository permissions.`);
-  return response.status===204?null:response.json();
+const upstreamError=(message,status=502)=>Object.assign(Error(message),{status});
+function connectionError(error) {
+  if(['AbortError','TimeoutError'].includes(error.name))return upstreamError('GitHub did not respond in time.',504);
+  if(error instanceof TypeError)return upstreamError('The GitHub connection was interrupted.',503);
+  if(error instanceof SyntaxError)return upstreamError('GitHub returned an unreadable response.');
+  return error;
 }
-export async function head(env) {return (await github(env,'/git/ref/heads/main')).object.sha;}
+// The deadline covers response bodies too. A timed-out write must never be
+// replayed automatically: publication reconciles it with the saved operation.
+async function githubJSON(env,url,method,body) {
+  if(!env.PORTFOLIO_GITHUB_TOKEN)throw upstreamError('GitHub publishing connection is not configured.');
+  try {
+    const response=await fetch(url,{method,redirect:'manual',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+env.PORTFOLIO_GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Portfolio-Studio','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    if(!response.ok) {
+      const limited=response.status===429||response.status===403&&(response.headers.get('X-RateLimit-Remaining')==='0'||response.headers.has('Retry-After'));
+      if(limited||response.status>=500)throw upstreamError('GitHub is temporarily unavailable. Please try again shortly.',503);
+      throw Object.assign(upstreamError(`GitHub request failed (${response.status}). Check the server connection and repository permissions.`),{upstreamStatus:response.status});
+    }
+    return response.status===204?null:await response.json();
+  } catch(error) {throw connectionError(error);}
+}
+export function github(env,path,method='GET',body) {return githubJSON(env,'https://api.github.com/repos/'+repo+path,method,body);}
+export async function head(env) {
+  const commit=(await github(env,'/git/ref/heads/main'))?.object?.sha;
+  if(!/^[a-f0-9]{40}$/.test(commit??''))throw upstreamError('GitHub returned an invalid source revision.');
+  return commit;
+}
 async function textBlobs(env,entries) {
   const files={};
   // Bounded GraphQL batches avoid one external request per canonical file.
@@ -35,13 +55,11 @@ async function textBlobs(env,entries) {
     const batch=entries.slice(start,start+80);
     const fields=batch.map((x,i)=>`f${i}:object(oid:${JSON.stringify(x.sha)}){... on Blob{oid byteSize isBinary isTruncated text}}`).join(' ');
     const query=`query{repository(owner:"enaz333",name:"zane-websites"){${fields}}}`;
-    const response=await fetch('https://api.github.com/graphql',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+env.PORTFOLIO_GITHUB_TOKEN,Accept:'application/vnd.github+json','User-Agent':'Portfolio-Studio','Content-Type':'application/json'},body:JSON.stringify({query})});
-    if(!response.ok)throw Error(`GitHub source batch failed (${response.status}). Check the server connection.`);
-    const result=await response.json();
-    if(result.errors?.length||!result.data?.repository)throw Error('GitHub source batch could not be read completely.');
+    const result=await githubJSON(env,'https://api.github.com/graphql','POST',{query});
+    if(result?.errors?.length||!result?.data?.repository)throw upstreamError('GitHub source batch could not be read completely.');
     for(const [i,x]of batch.entries()) {
       const blob=result.data.repository['f'+i];
-      if(!blob||blob.oid!==x.sha||blob.byteSize!==x.size||blob.isBinary||blob.isTruncated||typeof blob.text!=='string'||new TextEncoder().encode(blob.text).length!==x.size)throw Error('GitHub source blob was missing, truncated or changed.');
+      if(!blob||blob.oid!==x.sha||blob.byteSize!==x.size||blob.isBinary||blob.isTruncated||typeof blob.text!=='string'||new TextEncoder().encode(blob.text).length!==x.size)throw upstreamError('GitHub source blob was missing, truncated or changed.');
       files[x.path]=blob.text;
     }
   }
@@ -49,13 +67,40 @@ async function textBlobs(env,entries) {
 }
 // A media URL can reuse an already validated snapshot, never trigger a GitHub
 // lookup of an arbitrary client-supplied ref.
-export async function cachedSource(env,commit) {
+export async function cachedSource(env,commit,mediaOnly=false) {
   if(!/^[a-f0-9]{40}$/.test(commit??''))return;
   const cached=await env.PORTFOLIO_DATA?.get('source-cache/'+commit+'.json');
   if(!cached)return;
-  const source=await cached.json();
+  let source;
+  try {source=await cached.json();} catch(error) {if(error instanceof SyntaxError)return;throw error;}
   // Older Workers can cache a new commit before its new source types are deployed.
-  if(source.schemaVersion===sourceSchemaVersion&&source.commit===commit)return source;
+  if(source?.schemaVersion!==sourceSchemaVersion||source.commit!==commit||!source.assets||typeof source.assets!=='object'||Array.isArray(source.assets))return;
+  // Never let a damaged cache entry authorize an original, backup or draft.
+  for(const path in source.assets) {
+    const asset=source.assets[path];
+    if(!asset||typeof asset!=='object')return;
+    if(asset.key) {
+      const {key,size,type,sha256}=asset;
+      try {validateCloudMedia(path,{key,size,type,sha256});} catch {return;}
+    }
+  }
+  if(mediaOnly)return source;
+  if(!source.files?.['site/homepage/opening.json']||!source.revision)return;
+  try {
+    const order=JSON.parse(source.files['site/site-config.json']).projectOrder;
+    if(!Array.isArray(order)||!order.every(slug=>source.files[`projects/${slug}/project.json`]))return;
+  } catch {return;}
+  return source;
+}
+export async function pinnedSource(env,commit,mediaOnly=false) {
+  if(!commit)return loadSource(env);
+  if(/^[a-f0-9]{40}$/.test(commit)) {
+    if(env.PORTFOLIO_FIXTURE_SOURCE?.commit===commit)return env.PORTFOLIO_FIXTURE_SOURCE;
+    const source=env.PORTFOLIO_FIXTURE_HISTORY?.[commit]??await cachedSource(env,commit,mediaOnly);
+    if(source)return source;
+    if(!env.PORTFOLIO_FIXTURE_SOURCE&&await head(env)===commit)return loadSource(env,commit);
+  }
+  throw Object.assign(Error('This preview version is unavailable. Reload to review the latest version.'),{status:409});
 }
 export async function loadSource(env,commit=undefined) {
   if(env.PORTFOLIO_FIXTURE_SOURCE)return env.PORTFOLIO_FIXTURE_HISTORY?.[commit]??env.PORTFOLIO_FIXTURE_SOURCE;
@@ -64,7 +109,7 @@ export async function loadSource(env,commit=undefined) {
   const cached=await cachedSource(env,commit);
   if(cached)return cached;
   const tree=await github(env,'/git/trees/'+commit+'?recursive=1');
-  if(tree.truncated)throw Error('GitHub source inventory is incomplete.');
+  if(tree?.truncated||!Array.isArray(tree?.tree))throw upstreamError('GitHub source inventory is incomplete.');
   const assets={},entries=tree.tree.filter(x=>x.type==='blob'&&x.mode==='100644'&&x.path.startsWith(prefix)).map(x=>({...x,path:x.path.slice(prefix.length)}));
   const textEntries=entries.filter(x=>sourceTextPath(x.path));
   if(textEntries.length>300||textEntries.some(x=>x.size>1024*1024)||textEntries.reduce((n,x)=>n+x.size,0)>8*1024*1024)throw Error('Portfolio source exceeds safe limits.');
@@ -74,13 +119,42 @@ export async function loadSource(env,commit=undefined) {
   for(const [path,a] of Object.entries(media)) {validateCloudMedia(path,a);assets[path]={...a,url:publicMediaURL(a)};}
   const revision=await digest(JSON.stringify(entries.filter(x=>sourceTextPath(x.path)||sourceAssetPath(x.path)||x.path.startsWith('lib/')).map(x=>[x.path,x.sha]).sort()));
   const source={files,assets,revision,commit,schemaVersion:sourceSchemaVersion};validateModel(model(source),source);
-  await env.PORTFOLIO_DATA?.put('source-cache/'+commit+'.json',json(source),{httpMetadata:{contentType:'application/json'}});
+  // A cache fill is optional. The current request already has validated source.
+  try {await env.PORTFOLIO_DATA?.put('source-cache/'+commit+'.json',json(source),{httpMetadata:{contentType:'application/json'}});}
+  catch { /* Future reads can rebuild from the same GitHub commit. */ }
+  return source;
+}
+// Reuse the Worker's own static files only when they are the exact pinned
+// bytes. Check the deployment once per export, even for a many-file ZIP.
+const deployed = Symbol('deployed assets');
+export async function withDeployedAssets(env,source) {
+  if(!env.ASSETS||env.PORTFOLIO_FIXTURE_SOURCE)return source;
+  try {
+    const version=await env.ASSETS.fetch(new Request('https://zanegiordano.com/portfolio-version.json',{signal:AbortSignal.timeout(3000)}));
+    if(version.ok) {
+      const {commit}=await version.json();
+      const live=commit===source.commit?source:await cachedSource(env,commit,true);
+      if(live)return {...source,[deployed]:live.assets};
+    }
+  } catch {} // Missing deployment metadata should only cost a cache miss.
   return source;
 }
 export async function sourceAsset(env,source,path,headers=undefined) {
   const a=source.assets[path];if(!a)throw Error('Unknown approved media.');
   if(a.key) {const object=await env.PORTFOLIO_DATA.get(a.key);if(!object||!('body' in object))throw Error('Cloud media is not available.');return new Response(object.body,{headers:{'Content-Type':a.type}});}
-  const response=await fetch(`https://raw.githubusercontent.com/${repo}/${source.commit}/${prefix}${path}`,{redirect:'manual',headers});
-  if(!response.ok)throw Error('Approved source media could not be retrieved.');
+  if(!sourceAssetPath(path))throw Error('Unknown approved media.');
+  let response;
+  if(a.blob&&source[deployed]?.[path]?.blob===a.blob) {
+    const url='https://zanegiordano.com/'+path.replace(/^projects\//,'').replace(/^site\/homepage\//,'shared/homepage/');
+    try {
+      const asset=await env.ASSETS.fetch(new Request(url,{headers,redirect:'manual',signal:AbortSignal.timeout(30000)}));
+      if((asset.status===200||asset.status===206)&&asset.body&&!asset.headers.get('Content-Type')?.startsWith('text/html'))response=asset;
+      else await asset.body?.cancel();
+    } catch {} // A missing static file can still be fetched at its pinned commit.
+  }
+  if(!response)try {
+    response=await fetch(`https://raw.githubusercontent.com/${repo}/${source.commit}/${prefix}${path}`,{redirect:'manual',headers,signal:AbortSignal.timeout(30000)});
+  } catch(error) {throw connectionError(error);}
+  if(!response.ok)throw upstreamError('Approved source media could not be retrieved.',response.status>=500||response.status===429?503:502);
   const responseHeaders=new Headers(response.headers);responseHeaders.set('Content-Type',mediaType(path));responseHeaders.set('X-Content-Type-Options','nosniff');return new Response(response.body,{status:response.status,headers:responseHeaders});
 }

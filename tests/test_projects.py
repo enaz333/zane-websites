@@ -1,12 +1,16 @@
 import argparse
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import Mock
+
+if __package__:
+    from .registry_fixture import copy_registry_fixture
+else:
+    from registry_fixture import copy_registry_fixture
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from deploy_workers import attach_domain, check_domain, required_dependencies, select
@@ -18,9 +22,7 @@ class RegistryTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
-        shutil.copy(ROOT / "projects.json", self.root)
-        for name in ("sites", "templates", "workers"):
-            shutil.copytree(ROOT / name, self.root / name)
+        copy_registry_fixture(ROOT, self.root)
 
     def save(self, registry):
         (self.root / "projects.json").write_text(json.dumps(registry))

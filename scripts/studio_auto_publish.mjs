@@ -61,10 +61,19 @@ export function contentSinceLive(paths) {
   });
 }
 
+// Snapshots are immutable by commit. Both comparisons still run when live and
+// main match, since their file lists come from independent GitHub endpoints.
+export async function validateChanges({base,head,paths,live,sinceLive},readSource) {
+  const cumulative=contentSinceLive(sinceLive);
+  const [before,candidate]=await Promise.all([readSource(base),readSource(head)]);
+  eligible(before,candidate,paths);
+  if(cumulative.length)eligible(live===base?before:await readSource(live),candidate,cumulative);
+}
+
 async function main() {
   const repository='enaz333/zane-websites',token=process.env.GH_TOKEN;
   async function api(path,method='GET',body) {
-    const r=await fetch('https://api.github.com/repos/'+repository+path,{method,redirect:'error',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    const r=await fetch('https://api.github.com/repos/'+repository+path,{method,redirect:'error',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
     if(!r.ok)throw Error('GitHub '+method+' '+path+' failed: '+r.status);
     return r.status===204?null:r.json();
   }
@@ -76,23 +85,25 @@ async function main() {
   if(!pr)return console.log('No current open PR; nothing to publish.');
   if(pr.user.login!=='enaz333'||pr.head.repo.full_name!==repository||!/^codex\/portfolio-[a-f0-9-]{36}$/.test(pr.head.ref))return console.log('Ordinary PR retains manual release.');
   const commits=await api('/pulls/'+pr.number+'/commits?per_page=100');
-  if(commits.length!==1||!/^Update portfolio from saved Studio draft [a-f0-9-]{36}$/.test(commits[0].commit.message))throw Error('Not a single Studio publishing commit.');
+  if(commits.length!==1||commits[0].sha!==pr.head.sha||!/^Update portfolio from saved Studio draft [a-f0-9-]{36}$/.test(commits[0].commit.message))throw Error('Not a single Studio publishing commit.');
   const base=(await api('/git/ref/heads/main')).object.sha;
   if(commits[0].parents.length!==1||commits[0].parents[0].sha!==base)throw Error('Main changed. Reload Studio and publish the latest draft.');
   const files=await api('/pulls/'+pr.number+'/files?per_page=100');
   if(files.length===100||files.some(f=>f.status!=='modified'))throw Error('New, deleted or renamed files need manual review.');
   const env={PORTFOLIO_GITHUB_TOKEN:token};
-  eligible(await loadSource(env,base),await loadSource(env,pr.head.sha),files.map(f=>f.filename));
-  const liveResponse=await fetch('https://zanegiordano.com/portfolio-version.json',{redirect:'error',headers:{'User-Agent':'zane-websites-smoke/1.0 (+https://github.com/enaz333/zane-websites)','Cache-Control':'no-cache'}});
+  const liveResponse=await fetch('https://zanegiordano.com/portfolio-version.json',{redirect:'error',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'zane-websites-smoke/1.0 (+https://github.com/enaz333/zane-websites)','Cache-Control':'no-cache'}});
   if(!liveResponse.ok)throw Error('The current production revision could not be verified.');
   const live=await liveResponse.json();
   if(!/^[a-f0-9]{40}$/.test(live.commit))throw Error('Invalid production revision.');
   const sinceLive=await api('/compare/'+live.commit+'...'+pr.head.sha);
   if(sinceLive.status!=='ahead'||sinceLive.total_commits>100||!Array.isArray(sinceLive.files)||sinceLive.files.length>=300)throw Error('Production comparison requires manual review.');
-  const cumulative=contentSinceLive(sinceLive.files.map(f=>f.filename));
-  if(cumulative.length)eligible(await loadSource(env,live.commit),await loadSource(env,pr.head.sha),cumulative);
+  await validateChanges({
+    base,head:pr.head.sha,paths:files.map(f=>f.filename),
+    live:live.commit,sinceLive:sinceLive.files.map(f=>f.filename)
+  },sha=>loadSource(env,sha));
   const checks=await api('/commits/'+pr.head.sha+'/check-runs?per_page=100');
   if(!checks.check_runs.some(c=>c.name==='Validate Workers'&&c.app.slug==='github-actions'&&c.conclusion==='success'))throw Error('Required CI has not passed for this exact head.');
+  if((await api('/git/ref/heads/main')).object.sha!==base)throw Error('Main changed before merge. Reload Studio and publish the latest draft.');
   const merged=await api('/pulls/'+pr.number+'/merge','PUT',{sha:pr.head.sha,merge_method:'merge',commit_title:'Publish validated Studio content (#'+pr.number+')'});
   if(!merged.merged)throw Error('GitHub did not merge the publishing request.');
   const mergedCommit=await api('/git/commits/'+merged.sha);

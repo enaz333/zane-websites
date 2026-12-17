@@ -1,11 +1,15 @@
 import json
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 import unittest
 from studio_engine.engine import Engine, ROOT
 from studio_engine.export import prepare
+
+if __package__:
+    from .registry_fixture import copy_registry_fixture
+else:
+    from registry_fixture import copy_registry_fixture
 
 
 class ExportTests(unittest.TestCase):
@@ -17,9 +21,7 @@ class ExportTests(unittest.TestCase):
             engine.build(spec, "export")
             repository = Path(folder).resolve() / "repository"
             repository.mkdir()
-            for name in ("sites", "workers", "templates"):
-                shutil.copytree(ROOT / name, repository / name)
-            shutil.copy(ROOT / "projects.json", repository)
+            copy_registry_fixture(ROOT, repository)
             subprocess.run(["git", "init", "-q", str(repository)], check=True)
             subprocess.run(["git", "add", "."], cwd=repository, check=True)
             subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",

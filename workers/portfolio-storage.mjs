@@ -128,8 +128,46 @@ export async function uploadAssets(env,source) {
   if(!env.PORTFOLIO_DATA)return source;
   const assets={...source.assets};let cursor;
   for(const namespace of ['draft-media/','draft-video/','draft-posters/']) {do {const page=await env.PORTFOLIO_DATA.list({prefix:namespace,include:['customMetadata'],limit:500,cursor});
-    for(const x of page.objects) {const m=x.customMetadata;if(m?.path&&m.sha256) {const a={key:x.key,sha256:m.sha256,type:m.type,size:x.size};validateCloudMedia(m.path,a);assets[m.path]={...a,url:publicMediaURL(a)};}}
+    for(const x of page.objects) {
+      const m=x.customMetadata;if(!m?.path||!m.sha256)continue;
+      const a={key:x.key,sha256:m.sha256,type:m.type,size:x.size};
+      // An unrelated incomplete upload must never disable the editor. Missing
+      // references still fail model validation before preview, save or publish.
+      try {validateCloudMedia(m.path,a);} catch {continue;}
+      assets[m.path]={...a,url:publicMediaURL(a)};
+    }
+    if(page.truncated&&(!page.cursor||page.cursor===cursor))throw Object.assign(Error('The upload inventory was incomplete. Please try again.'),{status:503});
     cursor=page.truncated?page.cursor:undefined;
   }while(cursor);}
+  return {...source,assets};
+}
+
+// A text edit needs no upload inventory. Only check uncommitted derivatives
+// referenced by this preview, using the media route's exact metadata checks.
+export async function previewAssets(env,source,data) {
+  const paths=new Set();
+  function add(prefix,value) {
+    if(typeof value!=='string'||!/^assets\/(?:web\/)?import-/.test(value))return;
+    const path=prefix+value;
+    if(!Object.hasOwn(source.assets,path))paths.add(path);
+  }
+  const opening=data.opening??JSON.parse(source.files['site/homepage/opening.json']);
+  for(const path of [opening.video,opening.poster,opening.philosophy?.photo])add('site/homepage/',path);
+  for(const project of data.projects??[]) {
+    const prefix='projects/'+project.slug+'/';
+    for(const photo of [...(project.gallery??[]),...Object.values(project.photoPlacements??{})]) {
+      for(const path of [photo.src,photo.mobileSrc,photo.thumbSrc])add(prefix,path);
+    }
+    for(const edit of Object.values(project.editorialEdits??{}))add(prefix,edit.image?.src);
+  }
+  if(!paths.size)return source;
+  // A batch import can name hundreds of photos. Limit parallel requests and
+  // use the ordinary paginated inventory for these large selections.
+  if(paths.size>6)return uploadAssets(env,source);
+  const assets={...source.assets};
+  await Promise.all([...paths].map(async path=>{
+    const asset=await uploadedAsset(env.PORTFOLIO_DATA,path);
+    if(asset)assets[path]={...asset,url:publicMediaURL(asset)};
+  }));
   return {...source,assets};
 }

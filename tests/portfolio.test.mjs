@@ -58,10 +58,10 @@ test('owner guard covers interface, HTML, media, recovery, PDF and every API bef
 });
 test('pinned Studio media and fresh uploads avoid GitHub, draft reads and upload listings',async()=>{
   const bucket=new MemoryBucket(),env={PORTFOLIO_DATA:bucket},commit='a'.repeat(40);
-  const photo='projects/cicadas/assets/web/website-1.jpg',sha256='b'.repeat(64);
+  const photoHash='c'.repeat(64),photo='projects/cicadas/assets/web/import-'+photoHash+'.jpg',photoKey='draft-media/cicadas/'+photoHash+'.jpg',sha256='b'.repeat(64);
   const path=`projects/cicadas/assets/web/import-${sha256}.jpg`,key=`draft-media/cicadas/${sha256}.jpg`;
-  await bucket.put('source-cache/'+commit+'.json',JSON.stringify({commit,schemaVersion:2,assets:{[photo]:{key:'fixture/photo',type:'image/jpeg'}}}));
-  await bucket.put('fixture/photo','fixture');
+  await bucket.put('source-cache/'+commit+'.json',JSON.stringify({commit,schemaVersion:2,assets:{[photo]:{key:photoKey,type:'image/jpeg',size:7,sha256:photoHash}}}));
+  await bucket.put(photoKey,'fixture');
   await bucket.put(key,'upload',{customMetadata:{path,sha256,type:'image/jpeg'}});
   const get=bucket.get.bind(bucket);
   bucket.get=async(k,options)=>{assert.notEqual(k,'drafts/current.json');return get(k,options)};

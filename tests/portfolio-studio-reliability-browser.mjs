@@ -41,7 +41,7 @@ try {
  assert(stalled.length>0);
  assert.equal(await page.evaluate(()=>document.querySelector('#preview').contentDocument.readyState),'interactive');
  assert(await page.frameLocator('#preview').locator('portfolio-card').count()>1);
- assert.equal(lists,12,'Only state and preview need inventory for each editor');
+ assert.equal(lists,6,'Only initial state needs the three upload inventories for each editor');
  console.log('PASS: two sessions,',images,'media requests,',lists,'inventory lists, editable cards before images');
  const input=page.locator('#description');
  const waitCopy=copy=>page.waitForFunction(copy=>{

@@ -1,10 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadLocal} from '../scripts/build_portfolio.mjs';
-import {eligible,contentSinceLive} from '../scripts/studio_auto_publish.mjs';
+import {eligible,contentSinceLive,validateChanges} from '../scripts/studio_auto_publish.mjs';
 const base=await loadLocal(),prefix='sites/personal/src/portfolio/';
 function change(path,edit){const after=structuredClone(base);const c=JSON.parse(after.files[path]);edit(c);after.files[path]=JSON.stringify(c);return after;}
 const project='projects/roses-of-the-rubble/project.json';
+test('each pinned snapshot loads once while PR and cumulative eligibility remain independent',async()=>{
+ const copy=prefix+project;
+ const params={base:'main-sha',head:'pr-sha',live:'main-sha',paths:[copy],sinceLive:[copy]};
+ const snapshots={
+  'main-sha':base,
+  'pr-sha':change(project,c=>c.description='A revised public description.'),
+  'live-sha':change(project,c=>c.route='/previous')
+ };
+ const reads=[];
+ const read=async sha=>{reads.push(sha);return snapshots[sha]};
+ await validateChanges(params,read);
+ assert.deepEqual(reads,['main-sha','pr-sha']);
+ reads.length=0;
+ await assert.rejects(validateChanges({...params,live:'live-sha'},read),/Engineering field changed: route/);
+ assert.deepEqual(reads,['main-sha','pr-sha','live-sha']);
+ await assert.rejects(validateChanges({...params,paths:['workers/personal.mjs']},read),/Manual review required/);
+ await assert.rejects(validateChanges({...params,sinceLive:[prefix+'projects/missing/project.json']},read),/New or deleted/);
+});
 test('existing Studio copy and opening positioning are eligible',()=>{
  assert(eligible(base,change(project,c=>c.description='A revised public description.'),[prefix+project]));
  assert(eligible(base,change('site/homepage/opening.json',c=>c.bioPosition=c.bioPosition==='above'?'below':'above'),[prefix+'site/homepage/opening.json']));

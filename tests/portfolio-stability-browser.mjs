@@ -92,11 +92,18 @@ try{
  assert.deepEqual(group,{warned:true,enabled:true,mixed:'Mixed',explained:true,distances:[5,5]});
  console.log('PASS: mixed group offsets, equal travel and a usable red arrow for one affected member');
 
- const x=page.locator('[data-align-number=x]');await x.fill('180');await x.press('Tab');
  const records=()=>page.evaluate(()=>alignment.visualReviewQueue(working));
- assert((await records()).some(r=>r.issues.includes('responsive')));
- await page.locator('#undo').click();assert(!(await records()).some(r=>r.issues.includes('responsive')));
- await page.locator('#redo').click();
+ // Authored layouts may already have review flags. Track this exact edit and
+ // require undo and redo to restore the entire queue, including those flags.
+ const baseline=await records();
+ const target=await page.evaluate(()=>({project:previewSelection.slug,id:previewSelection.id,device}));
+ const matches=r=>r.project===target.project&&r.id===target.id&&r.device===target.device;
+ const x=page.locator('[data-align-number=x]');await x.fill('180');await x.press('Tab');
+ const adjusted=await records();
+ assert(adjusted.some(r=>matches(r)&&r.x===180&&r.issues.includes('responsive')));
+ assert.deepEqual(adjusted.filter(r=>!matches(r)),baseline.filter(r=>!matches(r)));
+ await page.locator('#undo').click();assert.deepEqual(await records(),baseline);
+ await page.locator('#redo').click();assert.deepEqual(await records(),adjusted);
  const submitted=await page.evaluate(()=>({...data,...getPayload()}));
  const canonical=await page.evaluate(()=>({...data,...getPayload(),revision:'synthetic-published',sourceCommit:'f'.repeat(40)}));
  canonical.projects.at(-1).description='Unrelated newer canonical copy';
@@ -112,12 +119,11 @@ try{
  await page.locator('#copy-review').click();assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/enaz333\/zane-websites/);
  await page.locator('#dismiss-review').click();assert(await page.locator('#review-notice').isHidden());assert((await records()).length>0);
  await page.locator('#undo').click();assert.equal(await page.evaluate(()=>working.projects.at(-1).description),'Unrelated newer canonical copy');
- await page.locator('#redo').click();assert((await records()).some(r=>r.x===180));
- await page.evaluate(()=>{
-  const t=alignment.visualReviewQueue(working).find(r=>r.x===180),p=working.projects.find(p=>p.slug===t.project);
-  const next=clone(data);next.projects.find(o=>o.slug===p.slug).elementLayout[t.id][t.device].visual.x=181;reset(next);
+ await page.locator('#redo').click();assert.deepEqual(await records(),adjusted);
+ await page.evaluate(t=>{
+  const next=clone(data);next.projects.find(o=>o.slug===t.project).elementLayout[t.id][t.device].visual.x=181;reset(next);
   travelHistory(false);
- });
+ },target);
  assert.match(await page.locator('#status').textContent(),/conflicts with newer source/);
  await page.evaluate(()=>showDeployment({state:'failure',message:'Synthetic CI failure'}));assert(await page.locator('#review-notice').isHidden());assert.equal(await page.locator('#deployment-status').getAttribute('data-state'),'failure');
  await page.evaluate(()=>{const clean={...data,projects:[],opening:{}};showReview({id:'other',state:'success',sourceCommit:data.sourceCommit},clean)});

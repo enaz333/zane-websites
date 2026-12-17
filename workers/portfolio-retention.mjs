@@ -4,11 +4,15 @@ const read=async(b,k)=>{const o=await b.get(k);return o?o.json():null;};
 const write=(b,k,v,options={})=>b.put(k,JSON.stringify(v),{httpMetadata:{contentType:'application/json'},...options});
 export async function withStorageLock(env,run) {
  const b=env.PORTFOLIO_DATA,o=await b.get(leaseKey),old=o?await o.json():null,now=Date.now(),token=crypto.randomUUID();
- if(old?.until>now)throw Object.assign(Error('Storage is busy saving or publishing. Try again in a moment.'),{status:409});
+ const busy={status:409,code:'busy'};
+ if(old?.until>now)throw Object.assign(Error('Storage is busy saving or publishing. Try again in a moment.'),busy);
  const lock=await write(b,leaseKey,{token,until:now+300000},{onlyIf:o?{etagMatches:o.etag}:{etagDoesNotMatch:'*'}});
- if(!lock)throw Object.assign(Error('Another operation started. Try again.'),{status:409});
- const assertLease=()=>{if(Date.now()>=now+290000)throw Error('Storage operation timed out; retry safely.');};
- try{return await run(assertLease);}finally{await write(b,leaseKey,{token,until:0},{onlyIf:{etagMatches:lock.etag}});}
+ if(!lock)throw Object.assign(Error('Another operation started. Try again.'),busy);
+ const assertLease=()=>{if(Date.now()>=now+290000)throw Object.assign(Error('Storage operation timed out. Retry safely.'),busy);};
+ try{return await run(assertLease);}finally{
+  // A failed release cannot undo the operation. The existing lease expires on its own.
+  await write(b,leaseKey,{token,until:0},{onlyIf:{etagMatches:lock.etag}}).catch(()=>{});
+ }
 }
 export function mediaReferences(files,assets) {
  const text=JSON.stringify(Object.fromEntries(Object.entries(files).filter(([p])=>p!=='media.json')));
@@ -27,7 +31,16 @@ export async function syncDeployments(env) {
  if(stored.current?.commit===commit)return stored;
  const runs=await github(env,'/actions/runs?head_sha='+commit+'&status=completed&per_page=50');
  let verified=runs.workflow_runs?.some(r=>r.path==='.github/workflows/portfolio-release.yml'&&r.conclusion==='success'&&['push','workflow_dispatch'].includes(r.event)&&r.head_branch==='main');
- if(!verified){const d=await read(b,'deployments/latest.json');if(d){const pr=await github(env,'/pulls/'+d.pr);if(pr.merged&&pr.merge_commit_sha===commit){const runs=await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=50'),run=runs.workflow_runs?.find(r=>r.display_title==='Studio publish '+d.head&&r.conclusion==='success');if(run){const jobs=await github(env,'/actions/runs/'+run.id+'/jobs');verified=jobs.jobs?.some(j=>j.name==='publish'&&j.conclusion==='success');}}}}
+ if(!verified){const d=await read(b,'deployments/latest.json');if(d?.pr){
+  const pr=await github(env,'/pulls/'+d.pr);
+  if(pr.merged&&pr.merge_commit_sha===commit&&pr.head?.sha===d.head){
+   const run=d.runId?await github(env,'/actions/runs/'+d.runId):(await github(env,'/actions/workflows/studio-auto-publish.yml/runs?per_page=100')).workflow_runs?.find(r=>r.display_title==='Studio publish '+d.head);
+   if(run?.display_title==='Studio publish '+d.head&&run.conclusion==='success'){
+    const jobs=await github(env,'/actions/runs/'+run.id+'/jobs');
+    verified=jobs.jobs?.some(j=>j.name==='publish'&&j.conclusion==='success');
+   }
+  }
+ }}
  if(!verified)throw Error('The deployment has not completed live verification. Cleanup is paused.');
  const source=await loadSource(env,commit),keys=Object.values(JSON.parse(source.files['media.json']??'{}')).map(a=>a.key);
  const next={current:{commit,keys,verifiedAt:new Date().toISOString()},previous:stored.current};
@@ -60,7 +73,9 @@ export async function storagePlan(env,{fresh=false,now=Date.now()}={}) {
   const prs=await github(env,'/pulls?state=open&per_page=1');if(prs.length)blocked.push('An open portfolio or repository PR may reference uploaded media.');
   const main=await loadSource(env);commits.add(main.commit);
   if(ledger?.current){const live=await loadSource(env,ledger.current.commit);if(JSON.stringify(main.files)!==JSON.stringify(live.files))blocked.push('Main contains portfolio changes that are not yet verified live.');}
-  const d=await read(b,'deployments/latest.json');if(d){const pr=await github(env,'/pulls/'+d.pr);let pending=pr.state==='open';if(pr.merged&&pr.merge_commit_sha!==ledger?.current?.commit){if(!ledger?.current)pending=true;else {const comparison=await github(env,'/compare/'+pr.merge_commit_sha+'...'+ledger.current.commit);pending=!['ahead','identical'].includes(comparison.status);}}if(pending)blocked.push('A publishing operation is pending live verification.');}
+  const d=await read(b,'deployments/latest.json');
+  if(d&&!d.pr)blocked.push('An interrupted publication needs review before media cleanup.');
+  if(d?.pr){const pr=await github(env,'/pulls/'+d.pr);let pending=pr.state==='open';if(pr.merged&&pr.merge_commit_sha!==ledger?.current?.commit){if(!ledger?.current)pending=true;else {const comparison=await github(env,'/compare/'+pr.merge_commit_sha+'...'+ledger.current.commit);pending=!['ahead','identical'].includes(comparison.status);}}if(pending)blocked.push('A publishing operation is pending live verification.');}
  }catch{blocked.push('GitHub publishing references could not be verified.');}}
  const draftObjects=objects.filter(o=>o.key==='drafts/current.json'||o.key==='drafts/previous.json'||o.key.startsWith('drafts/history/')&&now-new Date(o.uploaded).getTime()<DAY);
  for(const o of draftObjects){const d=await read(b,o.key);if(!d?.files)throw Error('A recovery draft could not be read. No assets will be deleted.');if(d.baseCommit)commits.add(d.baseCommit);
@@ -99,7 +114,7 @@ export async function cleanupStorage(env,{plan,approveInitial=false,automatic=fa
  if(!automatic&&plan!==report.plan)throw Object.assign(Error('Storage references changed. Refresh and review the new deletion list.'),{status:409});
  let deleted=0,bytes=0;
  // Fresh plan + exclusive lease + immutable keys. Recheck each object's ETag before deletion.
- for(const item of report.candidates.slice(0,100)){assertLease();const current=await b.head(item.key);if(!current||current.etag!==item.etag)continue;await b.delete(item.key);deleted++;bytes+=item.size;}
+ for(const item of report.candidates.slice(0,100)){assertLease();const current=await b.head(item.key);if(!current||current.etag!==item.etag)continue;assertLease();await b.delete(item.key);deleted++;bytes+=item.size;}
  if(approveInitial&&!policy?.enabled)await write(b,policyKey,{enabled:true,approvedAt:new Date().toISOString(),graceHours:24});
  await write(b,'storage/last-cleanup.json',{deleted,bytes,remaining:Math.max(0,report.candidates.length-100),completedAt:new Date().toISOString()});
  await b.delete('storage/usage.json');return {deleted,bytes,remaining:Math.max(0,report.candidates.length-100)};

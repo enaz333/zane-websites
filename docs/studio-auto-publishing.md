@@ -43,3 +43,27 @@ Release builds use `PORTFOLIO_BUILD_SHA` from the exact merged commit rather tha
 The source-preservation regression must render a project **without** `editorialEdits` when comparing it to its original HTML. Canonical manifests may legitimately contain saved overrides; rendering those edits is expected. A synthetic canonical-override case covers this boundary without asserting fixed owner copy.
 
 A failed or closed **unmerged** Studio request is retryable after its checks are fixed. Publish can reuse the unchanged private snapshot while creating a fresh single-commit publishing operation from current trusted main. Earlier operation records and PR evidence remain intact. Active operations still reuse their existing request; merged failed releases require release/rollback review and cannot silently create a new publication. Source revision, draft ETag, lease, field/path eligibility, required CI and production-environment restrictions remain unchanged.
+
+## Recovering an editing session
+
+**Publishing & recovery** is in the Studio header. It reads **Recovery available** when a tab backup or private snapshot is waiting.
+
+* **Download current changes** makes a private JSON file containing the browser edits and their original values. It works offline. Keep the file private. It is for manual recovery and contains no media bytes. **Download Preview** still produces a rendered project or portfolio.
+* **Restore tab changes** uses this tab's session storage. Reload in the same tab within 24 hours. Closing the tab, a browser crash, or blocked storage can remove this copy. If editing a recovered draft, use **Recover unpublished changes** first. Restoration requires the same source, revision, editing context and original field values. A mismatch leaves the backup available for download. Recovery never publishes.
+* **Download recovery snapshots** lists private snapshots and offers older pages when available. A successful private save can be followed by a failed publishing request. In that case the snapshot is still available for review.
+* **Refresh deployment status** checks the current operation. If a write times out, keep the tab open, check status and review the latest snapshot before retrying. A previous operation's success cannot confirm a new attempt. Review-required operations need another status check after review. Automatic retries are limited to reads.
+* **Reset** needs confirmation and discards the current unsaved edits. Download them first if needed. Unreviewed backups from earlier reloads remain separate.
+
+## Regression checks for editor changes
+
+Run the repository checks in the [README](../README.md). Run these browser checks after the build with `PORTFOLIO_BROWSER_MODULE` pointing to Playwright's module file and `PORTFOLIO_CHROME` pointing to Chrome. Run them sequentially because some share a loopback port. They use local fixtures.
+
+```sh
+node tests/portfolio-studio-recovery-browser.mjs
+node tests/portfolio-studio-reliability-browser.mjs
+node tests/portfolio-stability-browser.mjs
+node tests/portfolio-studio-view-browser.mjs
+node tests/portfolio-visual-browser.mjs
+```
+
+When adding an editable field, exercise typing during a delayed refresh, undo and redo, reload and recovery, and a failed publish. Keep the browser's actual input available while previewing incomplete text. Match each edit to the current object and move position-dependent layout records with their rows. New save paths must check the current revision, preserve private material, and report whether the private write succeeded even when publication fails.

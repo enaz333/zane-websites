@@ -218,6 +218,10 @@
     "v-032-t0": {
       "base": "<h3 data-studio-key=\"v-032\">Making BuildFest something other campuses can run.</h3>\n@v-032-t0",
       "text": "Giving other campuses the tools to make BuildFest their own."
+    },
+    "v-expansion-oregon-t0": {
+      "base": "<li data-studio-key=\"v-expansion-oregon\">University of Oregon</li>\n@v-expansion-oregon-t0",
+      "text": "Georgia Tech"
     }
   }
 }

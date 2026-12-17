@@ -5,6 +5,13 @@
   if (!story?.matches(selector) || story[mounted]) return;
   story[mounted] = true;
 
+  const highlights = story.querySelector('[data-buildfest-projects]');
+  if (highlights) {
+    import('/buildfest-gallery/highlights.js')
+      .then(({mountHighlights}) => mountHighlights(highlights))
+      .catch(error => console.error('Could not load BuildFest project cards.', error));
+  }
+
   function pauseVideos(container, except) {
     for (const video of container.querySelectorAll('video')) {
       if (video !== except && !video.paused) video.pause();

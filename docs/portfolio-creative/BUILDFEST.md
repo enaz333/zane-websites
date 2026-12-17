@@ -29,6 +29,8 @@ Owner-directed changes, based on [the integrated source](https://github.com/enaz
 
 ## Project gallery
 
+The three highlights in the portfolio story use the gallery’s exact cards and catalog copy. Update the gallery catalog when revising either surface.
+
 The gallery uses a three-column card grid where space allows. Put small carousel dots directly below each image and reveal the arrows when the viewer hovers over the photo or focuses the controls. Pop-ups open on the first available presentation deck, video, screenshots or team photo, in that order.
 
 Lead with the impact or what the project lets someone do. The Haven preview caption “Point your phone at a couch to see where traces of wildfire smoke could linger.” became “Visualize the invisible pollutants left behind by wildfires.” The Cuteness Effect preview caption “Vote to save a red panda or an aye-aye, then see how other students voted.” became “Advocating for ugly endangered animals who don't get as much support as the cute ones.” The pop-ups describe the couch, vote and petition so the cards can be read quickly. Cashocracy keeps the stacks of cash in its card caption because that detail makes the benefit tangible.

@@ -132,9 +132,10 @@
     },
     {
       "id": "design",
-      "title": "The design workshop",
-      "subtitle": "The \"Math Problem\" approach to ideation ",
-      "showSubtitle": true
+      "title": "The ideation workshop",
+      "subtitle": "The \"Math Problem\" approach  ",
+      "showSubtitle": true,
+      "visible": true
     },
     {
       "id": "archive",

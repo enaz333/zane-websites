@@ -75,5 +75,11 @@
     "showCaptions": false,
     "galleryEnabled": false,
     "slideshowFit": "natural"
+  },
+  "editorialEdits": {
+    "v-producer-t0": {
+      "base": "<li data-studio-key=\"v-producer\"><strong>Zane Giordano</strong> · Experience Designer / Producer</li>\n@v-producer-t0",
+      "text": "**Zane Giordano** · Experience Designer / Production "
+    }
   }
 }

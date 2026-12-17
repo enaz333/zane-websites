@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BuildFest Gallery</title>
+  <link rel="icon" href="/buildfest-gallery/mark.svg">
+  <link rel="stylesheet" href="/buildfest-gallery/gallery.css">
+  <script type="module" src="/buildfest-gallery/gallery.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="/social-impact-buildfest/" class="breadcrumb"><svg class="icon"><use href="#back"/></svg><span>Social Impact BuildFest</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div class="intro-copy">
+        <h1>BuildFest <em>Gallery</em></h1>
+        <p id="subtitle">What students built in a weekend at Social Impact BuildFest.</p>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <svg class="loop" viewBox="0 0 180 101" fill="none">
+          <path d="M4 86Q62 88 91 46C109 16 80 5 69 26 50 60 115 78 164 27M139 30Q155 29 167 23L163 48"/>
+        </svg>
+        <div class="photo photo-a"><img src="/buildfest-gallery/media/maryland-collaboration.webp" alt=""></div>
+        <div class="photo photo-b"><img src="/buildfest-gallery/media/awards.webp" alt=""></div>
+        <svg class="burst" viewBox="0 0 91 100" fill="none">
+          <path d="M21 7Q27 32 44 41Q57 47 78 38Q57 49 52 60Q46 72 49 92Q40 70 31 63Q21 55 4 55Q21 52 25 42Q29 32 21 7Z"/>
+          <path d="M65 6Q66 19 57 23Q68 20 73 30Q71 19 83 14Q71 16 65 6Z"/>
+        </svg>
+        <svg class="rays" viewBox="0 0 48 55" fill="none"><path d="m5 29 5-23m6 28 17-19M23 45l20-4"/></svg>
+      </div>
+    </div>
+    <search class="filters" aria-label="Filter projects">
+      <label class="searchbox">
+        <svg class="icon"><use href="#search-icon"/></svg>
+        <input type="search" placeholder="Search projects" id="search" autocomplete="off" aria-label="Search projects">
+      </label>
+      <label class="dropdown">
+        <select id="year" aria-label="Filter by year"><option value="">All years</option></select>
+        <svg class="icon"><use href="#down"/></svg>
+      </label>
+      <label class="dropdown">
+        <select id="school" aria-label="Filter by school"><option value="">All schools</option></select>
+        <svg class="icon"><use href="#down"/></svg>
+      </label>
+      <button id="reset" type="button" class="text-button" hidden>Clear filters</button>
+      <span id="count" role="status"></span>
+    </search>
+    <section id="featured" class="gallery-section" aria-labelledby="featured-title" hidden>
+      <h2 id="featured-title">Featured projects</h2>
+      <div class="project-grid"></div>
+    </section>
+    <section id="all-projects" class="gallery-section" aria-labelledby="all-projects-title">
+      <h2 id="all-projects-title">All projects</h2>
+      <div class="project-grid"></div>
+    </section>
+    <div id="no-results" class="empty" hidden>
+      <h2>No matching projects</h2>
+      <p>Try a different school, year or search.</p>
+      <button class="primary" type="button">Show all projects</button>
+    </div>
+    <noscript>Please enable JavaScript to explore the gallery.</noscript>
+    <footer>
+      <button type="button" class="text-button" id="back-to-top">Back to top ↑</button>
+    </footer>
+  </main>
+  <dialog id="details" aria-labelledby="project-name"></dialog>
+  <dialog id="enlarged" aria-label="Enlarged media"></dialog>
+</body>
+</html>

@@ -87,7 +87,8 @@ export const projects = [
       }
     ],
     "caption": "Visualize the invisible pollutants left behind by wildfires.",
-    "video": "MEOdHvHMoDg"
+    "video": "MEOdHvHMoDg",
+    "featureRank": 11
   },
   {
     "id": "afterword",

@@ -89,8 +89,24 @@
   "award": "Overall Gold + Best Use of MRTK · MIT Reality Hack 2022",
   "chapters": [
     {
-      "id": "contribution",
-      "title": "My contribution + Reflections"
+      "id": "laptops",
+      "title": "Laptops down"
+    },
+    {
+      "id": "audience",
+      "title": "A human-centered experience. Not just a tech demo."
+    },
+    {
+      "id": "why-ar",
+      "title": "Why do this in AR?"
+    },
+    {
+      "id": "priorities",
+      "title": "Using the design brief to drive decisions"
+    },
+    {
+      "id": "designer",
+      "title": "The value of having a designer on the team"
     },
     {
       "id": "gallery",
@@ -167,10 +183,6 @@
       "base": "<p data-studio-key=\"v-direction\">By taking the time to understand our audience and their needs, we were able to establish a shared direction for the tech development, user experience, and the creative assets, leading to a much more cohesive project with tangible impact in the world. Had we stuck with our original idea, we would have built an impressive tech demo that nobody would have wanted to use (a trend I see far too often at hackathons).</p>\n@v-direction-t0",
       "text": "This audience-first approach established a shared direction for the tech development, user experience, and creative assets, leading to a more cohesive and purposeful project. Had we stuck with our original idea, we might have built an impressive tech demo that nobody wanted to use (a trend I see far too often at hackathons)."
     },
-    "v-audience-heading-t0": {
-      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-audience-heading\">A thoughtful experience. Not just a tech demo:</h3>\n@v-audience-heading-t0",
-      "text": "A human-centered experience. Not just a tech demo."
-    },
     "v-workbench-t0": {
       "base": "<p data-studio-key=\"v-workbench\">Having worked on many XR projects, I’ve learned to ask whether the whole thing would work better as a website. You really need a good reason to get someone in a bulky headset. There are plenty of ways to show electricity moving through a breadboard, but what sold me on using AR was what happened next. The student could generate a photo-realistic model of the circuit they just designed, use AR to place that 3D model beside their own breadboard in real life, and then actually build it!</p>\n@v-workbench-t0",
       "text": "What sold me on using AR was its ability to bridge the gap between virtual circuit-building and real hardware. People new to electronics could generate a photorealistic 3D model of the circuit they just designed, place it beside their physical breadboard using AR, and then actually build it!\n\nHaving worked on many XR projects, I’ve learned to ask whether an experience would work better as a website. You really need a good reason to get someone in a bulky headset. While there are plenty of ways to visualize electricity moving through a breadboard, AR allows users to directly apply what they’ve learned in the physical world."
@@ -186,10 +198,6 @@
     "v-impact-t0": {
       "base": "<p data-studio-key=\"v-impact\">My argument was rooted in a simple question. What features will make our project more impactful? Investing the time to build out a complete user experience was more impactful than just making the core technology slightly more advanced. Being able to reference our shared creative vision for the project made this shift in priority seem like the obvious option.</p>\n@v-impact-t0",
       "text": "However, investing our time in a complete user experience would better serve our audience. Having a shared creative vision established in the design brief made this shift in priorities an obvious choice."
-    },
-    "v-priority-t0": {
-      "base": "<h3 class=\"ar-section-title\" data-studio-key=\"v-priority\">A strong design brief helped us prioritize</h3>\n@v-priority-t0",
-      "text": "Using the design brief to drive decisions"
     },
     "v-reflection-t0": {
       "base": "<p data-studio-key=\"v-reflection\">MIT Reality Hack was full of people who could build technically impressive things. There were a lot fewer people in attendance that could design a cohesive and impactful experience. Our project stood out because we could tell the judges exactly who our project was for, why they’d want to use it, and what impact it would have on them.</p>\n@v-reflection-t0",

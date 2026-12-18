@@ -37,4 +37,6 @@ Lead with the impact or what the project lets someone do. The Haven preview capt
 
 Show a curated Featured projects group before the complete gallery. Sort the full grid by year, newest first. Put the year and platform on each card, and let school and year filters do the browsing work. The portfolio highlight heading changes from “A few things people built.” to “Highlighted projects from the last five years.” Use “See full project gallery here” as a prominent button beneath Cashocracy, Haven and What We Hear.
 
+In the portfolio archive chapter, show the highlighted student projects and the full gallery link before the participant quotes. Give the quotes a single reading column so longer responses can wrap comfortably.
+
 Check third-party YouTube watch and embed links periodically and before a gallery release. Play each embed while signed out and check timestamped recap links too. Update the private BuildFest project inventory with the check date and result. Add new videos to YouTube as unlisted using `Project Name - Social Impact BuildFest YYYY` and retain the archive copies.

@@ -176,9 +176,13 @@ test('new project remains a private draft and survives later saves',async()=>{
 });
 test('downloaded project HTML includes unsaved state and never saves, commits or deploys',async()=>{
   const env=await fixture(),s=await getState(env),source=env.PORTFOLIO_FIXTURE_SOURCE,data=payload(s);data.projects[0].description='Unsaved export description.';
+  const font='site/homepage/assets/AlloVariable.woff2';
+  await env.PORTFOLIO_DATA.put('test/'+font,await readFile(path.join(portfolioRoot,font)));
+  Object.assign(source.assets[font],{key:'test/'+font,type:'font/woff2'});
+  data.layout.typography.weight=632;
   // Use real approved web bytes; only the private test bucket is involved.
   for(const [p,a]of Object.entries(source.assets))if(!a.key&&p.startsWith('projects/'+s.projects[0].slug+'/')){const key='test/'+p;await env.PORTFOLIO_DATA.put(key,await readFile(path.join(portfolioRoot,p)));source.assets[p]={...a,key,type:p.endsWith('.png')?'image/png':'image/jpeg'};}
-  const r=await handler(req('/api/download',{...data,selected:s.projects[0].slug,scope:'project'}),env);assert.equal(r.status,200,await r.clone().text());const html=await r.text();assert.match(html,/Unsaved export description/);assert.match(html,/data:image\/jpeg;base64/);assert.doesNotMatch(html,/__PORTFOLIO_ASSET_|\/studio\/media\//);
+  const r=await handler(req('/api/download',{...data,selected:s.projects[0].slug,scope:'project'}),env);assert.equal(r.status,200,await r.clone().text());const html=await r.text();assert.match(html,/Unsaved export description/);assert.ok(html.includes("data:font/woff2;base64,")&&html.includes("font-weight:632!important"));assert.match(html,/data:image\/jpeg;base64/);assert.doesNotMatch(html,/__PORTFOLIO_ASSET_|\/studio\/media\//);
   assert.equal(env.PORTFOLIO_DATA.objects.has('drafts/current.json'),false);assert.equal(env.PORTFOLIO_DATA.objects.has('deployments/latest.json'),false);
 });
 test('PDF exports use server credentials, preserve history and track print freshness',{skip:!PDF_ENABLED},async()=>{

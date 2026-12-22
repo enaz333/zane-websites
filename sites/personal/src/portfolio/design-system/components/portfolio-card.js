@@ -61,7 +61,29 @@ class PortfolioCard extends HTMLElement {
  }
  this.setDetailMode=(enabled)=>{if(enabled)this.resetSummary?.();this.toggleAttribute('project-page',enabled);for(const foot of root.querySelectorAll('.footer'))foot.inert=enabled;heading.setAttribute('aria-level',enabled?'1':(this.getAttribute('heading-level')||'2'));};
  this.setDetailMode(this.hasAttribute('project-page'));
- const measureField=()=>{const c=card.getBoundingClientRect(),p=media.getBoundingClientRect(),host=this.getBoundingClientRect(),desk=c.width>760;const pad=parseFloat(getComputedStyle(card).paddingTop);if(!desk){const st=getComputedStyle(mobileHeading),ctx=(this._titleCanvas||(this._titleCanvas=document.createElement('canvas'))).getContext('2d');ctx.font=`${st.fontWeight} 100px ${st.fontFamily}`;const label=mobileHeading.textContent;const measured=ctx.measureText(label).width-label.length*4.5;const limit=Math.max(8,100*(card.clientWidth-2*parseFloat(getComputedStyle(card).paddingLeft)-3)/Math.max(1,measured));this.style.setProperty('--mobile-title-limit',limit+'px');this.style.setProperty('--mobile-heading-size',getComputedStyle(mobileHeading).fontSize)}const set=(k,n)=>this.style.setProperty(k,n+'px');set('--photo-start',Math.max(0,p.top-c.top-3));set('--photo-end',Math.max(0,p.bottom-c.top+3));if(desk){const ink=parseFloat(getComputedStyle(heading).fontSize)*.125;set('--title-ink-offset',ink);set('--aligned-copy-top',p.top-c.top-pad-ink);set('--aligned-copy-height',p.height+ink)}const head=copy.getBoundingClientRect(),f=mobileFooter?.getBoundingClientRect(),mh=mobileHeading.getBoundingClientRect();if(!desk&&f?.height)set('--mobile-footer-top',f.top-c.top);set('--mobile-title-end',Math.max(0,mh.bottom-host.top));set('--header-end',Math.max(0,head.bottom-host.top));const start=desk?c.height*.025:0,full=Math.max(start+1,Math.min(host.height-2,(desk?Math.max(0,p.top-host.top-3):Math.max(0,mh.top-host.top-3))+(desk?-.035*c.height:0))),end=Math.max(full+1,Math.min(host.height-1,desk?p.bottom-host.top+3+.03*c.height:Math.max(p.bottom,f?.height?f.bottom:0)-host.top+3));set('--tune-top-start',start);set('--tune-top-full',full);set('--tune-bottom-start',end);set('--tune-base',host.height);set('--tune-pull-target',desk?320*c.width/1440:340*c.width/390)};const fieldObserver=new ResizeObserver(measureField);fieldObserver.observe(card);fieldObserver.observe(media);fieldObserver.observe(heading);fieldObserver.observe(mobileHeading);fieldObserver.observe(copy);if(mobileFooter)fieldObserver.observe(mobileFooter);this.measureLayout=measureField;measureField();this.dispatchEvent(new CustomEvent('portfolio-card-ready',{bubbles:true}));
+ const measureField=()=>{const c=card.getBoundingClientRect(),p=media.getBoundingClientRect(),host=this.getBoundingClientRect(),desk=c.width>760;const pad=parseFloat(getComputedStyle(card).paddingTop);if(!desk){const st=getComputedStyle(mobileHeading),ctx=(this._titleCanvas||(this._titleCanvas=document.createElement('canvas'))).getContext('2d');ctx.font=`${st.fontWeight} 100px ${st.fontFamily}`;const label=mobileHeading.textContent;const em=100/parseFloat(st.fontSize);
+ const measured=ctx.measureText(label).width+em*(label.length*(parseFloat(st.letterSpacing)||0)+(label.match(/ /g)||[]).length*(parseFloat(st.wordSpacing)||0));const limit=Math.max(8,100*(card.clientWidth-2*parseFloat(getComputedStyle(card).paddingLeft)-3)/Math.max(1,measured));this.style.setProperty('--mobile-title-limit',limit+'px');this.style.setProperty('--mobile-heading-size',getComputedStyle(mobileHeading).fontSize)}const set=(k,n)=>this.style.setProperty(k,n+'px');set('--photo-start',Math.max(0,p.top-c.top-3));set('--photo-end',Math.max(0,p.bottom-c.top+3));if(desk){const ink=parseFloat(getComputedStyle(heading).fontSize)*.125;set('--title-ink-offset',ink);set('--aligned-copy-top',p.top-c.top-pad-ink);set('--aligned-copy-height',p.height+ink)}const head=copy.getBoundingClientRect(),f=mobileFooter?.getBoundingClientRect(),mh=mobileHeading.getBoundingClientRect();if(!desk&&f?.height)set('--mobile-footer-top',f.top-c.top);set('--mobile-title-end',Math.max(0,mh.bottom-host.top));set('--header-end',Math.max(0,head.bottom-host.top));const start=desk?c.height*.025:0,full=Math.max(start+1,Math.min(host.height-2,(desk?Math.max(0,p.top-host.top-3):Math.max(0,mh.top-host.top-3))+(desk?-.035*c.height:0))),end=Math.max(full+1,Math.min(host.height-1,desk?p.bottom-host.top+3+.03*c.height:Math.max(p.bottom,f?.height?f.bottom:0)-host.top+3));set('--tune-top-start',start);set('--tune-top-full',full);set('--tune-bottom-start',end);set('--tune-base',host.height);set('--tune-pull-target',desk?320*c.width/1440:340*c.width/390)};const fieldObserver=new ResizeObserver(measureField);fieldObserver.observe(card);fieldObserver.observe(media);fieldObserver.observe(heading);fieldObserver.observe(mobileHeading);fieldObserver.observe(copy);if(mobileFooter)fieldObserver.observe(mobileFooter);this.measureLayout=measureField;measureField();
+ // Optical sizing changes the actual width after the variable font loads.
+ // Only reduce titles that still overflow their column at this viewport.
+ if(getComputedStyle(heading).fontFamily.startsWith('Allo')){
+  const fitTitle=()=>{
+   if(!this.isConnected||!card.clientWidth)return;
+   const title=card.clientWidth<=760?mobileHeading:heading;
+   title.style.removeProperty('font-size');
+   measureField();
+   for(let i=0;i<4&&title.clientWidth&&title.scrollWidth>title.clientWidth+1;i++){
+    const size=parseFloat(getComputedStyle(title).fontSize);
+    title.style.setProperty('font-size',size*(title.clientWidth-2)/title.scrollWidth+'px','important');
+   }
+   measureField();
+  };
+  let lastWidth;
+  new ResizeObserver(([entry])=>{
+   if(lastWidth!==entry.contentRect.width){lastWidth=entry.contentRect.width;fitTitle()}
+  }).observe(this);
+  document.fonts.ready.then(fitTitle);
+ }
+ this.dispatchEvent(new CustomEvent('portfolio-card-ready',{bubbles:true}));
  }
 }
 customElements.define('portfolio-card',PortfolioCard);

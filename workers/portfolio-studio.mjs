@@ -1,3 +1,4 @@
+import {originalType,approvedType} from '../sites/personal/src/portfolio/lib/model.mjs';
 import {readBytes, readJSON} from './portfolio-request.mjs';
 import {publicRegistry} from '../sites/personal/src/portfolio/lib/visual.mjs';
 import {inspectMP4,MAX_VIDEO_BYTES,MAX_POSTER_BYTES} from '../sites/personal/src/portfolio/lib/video.mjs';
@@ -47,7 +48,7 @@ async function state(ctx,env) {
     if(record){const saved=await record.json();return [c.slug,saved.printHash===await printFingerprint(ctx.source,c)?'Current':'PDF out of date — export required'];}
     return [c.slug,await env.PORTFOLIO_DATA.head('pdf/latest/'+c.slug+'.pdf')?'Existing PDF — freshness not recorded':'PDF missing — export required'];
   }))):undefined;
-  return {revision:ctx.revision,canonicalRevision:ctx.canonical.revision,sourceCommit:ctx.canonical.commit,order:m.site.projectOrder,projects:m.projects,opening:m.opening,layout:{expandedContentGap:m.site.expandedContentGap??32},assets,editorialRegistry:Object.fromEntries(m.projects.map(c=>[c.slug,publicRegistry(ctx.source.files[`projects/${c.slug}/content/editorial.html`])])),tuning,openingTuning,pdfEnabled:PDF_ENABLED,pdfStatus,conflict:ctx.conflict,hasDraft:!!ctx.draft,canonicalEditing:!!ctx.canonicalEditing,recovery:ctx.draft?{id:ctx.draft.id,savedAt:ctx.draft.savedAt,conflict:ctx.draft.baseRevision!==ctx.canonical.revision}:null};
+  return {revision:ctx.revision,canonicalRevision:ctx.canonical.revision,sourceCommit:ctx.canonical.commit,order:m.site.projectOrder,projects:m.projects,opening:m.opening,approvedType,layout:{typography:m.site.typography??originalType,expandedContentGap:m.site.expandedContentGap??32},assets,editorialRegistry:Object.fromEntries(m.projects.map(c=>[c.slug,publicRegistry(ctx.source.files[`projects/${c.slug}/content/editorial.html`])])),tuning,openingTuning,pdfEnabled:PDF_ENABLED,pdfStatus,conflict:ctx.conflict,hasDraft:!!ctx.draft,canonicalEditing:!!ctx.canonicalEditing,recovery:ctx.draft?{id:ctx.draft.id,savedAt:ctx.draft.savedAt,conflict:ctx.draft.baseRevision!==ctx.canonical.revision}:null};
 }
 const canonicalContext=ctx=>({...ctx,source:ctx.canonical,conflict:false,canonicalEditing:true});
 async function writeDraft(env,ctx,files) {
@@ -213,14 +214,15 @@ async function download(env,ctx,data) {
     const c=m.projects.find(p=>p.slug===data.selected);assert(data.scope==='opening'||c,'Select a project to download.');
     const r=renderer(ctx.source,{offline:true,media:p=>'__PORTFOLIO_ASSET_'+btoa(p)+'__',links:p=>origin+p});
     if(data.scope==='opening')assert((ctx.source.assets['site/homepage/'+m.opening.video]?.size??Infinity)<=4*1024*1024,'For a video larger than 4 MiB, choose Entire portfolio to download a ZIP with local video playback.');
-    const html=await inlineImages(env,ctx.source,data.scope==='opening'?r.home(m,{section:'opening',includeDrafts:true}):r.standalone(c));return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Disposition':`attachment; filename="${data.scope==='opening'?'opening':c.slug}-preview.html"`,'Cache-Control':'private, no-store'}});
+    const html=await inlineImages(env,ctx.source,data.scope==='opening'?r.home(m,{section:'opening',includeDrafts:true}):r.standalone(c,m.site));return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Disposition':`attachment; filename="${data.scope==='opening'?'opening':c.slug}-preview.html"`,'Cache-Control':'private, no-store'}});
   }
   assert(data.scope==='all','Choose a project or entire portfolio export.');
   const used=new Set(),r=renderer(ctx.source,{offline:true,media:p=>{used.add(p);return 'assets/'+p;},links:p=>p==='/'?'index.html':p.slice(1)+'.html'});
   const entries=[{name:'index.html',body:()=>r.home(m,{includeDrafts:true})}];
   // Render before constructing the asset inventory, including unsaved gallery changes.
   entries[0].body=(()=>{const html=r.home(m,{includeDrafts:true});return ()=>html;})();
-  for(const c of m.projects.filter(c=>c.status!=='archived'&&!c.hidden)) {const html=r.standalone(c);entries.push({name:c.slug+'.html',body:()=>html});}
+  for(const c of m.projects.filter(c=>c.status!=='archived'&&!c.hidden)) {const html=r.standalone(c,m.site);entries.push({name:c.slug+'.html',body:()=>html});}
+  if(used.has('site/homepage/assets/AlloVariable.woff2'))used.add('site/homepage/assets/Allo-OFL.txt');
   for(const p of used)entries.push({name:'assets/'+p,body:async()=>{const response=await sourceAsset(env,ctx.source,p);return response.body;}});
   entries.push({name:'READ-ME.txt',body:()=>"Open index.html directly in a browser. This export includes the current unsaved editing state and does not publish or commit anything.\nThe Cicada map requires HTTP byte-range requests; its fallback links to the published map. No private media was made public by this download.\n"});
   return zipResponse(entries);

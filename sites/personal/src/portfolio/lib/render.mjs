@@ -1,7 +1,7 @@
 import {chapterNodes,applyEditorial,layoutCSS,projectElements,openingElements} from './visual.mjs';
 // Shared production, Studio, HTML download and PDF renderer. Ported from the supplied Python renderer.
 import {inlineText} from './text.mjs';
-import {gallerySettings,metadata,model,validateModel} from './model.mjs';
+import {validateType,gallerySettings,metadata,model,validateModel} from './model.mjs';
 export const esc = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;'}[c]));
 const surface='#F7FAF9';
 const portfolioURL='https://zanegiordano.com/';
@@ -14,7 +14,19 @@ export function renderer(source, options={}) {
   const projectURL=(c,p)=>media(`projects/${c.slug}/${p}`);
   const css=name=>read('design-system/styles/'+name+'.css');
   // Emit original source; serializing a bundled function can leak Worker-only helpers into browser code.
-  const component=()=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card'))).replace('__TEXT_FORMATTER__',()=>read('design-system/components/inline-text.mjs').replace('export function inlineText','function inlineText'));
+  function typography(site,card=false) {
+    if(!site.typography)return '';
+    const t=validateType(site.typography);
+    if(t.mode==='original')return '';
+    const titles=card?'.title,.mobile-title,.insight-heading':'h1,h2,.chapter-title,.ed-story h3,.ar-section-title';
+    const body=card?'.card *:not(.title,.mobile-title,.insight-heading,.title *,.mobile-title *,.insight-heading *)':
+      ':is(p,li,dd,dt,figcaption,small,button,input,textarea,.bio-credentials a,.chapter-subtitle,.chapter-number,.ed-story td,.ed-story th,.ed-story blockquote,.ed-story a,footer a)';
+    const family='font-family:Allo,Arial,sans-serif!important;';
+    const face=card?'':`@font-face{font-family:Allo;src:url("${media('site/homepage/assets/AlloVariable.woff2')}") format("woff2");font-weight:100 900;font-display:swap}`;
+    const heading=t.mode==='body'?'':`:is(${titles}),:is(${titles}) *{${family}font-weight:${t.weight}!important;font-kerning:normal!important;font-variation-settings:"ROND" ${t.roundness}!important;letter-spacing:${t.letterSpacing/100}em!important;word-spacing:${t.wordSpacing/100}em!important}`;
+    return face+body+'{'+family+'}'+heading;
+  }
+  const component=site=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card')+typography(site,true))).replace('__TEXT_FORMATTER__',()=>read('design-system/components/inline-text.mjs').replace('export function inlineText','function inlineText'));
   const shelfJS=()=>read('design-system/components/project-shelf.js');
   const localCSS=(c,print=false)=>optional(`projects/${c.slug}/content/project.css`)+(print?'\n'+optional(`projects/${c.slug}/content/print.css`)+(c.displayFont?'\n.cover-copy .poster-title{font-family:'+c.displayFont+'}':''):'');
   const palette=c=>{const p=c.palette;return `--start:${c.slug==='roses-of-the-rubble'?(p.start??p.accent):(p.textShade??p.accent)};--blue:${p.accent};--middle:${p.middle};--end:${p.end??surface};--ink:#12363A;`;};
@@ -102,9 +114,9 @@ export function renderer(source, options={}) {
   }
   const sharedLayout=site=>{const gap=site.expandedContentGap??32;return `:root{--expanded-content-gap:${gap}px;--expanded-panel-offset:calc(clamp(-64px,-4.444444vw,-34px) + min(0px,var(--expanded-content-gap)))}.project-shelf .inline-details-inner>.project-page{padding-top:max(0px,var(--expanded-content-gap))!important}.project-shelf .inline-details.is-open{margin-top:var(--expanded-panel-offset)!important}`;};
   function page(title,styles,body,scripts='',head='') {return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>${head}<style>${styles}</style></head><body>${body}${scripts?'<script>'+scripts+'</script>':''}</body></html>`;}
-  function standalone(c) {
+  function standalone(c,site=JSON.parse(read('site/site-config.json'))) {
     const href=options.links?.('/')??'/';const ret=`<a href="${href}#${esc(c.slug)}">← Return to projects</a>`;
-    return page(c.title,css('detail')+css('gallery')+localCSS(c),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'&&!c.palette.custom?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component());
+    return page(c.title,css('detail')+css('gallery')+localCSS(c)+typography(site),`<main class="project" data-project="${esc(c.slug)}"${c.slug==='roses-of-the-rubble'&&!c.palette.custom?'':' data-generic-palette'} style="${palette(c)}"><div class="project-return top">${ret}</div>${card(c,null,true)}${editorial(c)}<div class="project-return">${ret}</div></main>`,component(site));
   }
   function home(m,{section='full',includeDrafts=false,selected=null,shareURL=null}={}) {
     const active=orderedProjects(m,{includeDrafts,selected});
@@ -112,7 +124,7 @@ export function renderer(source, options={}) {
     const body=selected?shelf(m.projects.find(c=>c.slug===selected)):`<main class="home" id="home">${intro}${section==='opening'?'':read('site/homepage/work-heading.html')+active.map(shelf).join('')+read('site/homepage/footer.html')}</main>`;
     const image=shareURL&&esc(new URL(media('site/homepage/'+m.opening.poster),shareURL).href);
     const head=image?`<meta property="og:type" content="website"><meta property="og:title" content="${esc(m.site.title)}"><meta property="og:url" content="${esc(shareURL)}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">`:'';
-    const html=page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site),body,component()+'\n'+shelfJS(),head);
+    const html=page(m.site.title,css('home')+css('gallery')+active.map(c=>localCSS(c)).join('\n')+'\n'+introCSS+'\n'+sharedLayout(m.site)+typography(m.site),body,component(m.site)+'\n'+shelfJS(),head);
     if(options.studio && section==='full' && !selected) {
       return withBanner(html,active.filter(c=>c.status==='ready'),{preview:true,videoFirst:m.opening.bioPosition!=='above'});
     }
@@ -175,6 +187,6 @@ export function renderWebsite(source,m=model(source),options={}) {
   const r=renderer(source,options),projects=orderedProjects(m),catalog=explorationCatalog(m);
   const home=r.home(m,{shareURL:portfolioURL});
   const out={'index.html':withBanner(home,projects,{catalog,videoFirst:m.opening.bioPosition!=='above'})};
-  for(const c of projects)out[c.slug+'/index.html']=withBanner(r.standalone(c),projects,{catalog,standalone:true});
+  for(const c of projects)out[c.slug+'/index.html']=withBanner(r.standalone(c,m.site),projects,{catalog,standalone:true});
   return out;
 }

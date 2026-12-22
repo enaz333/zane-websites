@@ -6,9 +6,11 @@ const sourceSchemaVersion=2;
 export function sourceTextPath(p) {
   return p==='design-system/components/inline-text.mjs' || /^(?:site\/site-config\.json|site\/homepage\/(?:opening\.(?:json|html|css|js)|tuning\.css|work-heading\.html|footer\.html)|design-system\/(?:styles\/[^/]+\.css|components\/[^/]+\.js)|projects\/[a-z0-9-]+\/(?:project\.json|content\/[^/]+\.(?:html|css|json))|templates\/new-project\/(?:project\.json|editorial\.html|blocks\.json)|media\.json)$/.test(p);
 }
-export function sourceAssetPath(p) {return safePath(p)&&/^(?:projects\/[a-z0-9-]+\/assets\/web\/|site\/homepage\/assets\/)/.test(p)&&/\.(?:jpg|jpeg|png|webp|gif|avif|svg|mp4|js)$/.test(p);}
+export function sourceAssetPath(p) {
+  if(p==='site/homepage/assets/AlloVariable.woff2'||p==='site/homepage/assets/Allo-OFL.txt')return true;
+  return safePath(p)&&/^(?:projects\/[a-z0-9-]+\/assets\/web\/|site\/homepage\/assets\/)/.test(p)&&/\.(?:jpg|jpeg|png|webp|gif|avif|svg|mp4|js)$/.test(p);}
 export const publicMediaURL = a => '/portfolio-media/'+a.sha256+(a.type==='application/octet-stream'?'.pmtiles':a.type==='image/jpeg'?'.jpg':a.type==='video/mp4'?'.mp4':'.bin');
-export const mediaType = path => ({js:'application/javascript; charset=utf-8',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',gif:'image/gif',avif:'image/avif',mp4:'video/mp4'})[path.split('.').at(-1)]??'application/octet-stream';
+export const mediaType = path => ({woff2:'font/woff2',txt:'text/plain; charset=utf-8',js:'application/javascript; charset=utf-8',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',gif:'image/gif',avif:'image/avif',mp4:'video/mp4'})[path.split('.').at(-1)]??'application/octet-stream';
 export function validateCloudMedia(path,a) {
   if(!a||Object.keys(a).some(k=>!['key','sha256','size','type'].includes(k))||!Number.isSafeInteger(a.size)||a.size<1||a.size>100*1024*1024||!/^[a-f0-9]{64}$/.test(a.sha256))throw Error('Invalid cloud media metadata.');
   const match=/^projects\/([a-z0-9-]+)\/assets\/web\/import-([a-f0-9]{64})\.jpg$/.exec(path);

@@ -17,7 +17,7 @@ export function eligible(before,after,paths) {
     if(!before.files[rel]||!after.files[rel])throw Error('New or deleted source requires manual review.');
   }
   const a=model(before),b=validateModel(model(after),after);
-  only(a.site,b.site,['projectOrder','expandedContentGap']);
+  only(a.site,b.site,['projectOrder','expandedContentGap','typography']);
   only(a.opening,b.opening,['title','paragraphs','credentials','philosophy','tuning','bioPosition','video','poster','elementLayout']);
   only(a.opening.philosophy,b.opening.philosophy,['title','intro','bridge','alt','photo','steps']);
   if(a.projects.length!==b.projects.length)throw Error('New projects require review.');

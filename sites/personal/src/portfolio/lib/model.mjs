@@ -119,14 +119,29 @@ export function model(source) {
   const ordered=site.projectOrder.map(slug=>projects.find(c=>c.slug===slug));
   return {site,projects:ordered.every(Boolean)&&ordered.length===projects.length?ordered:projects,opening};
 }
+export const approvedType={mode:'allo',roundness:0,letterSpacing:1.4,wordSpacing:1.5,weight:700};
+export const originalType={...approvedType,mode:'original'};
+export function validateType(t) {
+  assert(t && ['original','body','allo'].includes(t.mode) && Object.keys(t).every(k=>Object.hasOwn(approvedType,k)),'Invalid typography settings.');
+  for(const [key,min,max,scale] of [['roundness',0,100,1],['letterSpacing',-8,10,10],['wordSpacing',-10,40,2],['weight',100,900,1]]){
+    const n=t[key];
+    assert(Number.isFinite(n)&&n>=min&&n<=max&&Number.isInteger(n*scale),'Invalid typography setting: '+key);
+  }
+  return t;
+}
 export function validateModel(m,source,preview=false) {
   assert(Array.isArray(m.site.projectOrder)&&new Set(m.site.projectOrder).size===m.projects.length&&m.site.projectOrder.length===m.projects.length&&m.projects.every(p=>m.site.projectOrder.includes(p.slug)),'Invalid project order.');
+  if(Object.hasOwn(m.site,'typography'))validateType(m.site.typography);
   const gap=m.site.expandedContentGap??32;assert(Number.isFinite(gap)&&gap>=-240&&gap<=240,'Expanded content gap must be -240–240px.');
   validateOpening(m.opening,source);for(const c of m.projects) validateProject(c,source,preview);return m;
 }
 export function merge(source,data,preview=false) {
   const m=model(source);assert(Array.isArray(data.projects)&&data.projects.length===m.projects.length&&new Set(data.projects.map(p=>p.slug)).size===m.projects.length,'Invalid project list.');
   m.projects=m.projects.map(original=>{const p=data.projects.find(c=>c.slug===original.slug);assert(p,'Missing project.');const c=clone(original);for(const k of editable)if(k in p)c[k]=clone(p[k]);else if(['editorialEdits','elementLayout','photoPlacements','highlightsEnabled'].includes(k))delete c[k];return c;});
+  if(data.layout?.typography!==undefined){
+    const t=clone(validateType(data.layout.typography));
+    if(m.site.typography||t.mode!=='original')m.site.typography=t;
+  }
   m.site.projectOrder=clone(data.order);if(data.layout)m.site.expandedContentGap=data.layout.expandedContentGap; if(data.opening)m.opening=clone(data.opening);
   return validateModel(m,source,preview);
 }

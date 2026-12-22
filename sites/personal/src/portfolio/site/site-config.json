@@ -16,5 +16,12 @@
   ],
   "includeDraftsInPreview": true,
   "productionHomeApproved": true,
+  "typography": {
+    "mode": "allo",
+    "roundness": 0,
+    "letterSpacing": 1.4,
+    "wordSpacing": 1.5,
+    "weight": 700
+  },
   "expandedContentGap": -35
 }

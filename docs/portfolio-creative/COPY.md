@@ -1,5 +1,7 @@
 # Copy and voice
 
+A local credential edit in Studio #178 changed “HATCH Europe - Young Innovators Scholarship” to “HATCH Europe - Young Innovators Scholarship (NextGen)”. Preserve the specific program identifier when editing this entry.
+
 Living preferences; apply to the right context, not mechanically. The existing portfolio writing guide describes the card and editorial format.
 
 ## Established direction

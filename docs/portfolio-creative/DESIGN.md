@@ -4,6 +4,8 @@ Living creative guidance, not a replacement for the executable design system. Ke
 
 ## Established direction
 
+- Zane selected Allo throughout the portfolio with sharp title corners after finding the rounder version too playful. Preserve the chosen heading spacing and body hierarchy. See [approved settings and how to revert](../portfolio-typography.md).
+
 - Let the subject lead. Avoid ornamental containers, borders and controls when they compete with the content; use structure when it aids comprehension or interaction. Prefer simple navigational affordances and preserve accessible keyboard/touch operation.
 - On the portfolio homepage, Zane wants visitors to reach Contact and Projects before scrolling. Keep both labels black and in the same positions over the video and in the header. Zane accepts lower contrast on dark frames so the navigation stays visually consistent. Make the project name the main target for navigation. Give copying its own link icon on the right, visible on hover, keyboard focus and touch. The [menu and cards](../../sites/personal/src/portfolio/lib/render.mjs) share the same order and visibility settings.
 - Long documentary stories can use concise, independently expandable chapters with a sticky heading that also collapses the section. Cicada Art pairs a trailer with four complementary stills, then reserves additional documentation for the existing photo viewer. Use this when the owner requests depth without a long initial scroll. Process motion should demonstrate the mechanism: a close, silent loop can replace a placement still. Keep contextual concert footage with the exhibition photographs rather than adding another long section. Preserve subject position when matching the neighboring image crop.

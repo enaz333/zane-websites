@@ -56,3 +56,10 @@ test('creative learning bookmark does not block cumulative Studio publishing',()
  }
  assert.throws(()=>eligible(base,after,[copy,bookmark]),/Manual review required/);
 });
+test('Studio permits only bounded typography settings',()=>{
+ const file='site/site-config.json';
+ const edit=values=>eligible(base,change(file,c=>Object.assign(c.typography,values)),[prefix+file]);
+ assert(edit({roundness:40,letterSpacing:-2,wordSpacing:3.5,weight:615}));
+ assert(edit({mode:'original'}));
+ for(const bad of [{mode:'custom'},{weight:901},{roundness:-1},{wordSpacing:41},{letterSpacing:'1.4'},{css:'*{}'}])assert.throws(()=>edit(bad),/typography/);
+});

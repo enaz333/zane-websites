@@ -39,3 +39,17 @@ test('project links follow the visible shelves on every page, even with unsaved 
   for (const project of m.projects) project.hidden = true;
   assert.doesNotMatch(renderWebsite(source, m)['index.html'], /class="project-picker"/);
 });
+
+test('the pinned name follows title roundness on home, project and Studio pages', async () => {
+  const source = await editorSource(), m = model(source);
+  const preview = renderer(source, {studio:true});
+  const rule = n => `.name-banner .name-line{font-family:Allo,Arial,sans-serif!important;font-variation-settings:"ROND" ${n}!important}`;
+  m.site.typography = {...m.site.typography, mode:'allo', roundness:0};
+  for(const html of Object.values(renderWebsite(source,m)))assert.ok(html.includes(rule(0)));
+  m.site.typography.roundness=39;
+  assert.ok(preview.home(m).includes(rule(39)));
+  for(const mode of ['original','body']){
+    m.site.typography.mode=mode;
+    assert.ok(!preview.home(m).includes(rule(39)));
+  }
+});

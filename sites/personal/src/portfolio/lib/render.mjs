@@ -24,7 +24,9 @@ export function renderer(source, options={}) {
     const family='font-family:Allo,Arial,sans-serif!important;';
     const face=card?'':`@font-face{font-family:Allo;src:url("${media('site/homepage/assets/AlloVariable.woff2')}") format("woff2");font-weight:100 900;font-display:swap}`;
     const heading=t.mode==='body'?'':`:is(${titles}),:is(${titles}) *{${family}font-weight:${t.weight}!important;font-kerning:normal!important;font-variation-settings:"ROND" ${t.roundness}!important;letter-spacing:${t.letterSpacing/100}em!important;word-spacing:${t.wordSpacing/100}em!important}`;
-    return face+body+'{'+family+'}'+heading;
+    // The pinned name is a link, separate from the greeting it replaces.
+    const name=card||t.mode!=='allo'?'':`.name-banner .name-line{${family}font-variation-settings:"ROND" ${t.roundness}!important}`;
+    return face+body+'{'+family+'}'+heading+name;
   }
   const component=site=>read('design-system/components/portfolio-card.js').replace('__CARD_CSS_JSON__',JSON.stringify(css('card')+typography(site,true))).replace('__TEXT_FORMATTER__',()=>read('design-system/components/inline-text.mjs').replace('export function inlineText','function inlineText'));
   const shelfJS=()=>read('design-system/components/project-shelf.js');

@@ -725,8 +725,16 @@ function showIncoming(state) {
           : 'Auto-sort · ' + (ago ? ago + ' min ago' : 'just checked');
   health.classList.toggle('late', !!config.since && !!last && (!last.success || ago > 15));
   if (savingRow) return;
-  const changed = JSON.stringify(latest) !== JSON.stringify(state.recent);
-  latest = state.recent;
+  const recent =
+    state.recent ??
+    (state.events || [])
+      .filter((e) => !e.occurrence && Date.parse(e.created) >= Date.now() - 30 * 86400000)
+      .sort((a, b) => Date.parse(b.created) - Date.parse(a.created));
+  $('incomingWindow').textContent = state.recent
+    ? 'Added in the last 30 days'
+    : 'Last 30 days · loaded dates only';
+  const changed = JSON.stringify(latest) !== JSON.stringify(recent);
+  latest = recent;
   if (changed || !$('incomingRows').childElementCount) renderIncoming();
 }
 function renderIncoming() {

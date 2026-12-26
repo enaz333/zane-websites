@@ -220,7 +220,21 @@ export async function disconnect(env) {
 }
 
 export function googleAPI(token, additional = [], transport = http, config = {}) {
-  const project = (raw) => tagged(raw, normalize(raw), config);
+  const project = (raw) => {
+    const priv = raw.extendedProperties?.private || {};
+    const agent = {
+      __proto__: null,
+      muse: 'Muse',
+      chatgpt: 'ChatGPT',
+      siri: 'Siri',
+      google: 'Google Calendar',
+    };
+    let origin = agent[String(priv.yearboardOrigin || '').toLowerCase()] || 'Unknown source';
+    if (priv.yearboardWrite) origin = raw.id.startsWith('b') ? 'Booking request' : 'Yearboard';
+    else if (raw.eventType === 'fromGmail') origin = 'Gmail';
+    else if (raw.organizer?.self === false) origin = 'Invitation';
+    return { ...tagged(raw, normalize(raw), config), origin, created: raw.created };
+  };
   const version = (body) => (body.eventLabelId ? '&eventLabelVersion=1' : '');
   requireValue(
     Array.isArray(additional) &&
@@ -285,14 +299,14 @@ export function googleAPI(token, additional = [], transport = http, config = {})
       query.set('pageToken', page.nextPageToken);
     } while (true);
   }
-  // Google filters by modification time. Filter by creation time after paging,
+  // A 30-day updatedMin can expire. Page unexpanded events and filter on creation,
   // independent of the year on screen. Keep recurring series as one entry.
   async function recent(now = Date.now()) {
     const since = now - 30 * DAY;
     const query = new URLSearchParams({
-      updatedMin: new Date(since).toISOString(),
+      showDeleted: 'false',
       singleEvents: 'false',
-      maxResults: '250',
+      maxResults: '1000',
       timeZone: ZONE,
       fields:
         'nextPageToken,items(id,etag,status,created,eventLabelId,colorId,summary,transparency,extendedProperties/private,recurrence,recurringEventId,start,end,locked,organizer/self,attendees(self),attendeesOmitted,eventType)',
@@ -310,27 +324,11 @@ export function googleAPI(token, additional = [], transport = http, config = {})
         )
           continue;
         const e = project(raw);
-        const priv = raw.extendedProperties?.private || {};
-        const origin = priv.yearboardWrite
-          ? raw.id.startsWith('b')
-            ? 'Booking request'
-            : 'Yearboard'
-          : raw.eventType === 'fromGmail'
-            ? 'Gmail'
-            : raw.organizer?.self === false
-              ? 'Invitation'
-              : {
-                  __proto__: null,
-                  muse: 'Muse',
-                  chatgpt: 'ChatGPT',
-                  siri: 'Siri',
-                  google: 'Google Calendar',
-                }[String(priv.yearboardOrigin || '').toLowerCase()] || 'Unknown source';
         rows.push({
           id: e.id,
           etag: e.etag,
           created: raw.created,
-          origin,
+          origin: e.origin,
           title: e.title,
           start: e.start,
           startTime: e.startTime,

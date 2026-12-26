@@ -538,7 +538,7 @@ test('Incoming filters by creation, includes distant events once and separates o
   const p = googleAPI('fake', [], async (url) => {
     const args = new URL(url).searchParams;
     assert.equal(args.get('singleEvents'), 'false');
-    assert.equal(args.get('updatedMin'), new Date(now - 30 * DAY).toISOString());
+    assert.ok(!args.has('updatedMin'));
     return Response.json(
       args.has('pageToken')
         ? {

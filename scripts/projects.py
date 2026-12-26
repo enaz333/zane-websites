@@ -20,7 +20,7 @@ INTERNAL_ROUTES = {
     "photo-notes": ("/PhotoNotes", "https://zanegiordano.com/PhotoNotes"),
 }
 RESERVED_PATHS = RESERVED - {"acl", "coachella"} | {
-    "portfolio", "secret-page", "personal", "photonotes", "photo-notes", "thanks", "assets", "buildfest",
+    "portfolio", "calendar", "secret-page", "personal", "photonotes", "photo-notes", "thanks", "assets", "buildfest",
     "health", "healthz", "login", "logout", "oauth", "callback", "signup", "cdn-cgi",
 }
 CONFIG_FIELDS = {"name", "main", "compatibility_date", "workers_dev", "preview_urls",
@@ -141,8 +141,9 @@ def check_config(root, slug, entry):
             {"name": "PORTFOLIO_EMAIL", "destination_address": "zanegiordano@gmail.com"}]):
         raise ValueError(f"{slug}: only the portfolio contact inbox is allowed")
     if "ratelimits" in config and (slug != "personal" or config["ratelimits"] != [
-            {"name": "CONTACT_LIMIT", "namespace_id": "730041", "simple": {"limit": 3, "period": 60}}]):
-        raise ValueError(f"{slug}: only the portfolio contact rate limit is allowed")
+            {"name": "CONTACT_LIMIT", "namespace_id": "730041", "simple": {"limit": 3, "period": 60}},
+            {"name": "CALENDAR_LIMIT", "namespace_id": "730042", "simple": {"limit": 30, "period": 60}}]):
+        raise ValueError(f"{slug}: only the portfolio contact and calendar rate limits are allowed")
     if "triggers" in config and (slug != "personal" or config["triggers"] != {"crons": ["17 * * * *"]}):
         raise ValueError(f"{slug}: only hourly private portfolio retention is allowed")
     if "r2_buckets" in config and (slug != "personal" or config["r2_buckets"] != [

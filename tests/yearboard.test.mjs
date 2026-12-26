@@ -474,9 +474,23 @@ test('rule changes are private, validated and versioned', async () => {
   const page = await handle(request('/calendar'), env);
   assert.doesNotMatch(await page.text(), /Travel plans|Calendar rules|eventLabelId|yearboardCategory/);
 });
-test('incoming defaults apply only to new unclassified personal events and never infer Busy from content', () => {
+test('incoming defaults apply only to new unclassified personal events and ignore generic confirmations', () => {
   const process = (e) => incoming(e, projectEvent(e), setup);
   assert.equal(process(rawEvent).transparency, 'transparent');
+  for (const summary of ["Sam's Wedding", 'Bach weekend', 'Bachelor party', 'Bachelorette trip']) {
+    const event = { ...rawEvent, summary };
+    assert.equal(process(event).transparency, 'opaque');
+    assert.equal(process(event).eventLabelId, labels.social);
+    assert.equal(process({ ...event, transparency: 'transparent' }).transparency, undefined);
+  }
+  for (const summary of [
+    'Buy wedding gift',
+    'Wedding planning',
+    'Bachelor degree',
+    'Maybe wedding',
+    'Birthday party',
+  ])
+    assert.equal(process({ ...rawEvent, summary }).transparency, 'transparent');
   assert.equal(
     process({ ...rawEvent, summary: 'Confirmed ticket', status: 'confirmed' }).transparency,
     'transparent',

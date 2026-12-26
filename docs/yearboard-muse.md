@@ -4,6 +4,7 @@ Use **Life**, my primary Google Calendar, whenever I authorize you to manage an 
 
 ## Availability
 
+- Weddings and bachelor or bachelorette parties, trips and weekends default to **Social + Busy**. Keep tentative ideas and planning tasks Free.
 - Default to **Free** (Open). Set this explicitly when creating an event. Ideas, tentative plans, deadlines and personal tasks can coexist with other plans.
 - When I ask to reserve the time or a reliable confirmation shows that I have a ticket, booked appointment, timed reservation or flight, use **Busy** (Blocked) for the actual time commitment. A confirmed concert is Social and Busy. A flight is Travel and Busy. A ticket sale announcement, waitlist, tentative invitation or payment receipt without an event time is insufficient. A hotel stay should not block every hour of the trip.
 - If I already marked an event Free as a deliberate override, respect that. When unsure whether the choice was intentional, ask me. Never infer a purchase from the word “confirmed” in a calendar title or Google's default event status.

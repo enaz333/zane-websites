@@ -3,6 +3,18 @@ export const words = (s) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+export function celebration(title) {
+  const text = words(title.slice(0, 500));
+  if (
+    /\b(maybe|tentative|possible|hold|planning|plan|prep|buy|book|order|gift|registry|rsvp|fitting|dress|anniversary|flights?|hotel|reminder|cancelled|canceled|photography|shoot|client|work)\b/.test(
+      text,
+    )
+  )
+    return false;
+  return /\b(weddings?|(?:bachelor|bachelorette|bach|bachlor) (?:part(?:y|ies)|weekend|trip|celebration)|(?:bachelor|bachelorette) bash)\b/.test(
+    text,
+  );
+}
 const patterns = [
   [
     'tasks',
@@ -84,6 +96,7 @@ export function classify(title, rules = []) {
   const text = words(title.slice(0, 500));
   const hit = rules.find((r) => (' ' + text + ' ').includes(' ' + words(r.phrase) + ' '));
   if (hit) return { category: hit.category, source: 'rule' };
+  if (celebration(title)) return { category: 'social', source: 'title' };
   const matches = patterns.filter(([, pattern]) => pattern.test(text));
   if (matches.length === 1) return { category: matches[0][0], source: 'title' };
   return { category: 'other', source: 'review', suggestion: suggest(text, rules) };

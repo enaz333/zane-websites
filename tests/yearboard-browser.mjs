@@ -141,6 +141,12 @@ try {
         await page.locator('#blockedFilter').click();
         await page.locator('.today').click();
         assert.equal(await page.locator('[data-status="open"]').getAttribute('aria-pressed'), 'true');
+        await page.locator('#eventTitle').fill('Wedding');
+        assert.equal(await page.locator('[data-status="blocked"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-category="social"]').getAttribute('aria-pressed'), 'true');
+        await page.locator('[data-status="open"]').click();
+        await page.locator('#eventTitle').fill('Bachelor party');
+        assert.equal(await page.locator('[data-status="open"]').getAttribute('aria-pressed'), 'true');
         await page.locator('#eventTitle').fill('Pay rent');
         assert.equal(await page.locator('[data-category="tasks"]').getAttribute('aria-pressed'), 'true');
         await page.locator('[data-category="travel"]').click();

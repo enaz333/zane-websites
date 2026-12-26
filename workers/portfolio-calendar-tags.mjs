@@ -1,4 +1,4 @@
-import { classify, words } from '../sites/personal/src/yearboard/classify.mjs';
+import { celebration, classify, words } from '../sites/personal/src/yearboard/classify.mjs';
 import { CATEGORIES, clean, requireValue, uuid } from './portfolio-calendar-model.mjs';
 
 const key = 'yearboard/v1/classification';
@@ -63,8 +63,8 @@ export function paint(body, category, config, previous = {}, source = 'manual') 
   body.extendedProperties = { private: props };
   return body;
 }
-// Apply defaults once, only on new, owner-created single events. Never infer a
-// booking from untrusted titles, notes or Google's generic "confirmed" status.
+// Apply defaults once, only on new, owner-created single events. Only explicit celebration rules
+// default to Busy. Ignore notes and Google's generic "confirmed" status.
 export function incoming(raw, event, config) {
   const p = raw.extendedProperties?.private || {};
   if (
@@ -87,7 +87,8 @@ export function incoming(raw, event, config) {
   )
     return null;
   const body = {};
-  if (!raw.transparency && !p.yearboardAvailability) body.transparency = 'transparent';
+  if (!raw.transparency && !p.yearboardAvailability)
+    body.transparency = celebration(event.title) ? 'opaque' : 'transparent';
   if (event.source === 'title' || event.source === 'rule')
     paint(body, event.category, config, raw, event.source);
   const props = { ...p, ...body.extendedProperties?.private, yearboardProcessed: '1' };

@@ -116,7 +116,7 @@
     dayContext = null,
     modalMode = null,
     category = 'other',
-    status = 'blocked',
+    status = 'open',
     multi = false,
     allDay = true,
     timeZone = DEFAULT_ZONE,

@@ -1,3 +1,4 @@
+import { configure, settings } from './portfolio-calendar-tags.mjs';
 import { createAccessVerifier } from './studio-auth.mjs';
 import { readJSON } from './portfolio-request.mjs';
 import { DAY, range, requireValue, CalendarError } from './portfolio-calendar-model.mjs';
@@ -13,6 +14,12 @@ import {
 import { submit, decide, reviewList, maintain } from './portfolio-calendar-requests.mjs';
 
 export { maintain };
+export async function sortCalendar(env) {
+  if (!env.YEARBOARD_GOOGLE || !env.PORTFOLIO_DATA) return;
+  const config = await settings(env.PORTFOLIO_DATA);
+  if (!config.since || !(await env.PORTFOLIO_DATA.head('yearboard/v1/google'))) return;
+  await (await providerFor(env, config)).processIncoming();
+}
 const verify = createAccessVerifier(fetch, () => {}, ORIGIN);
 const ownerPath = '/studio/yearboard';
 const flowCookie = '__Host-yearboard-consent',
@@ -113,14 +120,24 @@ export function calendarHandler(authenticate = verify, provider = providerFor) {
           const bounds = range(Number(url.searchParams.get('year')));
           const requests = await reviewList(env.PORTFOLIO_DATA);
           try {
-            const p = await provider(env);
-            return json({ events: await p.list(bounds), requests, notifications: !!env.YEARBOARD_MAIL_KEY });
+            const config = await settings(env.PORTFOLIO_DATA);
+            const p = await provider(env, config);
+            return json({
+              config,
+              events: await p.list(bounds),
+              requests,
+              notifications: !!env.YEARBOARD_MAIL_KEY,
+            });
           } catch (e) {
             if (e.status === 424) return json({ disconnected: true, requests });
             throw e;
           }
         }
         const data = await input(request);
+        if (action === 'rules') {
+          await configure(env.PORTFOLIO_DATA, data);
+          return json({ ok: true });
+        }
         if (action === 'connect') {
           const flow = await beginConsent(env, owner);
           return json({ url: flow.url }, 200, { 'Set-Cookie': cookie(flowCookie, flow.binding, 600) });

@@ -9,7 +9,8 @@ export async function calendarPage(view) {
   const markup = html.replace(/<!-- (owner|guest) -->([\s\S]*?)<!-- end -->/g, (_, type, body) =>
     type === view ? body : '',
   );
-  const script = board.replace('// VIEW ACTIONS', () => actions);
+  const classifier = view === 'owner' ? (await read('classify.mjs')).replace(/^export /gm, '') : '';
+  const script = board.replace('// VIEW ACTIONS', () => classifier + '\n' + actions);
   if (/<\/script/i.test(script) || !script.includes('function loadView'))
     throw Error('Calendar script build failed.');
   return markup.replace('/* STYLE */', () => css).replace('// SCRIPT', () => script);

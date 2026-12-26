@@ -2,6 +2,7 @@ const CATEGORIES = {
   work: { label: 'Work', color: '#8c622d' },
   travel: { label: 'Travel', color: '#317b9a' },
   social: { label: 'Social', color: '#ac527d' },
+  tasks: { label: 'Tasks', color: '#d50000' },
   other: { label: 'Other', color: '#6c8472' },
 };
 function syncChoices() {
@@ -36,6 +37,7 @@ function syncPaper() {
 }
 function modalVisibility(mode) {
   openPanel();
+  $('sortPanel').hidden = mode !== 'rules';
   $('reviews').hidden = mode !== 'review';
   modalMode = mode;
   $('dayView').hidden = mode !== 'day';
@@ -121,7 +123,11 @@ function openEditor({ date, event, context = null } = {}) {
   const start = event?.start || date || today,
     end = event?.end || start;
   category = event?.category || 'other';
-  status = event?.status || 'blocked';
+  status = event?.status || 'open';
+  pinned = false;
+  $('categoryHint').textContent = event?.suggestion
+    ? 'Suggested category · ' + CATEGORIES[event.suggestion].label
+    : '';
   multi = end !== start;
   allDay = event?.allDay !== false;
   timeZone = event?.timeZone || DEFAULT_ZONE;
@@ -246,6 +252,8 @@ Object.entries(CATEGORIES).forEach(([key, c]) => {
   label.textContent = c.label;
   b.append(dot, label);
   b.addEventListener('click', () => {
+    pinned = true;
+    $('categoryHint').textContent = 'Your choice takes priority.';
     category = key;
     syncChoices();
   });
@@ -281,6 +289,9 @@ function loadView() {
   return api(endpoint + 'events?year=' + year);
 }
 function updateView(state) {
+  config = state.config || { rules: [], labels: {}, version: null };
+  $('sortSettings').hidden = !!state.disconnected;
+  $('sortSettings').textContent = 'Calendar rules' + (queue().length ? ' · ' + queue().length : '');
   requests = state.requests;
   notifications = state.notifications;
   $('connect').hidden = !state.disconnected;
@@ -383,6 +394,7 @@ async function saveEvent(ev) {
   try {
     await api(endpoint + (previous ? 'edit' : 'create'), {
       event,
+      pinCategory: pinned,
       key: requestKey,
       id: previous?.id,
       etag: previous?.etag,
@@ -523,4 +535,162 @@ $('requests').onclick = () => {
   $('dialogKicker').textContent = 'Pending your review';
   modalVisibility('review');
   renderReviews();
+};
+
+let config = { rules: [], labels: {}, version: null },
+  pinned = false;
+$('eventTitle').addEventListener('input', () => {
+  if (editingEvent || pinned) return;
+  const guess = classify($('eventTitle').value, config.rules);
+  category = guess.category;
+  $('categoryHint').textContent = guess.suggestion
+    ? 'Suggested category · ' + CATEGORIES[guess.suggestion].label
+    : guess.source === 'review'
+      ? ''
+      : guess.source === 'rule'
+        ? 'From your rule'
+        : 'From the event title';
+  syncChoices();
+});
+function queue() {
+  return events
+    .filter((e) => !e.readOnly && e.source === 'review' && e.end >= today && e.start.startsWith(String(year)))
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+function actionButton(label, fn, primary = false) {
+  const button = textElement('button', label, primary ? 'primary-button' : 'secondary-button');
+  button.type = 'button';
+  button.onclick = fn;
+  return button;
+}
+function categorySelect(value) {
+  const select = document.createElement('select');
+  select.className = 'form-input';
+  select.setAttribute('aria-label', 'Category');
+  for (const [key, c] of Object.entries(CATEGORIES)) select.append(new Option(c.label, key));
+  select.value = value;
+  return select;
+}
+$('sortSettings').onclick = () => {
+  focusBack = $('sortSettings');
+  if (mobile()) closeSidebar();
+  $('dialogTitle').textContent = 'Calendar rules';
+  $('dialogKicker').textContent = 'Life · ' + year;
+  modalVisibility('rules');
+  const snapshot = config,
+    panel = $('sortPanel');
+  panel.replaceChildren();
+  const help = (t) => textElement('p', t, 'sort-help');
+  const enabled = document.createElement('input');
+  enabled.type = 'checkbox';
+  enabled.checked = !!snapshot.since;
+  const toggle = textElement('label', '', 'sort-toggle');
+  toggle.append(enabled, ' Auto-sort new personal events');
+  panel.append(
+    toggle,
+    help(
+      'Every five minutes, label new solo events and set unspecified availability to Free. Existing events, invitations and recurring events stay unchanged in Google.',
+    ),
+  );
+  const saved = textElement('div', '', 'sort-rules');
+  function add(phrase = '', category = 'tasks') {
+    const row = textElement('div', '', 'sort-row');
+    const input = document.createElement('input');
+    input.className = 'form-input';
+    input.placeholder = 'Title contains';
+    input.setAttribute('aria-label', 'Title contains');
+    input.maxLength = 80;
+    input.value = phrase;
+    const remove = actionButton('×', () => row.remove());
+    remove.setAttribute('aria-label', 'Remove rule');
+    row.append(input, categorySelect(category), remove);
+    saved.append(row);
+    return input;
+  }
+  for (const r of snapshot.rules) add(r.phrase, r.category);
+  const error = textElement('p', '', 'form-error');
+  error.hidden = true;
+  error.setAttribute('role', 'alert');
+  const advanced = document.createElement('details');
+  advanced.append(textElement('summary', 'Google color mapping'));
+  const mapping = document.createElement('textarea');
+  mapping.className = 'form-input';
+  mapping.rows = 5;
+  mapping.setAttribute('aria-label', 'Google label IDs');
+  mapping.value = Object.keys(snapshot.labels).length ? JSON.stringify(snapshot.labels, null, 2) : '';
+  advanced.append(
+    help('Use the five label IDs from Life as JSON. Leave empty for private categories only.'),
+    mapping,
+  );
+  const save = actionButton(
+    'Save rules',
+    async () => {
+      const rules = [...saved.children].map((row) => ({
+        phrase: row.children[0].value,
+        category: row.children[1].value,
+      }));
+      lock(true);
+      try {
+        const labels = JSON.parse(mapping.value.trim() || '{}');
+        await api(endpoint + 'rules', { rules, labels, version: snapshot.version, enabled: enabled.checked });
+        lock(false);
+        closeDialog();
+        await refresh();
+        toast('Calendar rules saved.');
+      } catch (e) {
+        lock(false);
+        error.textContent = e instanceof SyntaxError ? 'Check the label mapping JSON.' : e.message;
+        error.hidden = false;
+      }
+    },
+    true,
+  );
+  panel.append(
+    textElement('h3', 'Title rules'),
+    help('The first matching phrase wins. Manual categories and Google colors come first.'),
+    saved,
+    actionButton('+ Add rule', () => add().focus()),
+    advanced,
+    error,
+    save,
+  );
+  const upcoming = queue();
+  panel.append(
+    textElement('h3', 'Review · ' + upcoming.length),
+    help(
+      'Upcoming events in ' +
+        year +
+        ' without a clear category. Open an event to confirm a suggestion or choose Other.',
+    ),
+  );
+  for (const e of upcoming) {
+    const row = textElement('div', '', 'review');
+    row.append(
+      textElement('strong', e.title),
+      help(eventRange(e)),
+      actionButton(e.suggestion ? 'Review · ' + CATEGORIES[e.suggestion].label : 'Choose category', () =>
+        openEditor({ event: e }),
+      ),
+    );
+    panel.append(row);
+  }
+  const repeats = new Map();
+  for (const e of events) {
+    if (!['google', 'saved'].includes(e.source) || e.category === 'other') continue;
+    const phrase = words(e.title).slice(0, 80);
+    if (phrase.length < 4 || snapshot.rules.some((r) => words(r.phrase) === phrase)) continue;
+    const rec = repeats.get(phrase) || { category: e.category, count: 0 };
+    if (rec.category !== e.category) rec.mixed = true;
+    rec.count++;
+    repeats.set(phrase, rec);
+  }
+  const suggestions = [...repeats].filter(([, r]) => r.count >= 2 && !r.mixed).slice(0, 5);
+  if (suggestions.length) panel.append(textElement('h3', 'Suggested rules'));
+  for (const [phrase, r] of suggestions)
+    panel.append(
+      actionButton(phrase + ' → ' + CATEGORIES[r.category].label, (ev) => {
+        ev.currentTarget.disabled = true;
+        add(phrase, r.category).focus();
+      }),
+    );
 };

@@ -257,3 +257,15 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}bu
  .calendar-grid.expanded[data-level] .event-count{font-size:0}
  .calendar-grid.expanded .event-count::after{content:attr(data-extra);font-size:9px}
 }
+.sort-panel,.sort-rules{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.sort-panel h3{font-size:17px;margin:10px 0 0}
+.sort-help{color:#536157;font-size:13px;line-height:1.45;margin:0}
+.sort-help:empty{display:none}
+.sort-toggle{display:flex;gap:8px;align-items:center;font-weight:650}
+.sort-toggle input{width:19px;height:19px;accent-color:var(--accent);flex:none}
+.sort-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,32%) 40px;gap:6px}
+.sort-row button{padding:0;font-size:18px}
+.sort-panel summary{padding:10px 0;color:var(--accent);cursor:pointer;font-size:14px;font-weight:600}
+.sort-panel textarea{margin-top:8px;overflow-wrap:anywhere}
+.sort-panel .review{min-width:0}
+#categoryChoices .choice:last-child{grid-column:1/-1}

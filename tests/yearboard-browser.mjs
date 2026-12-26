@@ -124,7 +124,10 @@ try {
         assert.equal(submitted.etag, event.etag);
         await page.locator('#blockedFilter').click();
         await page.locator('.today').click();
-        assert.equal(await page.locator('[data-status="blocked"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-status="open"]').getAttribute('aria-pressed'), 'true');
+        await page.locator('#eventTitle').fill('Pay rent');
+        assert.equal(await page.locator('[data-category="tasks"]').getAttribute('aria-pressed'), 'true');
+        await page.locator('[data-category="travel"]').click();
         await page.locator('#multiDay').click();
         await page.locator('#timeToggle').click();
         await check('#dialog');
@@ -133,6 +136,16 @@ try {
         await page.locator('#dialogBackdrop').waitFor({ state: 'hidden' });
         assert.equal(submitted.event.allDay, false);
         assert.ok(submitted.key);
+        assert.equal(submitted.event.category, 'travel');
+        assert.equal(submitted.event.status, 'open');
+        if (width <= 700) await page.locator('#sidebarToggle').click();
+        await page.locator('#sortSettings').click();
+        await page.getByText('+ Add rule', { exact: true }).click();
+        await page.getByLabel('Title contains').fill('Buy flowers');
+        await check('#dialog');
+        await page.getByText('Save rules', { exact: true }).click();
+        await page.locator('#dialogBackdrop').waitFor({ state: 'hidden' });
+        assert.deepEqual(submitted.rules, [{ phrase: 'Buy flowers', category: 'tasks' }]);
       } else {
         assert.match(await page.locator('#dayList').textContent(), /Busy/);
         await page.locator('#name').fill('Guest');

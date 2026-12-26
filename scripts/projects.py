@@ -144,8 +144,8 @@ def check_config(root, slug, entry):
             {"name": "CONTACT_LIMIT", "namespace_id": "730041", "simple": {"limit": 3, "period": 60}},
             {"name": "CALENDAR_LIMIT", "namespace_id": "730042", "simple": {"limit": 30, "period": 60}}]):
         raise ValueError(f"{slug}: only the portfolio contact and calendar rate limits are allowed")
-    if "triggers" in config and (slug != "personal" or config["triggers"] != {"crons": ["17 * * * *"]}):
-        raise ValueError(f"{slug}: only hourly private portfolio retention is allowed")
+    if "triggers" in config and (slug != "personal" or config["triggers"] != {"crons": ["17 * * * *", "*/5 * * * *"]}):
+        raise ValueError(f"{slug}: only hourly retention and five-minute calendar sorting are allowed")
     if "r2_buckets" in config and (slug != "personal" or config["r2_buckets"] != [
             {"binding": "PORTFOLIO_DATA", "bucket_name": "zane-portfolio-private"}]):
         raise ValueError(f"{slug}: only the dedicated private portfolio bucket is allowed")

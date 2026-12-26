@@ -1,7 +1,7 @@
 // Date-only strings describe calendar days. Only absolute instants cross zone boundaries.
 export const ZONE = 'America/Chicago';
 export const DAY = 86400000;
-export const CATEGORIES = ['work', 'travel', 'social', 'other'];
+export const CATEGORIES = ['work', 'travel', 'social', 'tasks', 'other'];
 export class CalendarError extends Error {
   constructor(status, message) {
     super(message);

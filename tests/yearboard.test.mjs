@@ -409,3 +409,120 @@ test('annual free/busy uses short contiguous windows and merges across boundarie
   fail = true;
   await assert.rejects(p.busy(bounds), /unavailable/);
 });
+
+import { classify } from '../sites/personal/src/yearboard/classify.mjs';
+import { tagged, settings, configure, incoming } from '../workers/portfolio-calendar-tags.mjs';
+const labels = Object.fromEntries(
+  ['work', 'travel', 'social', 'tasks', 'other'].map((k) => [k, crypto.randomUUID()]),
+);
+const setup = { since: '2026-01-01T00:00:00Z', labels, rules: [] };
+const rawEvent = {
+  id: 'abc',
+  etag: '"abc"',
+  summary: 'Pay rent',
+  creator: { self: true },
+  organizer: { self: true },
+  created: '2026-01-02T10:00:00Z',
+  start: { date: '2027-01-01' },
+  end: { date: '2027-01-02' },
+};
+const projectEvent = (e) => tagged(e, normalize(e), setup);
+test('title rules distinguish tasks, travel, work, social and uncertainty', () => {
+  for (const [title, category] of Object.entries({
+    'Pay rent': 'tasks',
+    'Lunch with Mom': 'social',
+    'Flight to Austin': 'travel',
+    'Client presentation': 'work',
+    Weekend: 'other',
+  })) {
+    assert.equal(classify(title).category, category);
+  }
+  assert.equal(classify('Client lunch').source, 'review');
+  assert.equal(classify('Meet for coffee').suggestion, 'social');
+  assert.equal(classify('Lunch with Mom', [{ phrase: 'with mom', category: 'tasks' }]).category, 'tasks');
+  assert.equal(
+    projectEvent({
+      ...rawEvent,
+      eventLabelId: labels.travel,
+      extendedProperties: { private: { yearboardCategory: 'social' } },
+    }).category,
+    'travel',
+  );
+  assert.equal(
+    projectEvent({ ...rawEvent, extendedProperties: { private: { yearboardCategory: 'other' } } }).category,
+    'other',
+  );
+});
+test('rule changes are private, validated and versioned', async () => {
+  const { env, handle, bucket } = fixture();
+  const data = {
+    labels,
+    version: null,
+    rules: [{ phrase: 'Travel plans', category: 'tasks' }],
+    enabled: true,
+  };
+  const req = request('/studio/yearboard/rules', data);
+  assert.equal((await handle(req, env)).status, 200);
+  const cfg = await settings(bucket);
+  assert.ok(cfg.since);
+  assert.deepEqual(cfg.labels, labels);
+  await assert.rejects(configure(bucket, data), /changed/);
+  await assert.rejects(configure(bucket, { ...data, version: cfg.version, labels: { tasks: 'x' } }), /label/);
+  await configure(bucket, { ...data, enabled: false, version: cfg.version });
+  assert.equal((await settings(bucket)).since, null);
+  const page = await handle(request('/calendar'), env);
+  assert.doesNotMatch(await page.text(), /Travel plans|Calendar rules|eventLabelId|yearboardCategory/);
+});
+test('incoming defaults apply only to new unclassified personal events and never infer Busy from content', () => {
+  const process = (e) => incoming(e, projectEvent(e), setup);
+  assert.equal(process(rawEvent).transparency, 'transparent');
+  assert.equal(
+    process({ ...rawEvent, summary: 'Confirmed ticket', status: 'confirmed' }).transparency,
+    'transparent',
+  );
+  assert.equal(process({ ...rawEvent, transparency: 'opaque' }).transparency, undefined);
+  for (const change of [
+    { eventLabelId: labels.work },
+    { created: '2025-12-31T00:00:00Z' },
+    { locked: true },
+    { attendees: [{}] },
+    { recurringEventId: 'series' },
+    { creator: {} },
+    { eventType: 'fromGmail' },
+    ...['yearboardProcessed', 'yearboardWrite', 'yearboardCategory'].map((k) => ({
+      extendedProperties: { private: { [k]: 'yes' } },
+    })),
+  ]) {
+    assert.equal(process({ ...rawEvent, ...change }), null);
+  }
+});
+test('Google category patch uses label v1 and conditional edits. A subsequent agent confirmation stays busy', async () => {
+  let current = structuredClone(rawEvent);
+  const writes = [];
+  const p = googleAPI(
+    'mock',
+    [],
+    async (url, opts) => {
+      if (opts.method === 'GET')
+        return Response.json(url.includes('singleEvents') ? { items: [current] } : current);
+      writes.push({ url, opts });
+      current = { ...current, ...JSON.parse(opts.body) };
+      return Response.json(current);
+    },
+    setup,
+  );
+  await p.processIncoming();
+  assert.equal(current.eventLabelId, labels.tasks);
+  assert.equal(current.transparency, 'transparent');
+  assert.match(writes[0].url, /sendUpdates=none&eventLabelVersion=1/);
+  assert.equal(writes[0].opts.headers['If-Match'], rawEvent.etag);
+  current.transparency = 'opaque';
+  await p.processIncoming();
+  assert.equal(writes.length, 1);
+  const [row] = await p.list(range(2027));
+  assert.equal(row.status, 'blocked');
+  await p.mutate('edit', { ...row, event: { ...row, category: 'work' } });
+  assert.equal(current.eventLabelId, labels.work);
+  assert.equal(current.transparency, 'opaque');
+  assert.equal(current.extendedProperties.private.yearboardProcessed, '1');
+});

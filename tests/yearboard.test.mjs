@@ -224,6 +224,7 @@ test('access and CSRF checks run before all owner operations, including login co
     'decline',
     'create',
     'edit',
+    'quick',
     'delete',
     'logout',
   ]) {
@@ -525,4 +526,80 @@ test('Google category patch uses label v1 and conditional edits. A subsequent ag
   assert.equal(current.eventLabelId, labels.work);
   assert.equal(current.transparency, 'opaque');
   assert.equal(current.extendedProperties.private.yearboardProcessed, '1');
+});
+test('Incoming filters by creation, includes distant events once and separates origin from tagging', async () => {
+  const now = Date.parse('2027-01-02T00:00:00Z');
+  const row = (id, age, extra = {}) => ({
+    ...rawEvent,
+    id,
+    created: new Date(now - age * DAY).toISOString(),
+    ...extra,
+  });
+  const p = googleAPI('fake', [], async (url) => {
+    const args = new URL(url).searchParams;
+    assert.equal(args.get('singleEvents'), 'false');
+    assert.equal(args.get('updatedMin'), new Date(now - 30 * DAY).toISOString());
+    return Response.json(
+      args.has('pageToken')
+        ? {
+            items: [
+              row('s', 1, { extendedProperties: { private: { yearboardOrigin: 'Muse' } } }),
+              row('z', 0, { status: 'cancelled' }),
+              row('i', 3, { recurringEventId: 'abc' }),
+              row('b123', 4, { extendedProperties: { private: { yearboardWrite: 'abc' } } }),
+            ],
+          }
+        : {
+            items: [
+              row('x', 31, { updated: new Date(now).toISOString() }),
+              row('a', 2, { eventType: 'fromGmail' }),
+              row('c', 7, {
+                start: { date: '2029-10-02' },
+                end: { date: '2029-10-03' },
+                extendedProperties: { private: { yearboardSource: 'title' } },
+              }),
+            ],
+            nextPageToken: 'two',
+          },
+    );
+  });
+  const rows = await p.recent(now);
+  assert.deepEqual(
+    rows.map((e) => e.origin),
+    ['Muse', 'Gmail', 'Booking request', 'Unknown source'],
+  );
+  assert.ok(rows[1].readOnly);
+  assert.equal(rows[3].start, '2029-10-02');
+  assert.ok(rows.every((e) => !('notes' in e)));
+});
+test('Incoming controls patch one field, preserve labels and respect concurrent edits', async () => {
+  let raw = { ...rawEvent, transparency: 'opaque', eventLabelId: labels.work };
+  const writes = [];
+  const p = googleAPI(
+    'mock',
+    [],
+    async (url, opts) => {
+      if (opts.method === 'GET') return Response.json(raw);
+      assert.equal(opts.headers['If-Match'], raw.etag);
+      const change = JSON.parse(opts.body);
+      writes.push(change);
+      raw = { ...raw, ...change };
+      return Response.json(raw);
+    },
+    setup,
+  );
+  const change = (field, value) => p.mutate('quick', { id: raw.id, etag: raw.etag, field, value });
+  await change('status', 'open');
+  assert.equal(raw.transparency, 'transparent');
+  assert.equal(raw.eventLabelId, labels.work);
+  await change('category', 'tasks');
+  assert.equal(raw.eventLabelId, labels.tasks);
+  assert.equal(writes[1].transparency, undefined);
+  assert.equal(raw.extendedProperties.private.yearboardAvailability, 'open');
+  await assert.rejects(change('category', 'unknown'));
+  await assert.rejects(change('title', 'oops'));
+  await assert.rejects(p.mutate('quick', { id: raw.id, etag: 'stale', field: 'category', value: 'other' }));
+  raw.attendees = [{}];
+  await assert.rejects(change('status', 'blocked'));
+  assert.equal(writes.length, 2);
 });

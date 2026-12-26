@@ -762,6 +762,7 @@
     } catch (error) {
       if (seq !== sequence) return;
       events = [];
+      if ($('incoming')) $('incoming').hidden = true;
       ready = false;
       attempt++;
       showMessage(error.message, true);

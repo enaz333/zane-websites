@@ -31,3 +31,9 @@ The five native color IDs are configured privately per calendar in **Google colo
 Yearboard creates Open events by default. Each five-minute sweep checks the next 366 days and conditionally processes up to 15 new unclassified, standalone owner events. The first pass sets omitted availability to Free. A client that sends explicit Busy stays Busy. If a client omits the field even for deliberate Busy selections, the API cannot distinguish these from an unspecified default. Use Yearboard's Blocked choice or set Busy after the first pass. Invitations, recurring instances, managed entries, already labeled events and accepted bookings retain provider availability. Public availability always uses Google's current free/busy response. Existing hourly maintenance is unchanged.
 
 [Agent instructions](yearboard-muse.md) explain how an authorized agent can resolve a confirmed ticket to the correct existing event and mark it Busy. Yearboard has no inbox access.
+
+## Incoming
+
+The signed-in sidebar shows the three newest additions to Life. Expand to view the last 30 days, based on Google's creation timestamp regardless of the displayed year. Updates do not move an older event to the front. Recurring series appear once. The source comes from a Yearboard creation receipt, a Google event type, invitation details, or the creating agent's private yearboardOrigin marker. Unknown source means the creating app was not identified. Category and availability save independently with Google version checks. Use Google for managed entries, invitations and series.
+
+The five-minute sorter records its last completion time and outcome under yearboard/v1/last-sort in the private bucket. The status shows the last run, not a guarantee that every item received a label.

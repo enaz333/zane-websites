@@ -1,6 +1,7 @@
 import { tagged, paint, incoming, settings } from './portfolio-calendar-tags.mjs';
 import {
   CalendarError,
+  CATEGORIES,
   requireValue,
   draft,
   normalize,
@@ -284,6 +285,66 @@ export function googleAPI(token, additional = [], transport = http, config = {})
       query.set('pageToken', page.nextPageToken);
     } while (true);
   }
+  // Google filters by modification time. Filter by creation time after paging,
+  // independent of the year on screen. Keep recurring series as one entry.
+  async function recent(now = Date.now()) {
+    const since = now - 30 * DAY;
+    const query = new URLSearchParams({
+      updatedMin: new Date(since).toISOString(),
+      singleEvents: 'false',
+      maxResults: '250',
+      timeZone: ZONE,
+      fields:
+        'nextPageToken,items(id,etag,status,created,eventLabelId,colorId,summary,transparency,extendedProperties/private,recurrence,recurringEventId,start,end,locked,organizer/self,attendees(self),attendeesOmitted,eventType)',
+    });
+    const rows = [];
+    for (let page = 0; page < 40; page++) {
+      const result = await call(events + '?' + query);
+      for (const raw of result.items || []) {
+        if (
+          raw.status === 'cancelled' ||
+          !(Date.parse(raw.created) >= since) ||
+          raw.recurringEventId ||
+          !raw.start ||
+          !raw.end
+        )
+          continue;
+        const e = project(raw);
+        const priv = raw.extendedProperties?.private || {};
+        const origin = priv.yearboardWrite
+          ? raw.id.startsWith('b')
+            ? 'Booking request'
+            : 'Yearboard'
+          : raw.eventType === 'fromGmail'
+            ? 'Gmail'
+            : raw.organizer?.self === false
+              ? 'Invitation'
+              : {
+                  __proto__: null,
+                  muse: 'Muse',
+                  chatgpt: 'ChatGPT',
+                  siri: 'Siri',
+                  google: 'Google Calendar',
+                }[String(priv.yearboardOrigin || '').toLowerCase()] || 'Unknown source';
+        rows.push({
+          id: e.id,
+          etag: e.etag,
+          created: raw.created,
+          origin,
+          title: e.title,
+          start: e.start,
+          startTime: e.startTime,
+          category: e.category,
+          status: e.status,
+          readOnly: e.readOnly,
+          series: !!raw.recurrence,
+        });
+      }
+      if (!result.nextPageToken) return rows.sort((a, b) => Date.parse(b.created) - Date.parse(a.created));
+      query.set('pageToken', result.nextPageToken);
+    }
+    throw new CalendarError(503, unavailable);
+  }
   async function busy(bounds, only = calendars) {
     // Google's freeBusy endpoint rejects a whole year. Request contiguous
     // half-open windows and never present partial success as open time.
@@ -341,6 +402,35 @@ export function googleAPI(token, additional = [], transport = http, config = {})
     requireValue(!normalize(old).readOnly, 'Manage this event in Google Calendar.');
     requireValue(!old.recurringEventId || data.occurrence === true, 'Select a single occurrence.');
     const endpoint = path(data.id) + '?sendUpdates=none';
+    if (action === 'quick') {
+      requireValue(!old.recurrence && !old.recurringEventId, 'Manage the series in Google Calendar.');
+      const changes = {};
+      if (data.field === 'category') {
+        requireValue(CATEGORIES.includes(data.value), 'Choose a category.');
+        paint(changes, data.value, config, old);
+      } else {
+        requireValue(
+          data.field === 'status' && ['open', 'blocked'].includes(data.value),
+          'Choose Open or Blocked.',
+        );
+        changes.transparency = data.value === 'open' ? 'transparent' : 'opaque';
+        if (old.eventLabelId) changes.eventLabelId = old.eventLabelId;
+        changes.extendedProperties = {
+          private: { ...old.extendedProperties?.private, yearboardAvailability: data.value },
+        };
+      }
+      const saved = await call(endpoint + version(changes), {
+        method: 'PATCH',
+        etag: old.etag,
+        body: changes,
+      });
+      requireValue(
+        saved?.id === old.id && project(saved)[data.field] === data.value,
+        'Google did not confirm the change. Refresh to check.',
+        409,
+      );
+      return;
+    }
     if (action === 'delete') return call(endpoint, { method: 'DELETE', etag: old.etag });
     requireValue(action === 'edit');
     const previous = project(old);
@@ -397,5 +487,5 @@ export function googleAPI(token, additional = [], transport = http, config = {})
     }
     requireValue(!failures, unavailable, 503);
   }
-  return { list, busy, mutate, get, create, competing, processIncoming };
+  return { list, recent, busy, mutate, get, create, competing, processIncoming };
 }

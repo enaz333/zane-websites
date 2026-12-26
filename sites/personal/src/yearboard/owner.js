@@ -125,6 +125,7 @@ function openEditor({ date, event, context = null } = {}) {
   category = event?.category || 'other';
   status = event?.status || 'open';
   pinned = false;
+  availabilityPinned = false;
   $('categoryHint').textContent = event?.suggestion
     ? 'Suggested category · ' + CATEGORIES[event.suggestion].label
     : '';
@@ -263,6 +264,7 @@ $('availabilityChoices')
   .querySelectorAll('button')
   .forEach((b) =>
     b.addEventListener('click', () => {
+      availabilityPinned = true;
       status = b.dataset.status;
       syncChoices();
     }),
@@ -539,9 +541,12 @@ $('requests').onclick = () => {
 };
 
 let config = { rules: [], labels: {}, version: null },
+  availabilityPinned = false,
   pinned = false;
 $('eventTitle').addEventListener('input', () => {
-  if (editingEvent || pinned) return;
+  if (editingEvent) return;
+  if (!availabilityPinned) status = celebration($('eventTitle').value) ? 'blocked' : 'open';
+  if (pinned) return syncChoices();
   const guess = classify($('eventTitle').value, config.rules);
   category = guess.category;
   $('categoryHint').textContent = guess.suggestion
@@ -590,7 +595,7 @@ $('sortSettings').onclick = () => {
   panel.append(
     toggle,
     help(
-      'Every five minutes, label new solo events and set unspecified availability to Free. Existing events, invitations and recurring events stay unchanged in Google.',
+      'Every five minutes, label new solo events and default to Free unless availability is set. Weddings and bachelor or bachelorette parties default to Busy. Existing events, invitations and recurring events stay unchanged in Google.',
     ),
   );
   const saved = textElement('div', '', 'sort-rules');

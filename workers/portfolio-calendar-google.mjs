@@ -4,6 +4,7 @@ import {
   draft,
   normalize,
   mergeBusy,
+  DAY,
   ZONE,
   uuid,
 } from './portfolio-calendar-model.mjs';
@@ -271,6 +272,22 @@ export function googleAPI(token, additional = [], transport = http) {
     } while (true);
   }
   async function busy(bounds, only = calendars) {
+    // Google's freeBusy endpoint rejects a whole year. Request contiguous
+    // half-open windows and never present partial success as open time.
+    const step = 80 * DAY;
+    const end = Date.parse(bounds.end);
+    const windows = [];
+    for (let time = Date.parse(bounds.start); time < end; time += step) {
+      windows.push({
+        start: new Date(time).toISOString(),
+        end: new Date(Math.min(time + step, end)).toISOString(),
+      });
+    }
+    requireValue(windows.length && windows.length <= 7, unavailable, 503);
+    const sets = await Promise.all(windows.map((window) => busyWindow(window, only)));
+    return mergeBusy(sets.flat(), bounds);
+  }
+  async function busyWindow(bounds, only) {
     const data = await call('/freeBusy', {
       method: 'POST',
       body: { timeMin: bounds.start, timeMax: bounds.end, timeZone: ZONE, items: only.map((id) => ({ id })) },

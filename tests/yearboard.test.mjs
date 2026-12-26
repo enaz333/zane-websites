@@ -281,7 +281,8 @@ test('PKCE callback is one-time, bound to Studio account, browser and state. Sto
   await recordConsent(env, binding, params);
   await assert.rejects(recordConsent(env, binding, params));
   await assert.rejects(completeConsent(env, binding, 'different'));
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(init.redirect, 'manual');
     if (url.endsWith('/token'))
       return Response.json({
         access_token: 'synthetic-access',
@@ -298,6 +299,15 @@ test('PKCE callback is one-time, bound to Studio account, browser and state. Sto
   await assert.rejects(completeConsent(env, binding, 'one'));
   assert.doesNotMatch(JSON.stringify([...data.values()]), /synthetic|owner@example/);
   assert.deepEqual(await (await providerFor(env)).busy(range(2027)), []);
+});
+test('calendar requests reject redirects without sending credentials to a second endpoint', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push([new URL(url).hostname, init.redirect]);
+    return Response.redirect('https://other.example.org/', 307);
+  });
+  await assert.rejects(googleAPI('synthetic').list(range(2027)), { status: 503 });
+  assert.deepEqual(calls, [['www.googleapis.com', 'manual']]);
 });
 test('submission validates inputs and availability, creates nothing, and deduplicates retries', async () => {
   const { handle, env, bucket, input, provider, records } = fixture();

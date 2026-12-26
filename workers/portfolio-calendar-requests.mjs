@@ -216,7 +216,7 @@ async function send(env, r, kind) {
     const when = [r.start, r.end].map((t) => wall(t, r.zone).slice(0, 16).replace('T', ' ')).join(' – ');
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(10000),
       headers: {
         Authorization: 'Bearer ' + env.YEARBOARD_MAIL_KEY,

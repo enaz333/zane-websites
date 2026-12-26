@@ -1,3 +1,4 @@
+import { tagged, paint, incoming, settings } from './portfolio-calendar-tags.mjs';
 import {
   CalendarError,
   requireValue,
@@ -177,7 +178,7 @@ export async function completeConsent(env, binding, subject) {
     await box(env, credentialsKey, { ...value, owner: await digest(me.email.toLowerCase()) }),
   );
 }
-export async function providerFor(env) {
+export async function providerFor(env, config) {
   const o = await env.PORTFOLIO_DATA.get(credentialsKey);
   requireValue(o, reconnect, 424);
   let c;
@@ -192,7 +193,12 @@ export async function providerFor(env) {
     c = { ...c, ...next, refresh: next.refresh || c.refresh };
     await env.PORTFOLIO_DATA.put(credentialsKey, await box(env, credentialsKey, c), conditional(o));
   }
-  return googleAPI(c.access, env.YEARBOARD_BUSY_CALENDARS ? JSON.parse(env.YEARBOARD_BUSY_CALENDARS) : []);
+  return googleAPI(
+    c.access,
+    env.YEARBOARD_BUSY_CALENDARS ? JSON.parse(env.YEARBOARD_BUSY_CALENDARS) : [],
+    http,
+    config || (await settings(env.PORTFOLIO_DATA)),
+  );
 }
 export async function disconnect(env) {
   const b = env.PORTFOLIO_DATA,
@@ -212,7 +218,9 @@ export async function disconnect(env) {
   );
 }
 
-export function googleAPI(token, additional = [], transport = http) {
+export function googleAPI(token, additional = [], transport = http, config = {}) {
+  const project = (raw) => tagged(raw, normalize(raw), config);
+  const version = (body) => (body.eventLabelId ? '&eventLabelVersion=1' : '');
   requireValue(
     Array.isArray(additional) &&
       additional.length <= 5 &&
@@ -255,7 +263,7 @@ export function googleAPI(token, additional = [], transport = http) {
     const e = await call(path(id), { missing: true });
     return e?.status === 'cancelled' ? null : e;
   };
-  async function list(bounds) {
+  async function list(bounds, raw = false) {
     const query = new URLSearchParams({
       singleEvents: 'true',
       showDeleted: 'false',
@@ -264,12 +272,13 @@ export function googleAPI(token, additional = [], transport = http) {
       timeZone: ZONE,
       maxResults: '1000',
       fields:
-        'nextPageToken,items(id,etag,status,summary,description,transparency,extendedProperties/private,updated,recurringEventId,start,end,locked,organizer/self,attendees(self),attendeesOmitted,eventType)',
+        'nextPageToken,items(id,etag,status,created,creator/self,eventLabelId,colorId,summary,description,transparency,extendedProperties/private,updated,recurringEventId,start,end,locked,organizer/self,attendees(self),attendeesOmitted,eventType)',
     });
+    if (raw) query.set('fields', query.get('fields').replace('description,', ''));
     const result = [];
     do {
       const page = await call(events + '?' + query);
-      for (const e of page.items || []) if (e.status !== 'cancelled') result.push(normalize(e));
+      for (const e of page.items || []) if (e.status !== 'cancelled') result.push(raw ? e : project(e));
       if (!page.nextPageToken) return result;
       requireValue(result.length < 12000, 'Too many events to load at once.', 503);
       query.set('pageToken', page.nextPageToken);
@@ -304,9 +313,10 @@ export function googleAPI(token, additional = [], transport = http) {
     return mergeBusy(raw, bounds);
   }
   async function create(id, body, link) {
+    body = paint(body, body.extendedProperties.private.yearboardCategory, config);
     const privateProps = { ...body.extendedProperties.private, yearboardWrite: link };
     try {
-      const event = await call(events + '?sendUpdates=none', {
+      const event = await call(events + '?sendUpdates=none' + version(body), {
         method: 'POST',
         body: { ...body, id, extendedProperties: { private: privateProps } },
       });
@@ -324,7 +334,7 @@ export function googleAPI(token, additional = [], transport = http) {
       requireValue(uuid(data.key));
       const id = 'e' + data.key.replaceAll('-', '');
       const body = draft(data.event);
-      return normalize(await create(id, body, await digest(JSON.stringify(body))));
+      return project(await create(id, body, await digest(JSON.stringify(body))));
     }
     const old = await get(data.id);
     requireValue(old && data.etag && data.etag === old.etag, stale, 409);
@@ -333,13 +343,59 @@ export function googleAPI(token, additional = [], transport = http) {
     const endpoint = path(data.id) + '?sendUpdates=none';
     if (action === 'delete') return call(endpoint, { method: 'DELETE', etag: old.etag });
     requireValue(action === 'edit');
+    const previous = project(old);
     const changes = draft(data.event, old);
-    if (!Object.keys(changes).length) return normalize(old);
-    return normalize(await call(endpoint, { method: 'PATCH', body: changes, etag: old.etag }));
+    // A Google-side label change wins over the cached private category.
+    if (
+      data.event.category !== previous.category ||
+      data.pinCategory === true ||
+      ['review', 'title', 'rule'].includes(previous.source)
+    ) {
+      paint(changes, data.event.category, config, old);
+    } else {
+      delete changes.extendedProperties;
+    }
+    if (data.event.status !== previous.status) {
+      changes.extendedProperties = {
+        private: {
+          ...old.extendedProperties?.private,
+          ...changes.extendedProperties?.private,
+          yearboardAvailability: data.event.status,
+        },
+      };
+    }
+    if (!Object.keys(changes).length) return project(old);
+    return project(
+      await call(endpoint + version(changes), { method: 'PATCH', body: changes, etag: old.etag }),
+    );
   }
   async function competing(bounds, id) {
     const other = additional.length ? await busy(bounds, additional) : [];
     return other.length > 0 || (await list(bounds)).some((e) => e.id !== id && e.status === 'blocked');
   }
-  return { list, busy, mutate, get, create, competing };
+  async function processIncoming(now = Date.now()) {
+    if (!config.since) return;
+    const rows = await list(
+      { start: new Date(now).toISOString(), end: new Date(now + 366 * DAY).toISOString() },
+      true,
+    );
+    let count = 0,
+      failures = 0;
+    for (const raw of rows) {
+      const body = incoming(raw, project(raw), config);
+      if (!body) continue;
+      try {
+        await call(path(raw.id) + '?sendUpdates=none' + version(body), {
+          method: 'PATCH',
+          etag: raw.etag,
+          body,
+        });
+      } catch (e) {
+        if (e.status !== 409) failures++;
+      }
+      if (++count >= 15) break;
+    }
+    requireValue(!failures, unavailable, 503);
+  }
+  return { list, busy, mutate, get, create, competing, processIncoming };
 }

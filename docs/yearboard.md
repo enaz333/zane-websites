@@ -21,3 +21,13 @@ Default requests cover the next 365 days and last at most 48 hours. Runtime sett
 ## Release checks
 
 Run the repository checks, including `node --test tests/yearboard.test.mjs`. For synthetic browser checks, set `PORTFOLIO_BROWSER_MODULE` to Playwright's module path and `PORTFOLIO_CHROME` to an installed Chrome executable, then run `node tests/yearboard-browser.mjs`. The tests intercept all browser requests. Verify the deployed revision, login, the guest response keys and that a known personal event matches Google. Use the existing protected personal Worker release and rollback procedure. Rolling back code leaves calendar events and private request data in place.
+
+## Categories and incoming events
+
+Use **Calendar rules** in the owner sidebar. The first matching title phrase wins after a manual Google color or private category. Built-in rules recognize Work, Travel, Social, Tasks and Other. The local nearest-example classifier suggests categories for uncertain titles. Review these in the selected year's upcoming queue. Repeated labeled titles can suggest a reusable rule. Suggestions need manual acceptance. No external model receives personal events.
+
+The five native color IDs are configured privately per calendar in **Google color mapping**. Use JSON mapping the five lower-case category keys to the corresponding Life label UUIDs. Select **Auto-sort** and save. Configuration lives in private R2 under `yearboard/v1/classification`. Disable auto-sort to stop new background writes. Re-enabling starts a new cutoff. Existing Google labels and prior events are never bulk rewritten. A previous event can show an inferred category on the board without a Google color change. Re-select a category and save to pin it in Google.
+
+Yearboard creates Open events by default. Each five-minute sweep checks the next 366 days and conditionally processes up to 15 new unclassified, standalone owner events. The first pass sets omitted availability to Free. A client that sends explicit Busy stays Busy. If a client omits the field even for deliberate Busy selections, the API cannot distinguish these from an unspecified default. Use Yearboard's Blocked choice or set Busy after the first pass. Invitations, recurring instances, managed entries, already labeled events and accepted bookings retain provider availability. Public availability always uses Google's current free/busy response. Existing hourly maintenance is unchanged.
+
+[Agent instructions](yearboard-muse.md) explain how an authorized agent can resolve a confirmed ticket to the correct existing event and mark it Busy. Yearboard has no inbox access.

@@ -2,7 +2,7 @@ import { isPhotoNotesAlias, photoNotesPath, redirect, redirectPublicHttp, serveA
 import { projectRedirect } from './project-directory.mjs';
 import {retentionMaintenance} from './portfolio-retention.mjs';
 import {contact} from './portfolio-contact.mjs';
-import calendar, {maintain as calendarMaintenance} from './portfolio-calendar.mjs';
+import calendar, {maintain as calendarMaintenance, sortCalendar} from './portfolio-calendar.mjs';
 import studio from './portfolio-studio.mjs';
 import { publicObject, seekableVideo } from './portfolio-storage.mjs';
 import videoSizes from '../sites/personal/src/portfolio-video-sizes.json' with { type: 'json' };
@@ -10,6 +10,10 @@ import portfolioMedia from '../sites/personal/src/portfolio-media.json' with { t
 
 export default {
   async scheduled(event,env,ctx) {
+    if (event.cron === '*/5 * * * *') {
+      ctx.waitUntil(sortCalendar(env).catch(()=>console.warn('Yearboard auto-sort unavailable.')));
+      return;
+    }
     ctx.waitUntil(retentionMaintenance(env).catch(()=>{}));
     ctx.waitUntil(calendarMaintenance(env).catch(()=>console.warn('Yearboard maintenance unavailable.')));
   },

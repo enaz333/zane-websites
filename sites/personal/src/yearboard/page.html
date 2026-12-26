@@ -39,6 +39,7 @@
   <nav aria-label="Jump to month"><h2 class="sidebar-title">Months</h2><div class="month-list" id="monthList"></div></nav>
 <div class="sidebar-bottom"><div class="event-summary" id="eventSummary"></div>
 <!-- owner -->
+<button class="utility-button" id="sortSettings" hidden>Calendar rules</button>
 <button class="utility-button" id="guestView">View as guest ↗</button>
 <button class="utility-button" id="disconnect" hidden>Disconnect Google</button>
 <button class="utility-button" id="logout">Log out</button><!-- end -->
@@ -80,15 +81,16 @@
     <div><label class="field-label" for="eventTitle">Event</label><input type="text" id="eventTitle" maxlength="180" placeholder="What's happening?" autocomplete="off"></div>
     <div><label class="field-label" for="eventNotes">Notes</label><textarea id="eventNotes" maxlength="15000" placeholder="Add details…"></textarea></div>
    </div>
-   <div class="form-group"><label class="field-label">Category</label><div class="choice-grid" id="categoryChoices" role="group" aria-label="Event category"></div></div>
+   <div class="form-group"><label class="field-label">Category</label><div class="choice-grid" id="categoryChoices" role="group" aria-label="Event category"></div><small class="sort-help" id="categoryHint"></small></div>
    <div class="form-group"><label class="field-label">Availability</label><div class="choice-grid" id="availabilityChoices" role="group" aria-label="Event availability">
-    <button type="button" class="choice availability-choice" data-status="open" aria-pressed="false"><span class="visual"><i></i><strong>Open</strong></span><span>Does not reserve time</span></button>
-    <button type="button" class="choice availability-choice blocked" data-status="blocked" aria-pressed="true"><span class="visual"><i></i><strong>Blocked</strong></span><span>Reserves the selected time</span></button>
+    <button type="button" class="choice availability-choice" data-status="open" aria-pressed="true"><span class="visual"><i></i><strong>Open</strong></span><span>Does not reserve time</span></button>
+    <button type="button" class="choice availability-choice blocked" data-status="blocked" aria-pressed="false"><span class="visual"><i></i><strong>Blocked</strong></span><span>Reserves the selected time</span></button>
    </div></div>
    <div class="form-error" id="formError" role="alert" hidden></div>
 <button type="button" class="secondary-button" id="reloadEvent" hidden>Reload from Google</button>   <div class="dialog-footer" id="formFooter"><button type="button" class="delete-button" id="deleteEvent" hidden>Delete</button><button type="button" class="secondary-button" id="cancelEvent">Cancel</button><button type="submit" class="primary-button" id="saveEvent">Save event</button></div>
   </form>
   <div class="dialog-footer" id="dayFooter" hidden><button type="button" class="secondary-button" id="closeDay">Close</button><button type="button" class="primary-button" id="addOnDay">+ New event</button></div>
+<div class="sort-panel" id="sortPanel" hidden></div>
 <div class="day-list" id="reviews" hidden></div><!-- end -->
 <!-- guest -->
 

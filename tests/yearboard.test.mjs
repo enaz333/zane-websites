@@ -378,3 +378,24 @@ test('notification claims are durable and send only to the configured owner inbo
   assert.ok(!mail[0].text.includes(input.email));
   assert.equal((await reviewList(bucket)).length, 1);
 });
+
+test('annual free/busy uses short contiguous windows and merges across boundaries', async () => {
+  const windows = [];
+  let fail = false;
+  const p = googleAPI('synthetic', [], async (_, { body }) => {
+    const { timeMin: start, timeMax: end } = JSON.parse(body);
+    assert.ok(Date.parse(end) - Date.parse(start) <= 80 * DAY);
+    windows.push({ start, end });
+    if (fail && windows.length === 2) return Response.json({ calendars: {} });
+    return Response.json({ calendars: { primary: { busy: [{ start, end }] } } });
+  });
+  const bounds = { start: '2027-01-01T00:00:00.000Z', end: '2028-01-01T00:00:00.000Z' };
+  assert.deepEqual(await p.busy(bounds), [bounds]);
+  assert.equal(windows.length, 5);
+  for (const [i, w] of windows.entries()) {
+    if (i) assert.equal(w.start, windows[i - 1].end);
+  }
+  windows.length = 0;
+  fail = true;
+  await assert.rejects(p.busy(bounds), /unavailable/);
+});

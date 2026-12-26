@@ -1,5 +1,6 @@
 import {readFile,readdir,mkdir,writeFile,copyFile,rm} from 'node:fs/promises';
 import path from 'node:path';
+import {calendarPage} from '../sites/personal/src/yearboard/build.mjs';
 import {fileURLToPath} from 'node:url';
 import {sourceTextPath,sourceAssetPath,digest,publicMediaURL,validateCloudMedia} from '../sites/personal/src/portfolio/lib/source.mjs';
 import {renderWebsite,explorationCatalog} from '../sites/personal/src/portfolio/lib/render.mjs';
@@ -25,6 +26,9 @@ export async function build(output=path.join(root,'sites/personal/public'),revis
   for(const [p,a]of Object.entries(source.assets))if(!a.key){const dest=path.join(output,a.url);await mkdir(path.dirname(dest),{recursive:true});await copyFile(path.join(portfolioRoot,p),dest);}
   const editor=await readFile(path.join(portfolioRoot,'studio-hub/index.html'),'utf8');await mkdir(path.join(output,'__studio'),{recursive:true});await writeFile(path.join(output,'__studio/index.html'),editor);
   for(const name of ['video.mjs','alignment.mjs'])await copyFile(path.join(portfolioRoot,'lib',name),path.join(output,'__studio',name));
+  for(const view of ['owner','guest']){
+    await writeFile(path.join(output,'__studio','calendar-'+view+'.html'),await calendarPage(view));
+  }
   const publicFeature=path.join(output,'_exploration');
   await mkdir(publicFeature,{recursive:true});
   for (const file of Object.keys(source.exploration).filter(p=>/\.(mjs|css)$/.test(p))) {

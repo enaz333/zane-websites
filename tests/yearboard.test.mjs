@@ -1,0 +1,380 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  DAY,
+  ZONE,
+  draft,
+  normalize,
+  resolve,
+  overlaps,
+  interval,
+  mergeBusy,
+  range,
+} from '../workers/portfolio-calendar-model.mjs';
+import {
+  ORIGIN,
+  googleAPI,
+  beginConsent,
+  recordConsent,
+  completeConsent,
+  providerFor,
+} from '../workers/portfolio-calendar-google.mjs';
+import { decide, submit, reviewList, maintain } from '../workers/portfolio-calendar-requests.mjs';
+import calendar, { calendarHandler } from '../workers/portfolio-calendar.mjs';
+import { calendarPage } from '../sites/personal/src/yearboard/build.mjs';
+import personal from '../workers/personal.mjs';
+
+const base = {
+  start: '2027-12-31',
+  end: '2027-12-31',
+  allDay: true,
+  title: 'Example',
+  notes: 'Details',
+  category: 'work',
+  status: 'blocked',
+  startTime: null,
+  endTime: null,
+};
+const timed = { ...base, allDay: false, startTime: '18:00', endTime: '19:00' };
+const request = (path, body, headers = {}) =>
+  new Request(ORIGIN + path, {
+    ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
+    headers: { Origin: ORIGIN, 'X-Yearboard': '1', 'Content-Type': 'application/json', ...headers },
+  });
+const limiter = { limit: async () => ({ success: true }) };
+function fixture() {
+  const data = new Map();
+  const bucket = {
+    async get(key) {
+      const o = data.get(key);
+      return o ? { etag: o.etag, json: async () => JSON.parse(o.value), text: async () => o.value } : null;
+    },
+    async put(key, value, opts) {
+      const expected = opts?.onlyIf,
+        prev = data.get(key);
+      if (
+        (expected?.etagDoesNotMatch && prev) ||
+        (expected?.etagMatches && expected.etagMatches !== prev?.etag)
+      )
+        return null;
+      const o = { etag: crypto.randomUUID(), value };
+      data.set(key, o);
+      return o;
+    },
+    async delete(key) {
+      data.delete(key);
+    },
+  };
+  const env = {
+    PORTFOLIO_DATA: bucket,
+    PORTFOLIO_OWNER_EMAIL: 'owner@example.org',
+    PORTFOLIO_STUDIO_ENABLED: 'true',
+    YEARBOARD_GOOGLE: JSON.stringify({ client_id: 'test', client_secret: 'synthetic' }),
+    CALENDAR_LIMIT: limiter,
+    CONTACT_LIMIT: limiter,
+    ASSETS: {
+      fetch: async (req) => new Response(await calendarPage(req.url.includes('owner') ? 'owner' : 'guest')),
+    },
+  };
+  const date = new Date(Date.now() + 3 * DAY).toISOString().slice(0, 10);
+  const input = {
+    key: crypto.randomUUID(),
+    start: date,
+    end: date,
+    startTime: '15:00',
+    endTime: '16:00',
+    zone: 'UTC',
+    title: 'Request',
+    email: 'guest@example.org',
+    name: 'Guest',
+  };
+  const records = new Map();
+  const provider = {
+    list: async () => [base],
+    busy: async () => [],
+    competing: async () => false,
+    get: async (id) => records.get(id),
+    create: async (id, event, link) => {
+      const e = { ...event, id };
+      e.extendedProperties.private.yearboardWrite = link;
+      records.set(id, e);
+      return e;
+    },
+  };
+  return {
+    env,
+    bucket,
+    data,
+    provider,
+    records,
+    input,
+    handle: calendarHandler(
+      async () => 'owner',
+      async () => provider,
+    ),
+  };
+}
+test('inclusive date ranges, leap years and invalid dates', () => {
+  const body = draft(base);
+  assert.deepEqual(body.end, { date: '2028-01-01' });
+  assert.equal(body.transparency, 'opaque');
+  assert.equal(normalize(body).end, base.end);
+  assert.equal(draft({ ...base, end: '2028-02-29' }).end.date, '2028-03-01');
+  assert.throws(() => draft({ ...base, end: '2029-02-29' }));
+  assert.throws(() => draft({ ...base, allDay: null }));
+  assert.throws(() => draft({ ...base, category: 'hidden' }));
+  assert.throws(() => range(1800));
+  assert.throws(() => interval({ ...timed, endTime: '16:00' }, ZONE));
+});
+test('absolute instants, midnight, open events, DST skipped and repeated local times', () => {
+  const body = draft({ ...timed, status: 'open', end: '2028-01-01', endTime: '00:00' });
+  assert.equal(body.transparency, 'transparent');
+  assert.equal(body.end.dateTime, '2028-01-01T06:00:00.000Z');
+  assert.equal(normalize(body).endTime, '00:00');
+  assert.throws(() => resolve('2027-03-14', '02:45'), /does not exist/);
+  assert.throws(() => resolve('2027-11-07', '01:45'), /twice/);
+  assert.equal(resolve('2027-11-07', '01:45', ZONE, 'second'), '2027-11-07T07:45:00.000Z');
+  assert.equal(resolve('2027-11-07', '01:45', ZONE, 'first'), '2027-11-07T06:45:00.000Z');
+  assert.equal(resolve('2027-05-01', '09:00', 'Asia/Kathmandu'), '2027-05-01T03:15:00.000Z');
+  assert.throws(() => resolve('2027-01-01', '09:00', 'Bad/Zone'));
+});
+test('half-open availability is clipped, merged and stripped of all private properties', () => {
+  const span = (a, b) => ({ start: new Date(a).toISOString(), end: new Date(b).toISOString() });
+  assert.ok(overlaps(span(0, 10), span(9, 11)));
+  assert.ok(!overlaps(span(0, 10), span(10, 11)));
+  assert.deepEqual(mergeBusy([{ ...span(7, 14), secret: 'never' }, span(0, 8), span(18, 30)], span(2, 20)), [
+    span(2, 14),
+    span(18, 20),
+  ]);
+  assert.throws(() => mergeBusy([{}], span(1, 5)));
+});
+test('paged, expanded event reads, deleted occurrences, stale ETags and metadata-preserving patch', async () => {
+  const old = {
+    id: 'instance_123',
+    etag: '"a"',
+    recurringEventId: 'rule',
+    summary: 'Entry',
+    start: { date: '2027-01-02' },
+    end: { date: '2027-01-03' },
+    extendedProperties: { private: { untouched: 'yes' } },
+  };
+  const calls = [];
+  const p = googleAPI('synthetic', [], async (url, opts) => {
+    calls.push([url, opts]);
+    if (url.includes('singleEvents=true'))
+      return Response.json(
+        url.includes('pageToken=two')
+          ? { items: [old] }
+          : { items: [{ status: 'cancelled' }], nextPageToken: 'two' },
+      );
+    if (opts.method === 'DELETE') return new Response(null, { status: 204 });
+    return Response.json(old);
+  });
+  const rows = await p.list(range(2027));
+  assert.equal(rows.length, 1);
+  const e = rows[0];
+  assert.equal(e.category, 'other');
+  assert.equal(e.status, 'blocked');
+  assert.ok(e.occurrence);
+  await assert.rejects(p.mutate('edit', { ...e, etag: '"b"', event: e }), /changed/);
+  await assert.rejects(p.mutate('delete', { ...e, occurrence: false }), /occurrence/);
+  await p.mutate('edit', { ...e, event: { ...e, category: 'travel' } });
+  assert.equal(calls.at(-1)[1].headers['If-Match'], '"a"');
+  assert.deepEqual(JSON.parse(calls.at(-1)[1].body), {
+    extendedProperties: { private: { untouched: 'yes', yearboardCategory: 'travel' } },
+  });
+  await p.mutate('delete', e);
+  assert.equal(calls.at(-1)[1].method, 'DELETE');
+  assert.ok(calls.at(-1)[0].endsWith('instance_123?sendUpdates=none'));
+});
+test('create retry uses the original Google id and verifies the content receipt', async () => {
+  let saved;
+  const p = googleAPI('synthetic', [], async (url, opts) => {
+    if (opts.method === 'GET') return Response.json(saved);
+    if (saved) return new Response(null, { status: 409 });
+    saved = JSON.parse(opts.body);
+    return Response.json(saved);
+  });
+  const data = { event: base, key: crypto.randomUUID() };
+  assert.deepEqual(await p.mutate('create', data), await p.mutate('create', data));
+  await assert.rejects(p.mutate('create', { ...data, event: timed }), /changed/);
+});
+test('a missing calendar, provider error or incomplete response fails closed', async () => {
+  for (const data of [
+    {},
+    { calendars: { primary: { busy: [], errors: [{ reason: 'denied' }] } } },
+    { calendars: { primary: { busy: [] } } },
+  ]) {
+    const p = googleAPI('fake', ['other'], async () => Response.json(data));
+    await assert.rejects(p.busy(range(2027)));
+  }
+  await assert.rejects(
+    googleAPI('fake', [], async () => new Response(null, { status: 401 })).list(range(2027)),
+    /Connect/,
+  );
+});
+test('access and CSRF checks run before all owner operations, including login continuation', async () => {
+  for (const action of [
+    '',
+    'events',
+    'connect',
+    'finish',
+    'disconnect',
+    'accept',
+    'decline',
+    'create',
+    'edit',
+    'delete',
+    'logout',
+  ]) {
+    const req = request('/studio/yearboard/' + action, ['', 'events', 'finish'].includes(action) ? null : {});
+    assert.equal((await calendar(req, {})).status, 403);
+  }
+  const { env, handle } = fixture();
+  for (const headers of [{ Origin: 'https://other.invalid' }, { 'X-Yearboard': '' }]) {
+    assert.equal((await handle(request('/studio/yearboard/create', {}, headers), env)).status, 403);
+    assert.equal((await handle(request('/calendar/request', {}, headers), env)).status, 403);
+  }
+  assert.equal((await personal.fetch(request('/__studio/calendar-owner.html'), env)).status, 404);
+  assert.equal((await personal.fetch(request('/%5F%5Fstudio/calendar-owner.html'), env)).status, 404);
+  assert.equal(
+    (await calendar(request('/calendar/login'), env)).headers.get('Location'),
+    '/studio/yearboard',
+  );
+  const hinted = await calendar(request('/calendar', null, { Cookie: '__Host-yearboard=1' }), env);
+  assert.equal(hinted.headers.get('Location'), '/studio/yearboard');
+  assert.equal(
+    (await calendar(request('/studio/yearboard', null, { Cookie: '__Host-yearboard=1' }), env)).status,
+    403,
+  );
+});
+test('guest assets and network have no private details, no persistent browser event cache', async () => {
+  const { handle, env, provider } = fixture();
+  const guest = await handle(request('/calendar'), env);
+  assert.equal(guest.headers.get('Cache-Control'), 'private, no-store');
+  assert.match(guest.headers.get('Content-Security-Policy'), /nonce-/);
+  assert.doesNotMatch(
+    await guest.text(),
+    /localStorage|sample-social|\/studio\/|eventForm|blockedFilter|guest@example|YEARBOARD_NONCE/,
+  );
+  const start = new Date(Date.now() + 60000).toISOString(),
+    end = new Date(Date.now() + 90000).toISOString();
+  provider.busy = async () => [{ start, end, title: 'Private', id: 'secret', email: 'private' }];
+  const r = await handle(request('/calendar/availability?year=' + start.slice(0, 4)), env);
+  assert.deepEqual(await r.json(), { busy: [{ start, end }] });
+  assert.equal(r.headers.get('Cache-Control'), 'private, no-store');
+  const page = await handle(request('/studio/yearboard'), env);
+  assert.match(await page.text(), /eventForm/);
+  assert.match(page.headers.get('Set-Cookie'), /Secure; HttpOnly; SameSite=Lax/);
+  env.CALENDAR_LIMIT = { limit: async () => ({ success: false }) };
+  assert.equal((await handle(request('/calendar/availability'), env)).status, 429);
+});
+test('PKCE callback is one-time, bound to Studio account, browser and state. Stored credentials are encrypted', async (t) => {
+  const { env, data } = fixture();
+  const { url, binding } = await beginConsent(env, 'one');
+  const params = new URL(url).searchParams;
+  assert.equal(params.get('code_challenge_method'), 'S256');
+  assert.ok(!url.includes('synthetic'));
+  params.set('code', 'synthetic-grant');
+  await assert.rejects(recordConsent(env, 'wrong', params));
+  await assert.rejects(recordConsent(env, binding, new URLSearchParams({ code: 'no', state: 'no' })));
+  await recordConsent(env, binding, params);
+  await assert.rejects(recordConsent(env, binding, params));
+  await assert.rejects(completeConsent(env, binding, 'different'));
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.endsWith('/token'))
+      return Response.json({
+        access_token: 'synthetic-access',
+        refresh_token: 'synthetic-refresh',
+        scope: params.get('scope'),
+        expires_in: 3600,
+      });
+    if (url.endsWith('userinfo'))
+      return Response.json({ email: env.PORTFOLIO_OWNER_EMAIL, verified_email: true });
+    if (url.endsWith('/freeBusy')) return Response.json({ calendars: { primary: { busy: [] } } });
+    throw Error();
+  });
+  await completeConsent(env, binding, 'one');
+  await assert.rejects(completeConsent(env, binding, 'one'));
+  assert.doesNotMatch(JSON.stringify([...data.values()]), /synthetic|owner@example/);
+  assert.deepEqual(await (await providerFor(env)).busy(range(2027)), []);
+});
+test('submission validates inputs and availability, creates nothing, and deduplicates retries', async () => {
+  const { handle, env, bucket, input, provider, records } = fixture();
+  const send = (body) => handle(request('/calendar/request', body), env);
+  for (const bad of [
+    { name: '' },
+    { website: 'robot' },
+    { email: 'invalid' },
+    { endTime: '15:00' },
+    { description: 'X'.repeat(1900) },
+  ]) {
+    assert.equal((await send({ ...input, ...bad })).status, 422);
+  }
+  provider.busy = async () => [{ secret: 'do not reveal' }];
+  const conflict = await send(input);
+  assert.equal(conflict.status, 409);
+  assert.doesNotMatch(await conflict.text(), /secret/);
+  provider.busy = async () => {
+    throw Error('provider details');
+  };
+  assert.equal((await send(input)).status, 503);
+  provider.busy = async () => [];
+  assert.deepEqual(await (await send(input)).json(), { pending: true });
+  await send(input);
+  assert.equal((await reviewList(bucket)).length, 1);
+  assert.equal(records.size, 0);
+});
+test('competing accepts serialize, stale availability remains pending and decline never writes', async () => {
+  const { env, input, bucket, provider, records } = fixture();
+  await submit(env, provider, input);
+  await submit(env, provider, { ...input, key: crypto.randomUUID() });
+  const [a, b] = await reviewList(bucket);
+  provider.busy = async () => [a];
+  await assert.rejects(decide(env, provider, a.id, 'accept'), /busy/);
+  assert.equal((await reviewList(bucket))[0].status, 'conflict');
+  provider.busy = async () => (records.size ? [a] : []);
+  const outcomes = await Promise.allSettled([a, b].map((r) => decide(env, provider, r.id, 'accept')));
+  assert.equal(outcomes.filter((x) => x.status === 'fulfilled').length, 1);
+  const [remaining] = await reviewList(bucket);
+  await decide(env, null, remaining.id, 'decline');
+  assert.equal(records.size, 1);
+  assert.deepEqual(await reviewList(bucket), []);
+});
+test('uncertain Google success and external races are reconciled without duplicate writes', async () => {
+  for (const race of [false, true]) {
+    const { env, input, bucket, provider, records } = fixture();
+    await submit(env, provider, input);
+    const [r] = await reviewList(bucket);
+    const create = provider.create;
+    provider.create = async (...args) => {
+      await create(...args);
+      throw Error('timeout');
+    };
+    await assert.rejects(decide(env, provider, r.id, 'accept'));
+    await assert.rejects(decide(env, provider, r.id, 'decline'));
+    provider.competing = async () => race;
+    if (race) {
+      await assert.rejects(decide(env, provider, r.id, 'accept'), /overlap/);
+      assert.equal((await reviewList(bucket))[0].status, 'review');
+      await decide(env, null, r.id, 'acknowledge');
+    } else {
+      await decide(env, provider, r.id, 'accept');
+      await decide(env, provider, r.id, 'accept');
+    }
+    assert.equal(records.size, 1);
+    assert.deepEqual(await reviewList(bucket), []);
+  }
+});
+test('notification claims are durable and send only to the configured owner inbox', async () => {
+  const { env, input, provider, bucket } = fixture(),
+    mail = [];
+  env.PORTFOLIO_EMAIL = { send: async (body) => mail.push(body) };
+  await submit(env, provider, input);
+  await Promise.all([maintain(env), maintain(env)]);
+  await maintain(env);
+  assert.equal(mail.length, 1);
+  assert.equal(mail[0].to, env.PORTFOLIO_OWNER_EMAIL);
+  assert.ok(!mail[0].text.includes(input.email));
+  assert.equal((await reviewList(bucket)).length, 1);
+});

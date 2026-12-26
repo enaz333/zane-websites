@@ -70,11 +70,15 @@ async function box(env, label, value, open = false) {
 }
 const conditional = (obj) => ({ onlyIf: obj ? { etagMatches: obj.etag } : { etagDoesNotMatch: '*' } });
 async function http(url, options = {}) {
+  let res;
   try {
-    return await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(12000) });
+    // Cloudflare Workers support manual and follow. Never forward OAuth credentials to a redirect target.
+    res = await fetch(url, { ...options, redirect: 'manual', signal: AbortSignal.timeout(12000) });
   } catch {
     throw new CalendarError(503, unavailable);
   }
+  requireValue(res.status < 300 || res.status >= 400, unavailable, 503);
+  return res;
 }
 async function tokens(env, params) {
   const res = await http('https://oauth2.googleapis.com/token', {

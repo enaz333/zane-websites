@@ -292,6 +292,7 @@ function updateView(state) {
   config = state.config || { rules: [], labels: {}, version: null };
   $('sortSettings').hidden = !!state.disconnected;
   $('sortSettings').textContent = 'Calendar rules' + (queue().length ? ' · ' + queue().length : '');
+  showIncoming(state);
   requests = state.requests;
   notifications = state.notifications;
   $('connect').hidden = !state.disconnected;
@@ -694,3 +695,109 @@ $('sortSettings').onclick = () => {
       }),
     );
 };
+
+// Incoming is sorted by creation, independent of the board's year and filters.
+let latest = [],
+  expandedFeed = false,
+  savingRow = false;
+$('incomingToggle').onclick = () => {
+  const body = $('incomingBody');
+  body.hidden = !body.hidden;
+  $('incomingToggle').setAttribute('aria-expanded', String(!body.hidden));
+};
+$('incomingMore').onclick = () => {
+  expandedFeed = !expandedFeed;
+  renderIncoming();
+};
+function showIncoming(state) {
+  $('incoming').hidden = !!state.disconnected;
+  const last = state.lastSort;
+  const ago = last ? Math.max(0, Math.floor((Date.now() - last.at) / 60000)) : 0;
+  const health = $('sortHealth');
+  health.textContent = !config.since
+    ? 'Auto-sort off'
+    : !last || last.at < Date.parse(config.since)
+      ? 'Auto-sort · awaiting first check'
+      : !last.success
+        ? 'Auto-sort · check failed'
+        : ago > 15
+          ? 'Auto-sort · check overdue'
+          : 'Auto-sort · ' + (ago ? ago + ' min ago' : 'just checked');
+  health.classList.toggle('late', !!config.since && !!last && (!last.success || ago > 15));
+  if (savingRow) return;
+  const changed = JSON.stringify(latest) !== JSON.stringify(state.recent);
+  latest = state.recent;
+  if (changed || !$('incomingRows').childElementCount) renderIncoming();
+}
+function renderIncoming() {
+  const list = $('incomingRows'),
+    more = $('incomingMore');
+  list.replaceChildren();
+  $('incomingCount').textContent = latest?.length ?? '';
+  more.hidden = !(latest?.length > 3);
+  more.textContent = expandedFeed ? 'Show less' : 'Show all ' + latest?.length;
+  if (!latest?.length) {
+    list.append(textElement('p', latest ? 'No new events.' : 'Recent events unavailable.', 'sort-help'));
+    return;
+  }
+  for (const e of expandedFeed ? latest : latest.slice(0, 3)) {
+    const card = textElement('article', '', 'incoming-card');
+    const created = new Date(e.created);
+    const added = created.toLocaleDateString('en-US', {
+      timeZone: DEFAULT_ZONE,
+      month: 'short',
+      day: 'numeric',
+    });
+    const date = shortDate.format(fromKey(e.start)) + (e.startTime ? ' · ' + clock(e.startTime) : '');
+    const origin = textElement('div', e.origin + ' · Added ' + added, 'incoming-caption');
+    origin.title = created.toLocaleString('en-US', { timeZone: DEFAULT_ZONE });
+    const title = textElement('strong', e.title);
+    title.title = e.title;
+    card.append(origin, title, textElement('div', date, 'incoming-date'));
+    const row = textElement('div', '', 'incoming-actions');
+    row.style.setProperty('--tone', CATEGORIES[e.category].color);
+    const select = categorySelect(e.category);
+    select.setAttribute('aria-label', 'Category for ' + e.title);
+    const toggle = textElement('button', e.status === 'blocked' ? 'Blocked' : 'Open');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-pressed', String(e.status === 'blocked'));
+    toggle.setAttribute('aria-label', (e.status === 'blocked' ? 'Make open · ' : 'Block time · ') + e.title);
+    row.append(select, toggle);
+    card.append(row);
+    if (e.readOnly) {
+      select.disabled = toggle.disabled = true;
+      card.append(
+        textElement(
+          'small',
+          e.series ? 'Series · Manage in Google' : 'Manage in Google Calendar',
+          'incoming-caption',
+        ),
+      );
+    } else {
+      select.onchange = () => saveIncoming(e, 'category', select.value);
+      toggle.onclick = () => saveIncoming(e, 'status', e.status === 'blocked' ? 'open' : 'blocked');
+    }
+    list.append(card);
+  }
+}
+async function saveIncoming(e, field, value) {
+  if (savingRow || !ready) return;
+  savingRow = true;
+  const list = $('incomingRows');
+  list.inert = true;
+  list.setAttribute('aria-busy', 'true');
+  let message;
+  try {
+    await api(endpoint + 'quick', { id: e.id, etag: e.etag, field, value });
+    message = 'Saved in Google Calendar.';
+  } catch (error) {
+    message = error.message;
+  } finally {
+    savingRow = false;
+    await refresh();
+    list.inert = false;
+    list.removeAttribute('aria-busy');
+    renderIncoming();
+    toast(message);
+  }
+}

@@ -269,3 +269,28 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}bu
 .sort-panel textarea{margin-top:8px;overflow-wrap:anywhere}
 .sort-panel .review{min-width:0}
 #categoryChoices .choice:last-child{grid-column:1/-1}
+.sidebar>section,.sidebar>nav,.sidebar-bottom{flex-shrink:0}
+#incoming{margin:0 3px;min-width:0;border-bottom:1px solid var(--line);padding-bottom:10px}
+#incomingToggle,#incomingMore{background:none;border:0;color:var(--accent);display:flex;align-items:center;font-weight:650;width:100%;text-align:left;padding:4px 0;gap:6px}
+#incomingToggle{font-size:14px}
+#incomingToggle:after{content:"⌄";margin-left:auto;font-size:16px}
+#incomingToggle[aria-expanded=true]:after{transform:rotate(180deg)}
+#incomingCount{font-size:11px;background:#e6efe4;border-radius:12px;padding:2px 6px}
+#incomingCount:empty{display:none}
+#incomingMore{font-size:12px;min-height:32px}
+.incoming-caption,#sortHealth,.incoming-date{font-size:11px;color:#5a6b60;line-height:1.4}
+#sortHealth{margin-top:5px;font-size:11px}
+#sortHealth.late{color:#963925}
+.incoming-card{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 0}
+.incoming-card+.incoming-card{border-top:1px solid var(--line)}
+.incoming-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:14px;line-height:1.3}
+.incoming-date{font-weight:550}
+.incoming-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;margin-top:4px;position:relative}
+.incoming-actions:before{content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);width:7px;height:7px;border-radius:50%;background:var(--tone);pointer-events:none}
+.incoming-actions .form-input,.incoming-actions button{font:600 12px var(--sans);min-height:32px;border-radius:6px;border:1px solid #cedace;background:#fff;color:#34513d;padding:3px 5px;cursor:pointer}
+.incoming-actions .form-input{padding:3px 0 3px 14px;width:100%}
+.incoming-actions button[aria-pressed=true]{color:white;background:#355e43;border-color:#355e43}
+.incoming-actions :disabled{cursor:default;opacity:.75}
+#incomingRows[aria-busy=true]{opacity:.6}
+@media(min-width:701px){.app:not(.sidebar-collapsed):has(#incoming:not([hidden])){--rail:clamp(205px,16vw,242px)}}
+@media(max-width:700px){.incoming-actions .form-input,.incoming-actions button{min-height:42px;font-size:14px}.incoming-actions .form-input{padding-left:18px}.incoming-caption,.incoming-date,#sortHealth{font-size:12px}}

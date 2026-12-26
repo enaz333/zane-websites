@@ -28,6 +28,17 @@ try {
       endTime: null,
     };
     let submitted;
+    const feed = ['Lunch with Mom', 'Flight to Austin', 'Pick up groceries', 'Project review'].map(
+      (title, i) => ({
+        ...event,
+        id: 'row' + i,
+        title,
+        created: new Date(Date.now() - i * 86400000).toISOString(),
+        category: ['social', 'travel', 'tasks', 'work'][i],
+        origin: ['Unknown source', 'Gmail', 'Muse', 'Yearboard'][i],
+        readOnly: i === 1,
+      }),
+    );
     await page.route('**/*', async (route) => {
       const req = route.request(),
         url = new URL(req.url());
@@ -43,6 +54,8 @@ try {
         });
       if (req.method() === 'POST') {
         submitted = req.postDataJSON();
+        if (url.pathname.endsWith('/quick'))
+          feed.find((e) => e.id === submitted.id)[submitted.field] = submitted.value;
         return route.fulfill({ json: { pending: true } });
       }
       if (url.pathname === '/calendar/availability')
@@ -64,12 +77,15 @@ try {
                 readOnly: true,
               },
             ],
+            recent: feed,
             requests: [],
           },
         });
       return route.abort();
     });
     for (const width of [1440, 820, 390, 320]) {
+      feed[0].category = 'social';
+      feed[0].status = 'open';
       await page.setViewportSize({ width, height: width === 320 ? 610 : 860 });
       await page.goto('https://calendar.test/' + (view === 'owner' ? 'studio/yearboard' : 'calendar'));
       await page.locator('#newEventBtn:enabled').waitFor();
@@ -139,6 +155,26 @@ try {
         assert.equal(submitted.event.category, 'travel');
         assert.equal(submitted.event.status, 'open');
         if (width <= 700) await page.locator('#sidebarToggle').click();
+        await check('#sidebar');
+        const cards = page.locator('.incoming-card');
+        assert.equal(await cards.count(), 3);
+        assert.ok(await cards.nth(1).locator('select').isDisabled());
+        if (process.env.YEARBOARD_PREVIEW)
+          await page.locator('#sidebar').screenshot({ path: '/private/tmp/incoming-' + width + '.png' });
+        await page.locator('#incomingMore').click();
+        assert.equal(await cards.count(), 4);
+        await cards.first().locator('select').selectOption('tasks');
+        await page.waitForFunction(
+          () =>
+            document.querySelector('#incomingRows')?.getAttribute('aria-busy') === null &&
+            document.querySelector('.incoming-card select')?.value === 'tasks',
+        );
+        assert.equal(submitted.field, 'category');
+        await cards.first().getByText('Open', { exact: true }).click();
+        await cards.first().getByText('Blocked', { exact: true }).waitFor();
+        assert.equal(submitted.field, 'status');
+        assert.equal(await cards.first().locator('select').inputValue(), 'tasks');
+        await page.locator('#incomingToggle').click();
         await page.locator('#sortSettings').click();
         await page.getByText('+ Add rule', { exact: true }).click();
         await page.getByLabel('Title contains').fill('Buy flowers');
@@ -147,6 +183,7 @@ try {
         await page.locator('#dialogBackdrop').waitFor({ state: 'hidden' });
         assert.deepEqual(submitted.rules, [{ phrase: 'Buy flowers', category: 'tasks' }]);
       } else {
+        assert.equal(await page.locator('#incoming').count(), 0);
         assert.match(await page.locator('#dayList').textContent(), /Busy/);
         await page.locator('#name').fill('Guest');
         await page.locator('#email').fill('visitor@example.org');

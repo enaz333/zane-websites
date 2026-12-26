@@ -25,3 +25,5 @@ Use exactly one label. Preserve any category I chose.
 ## If your Google integration supports API fields
 
 Set transparency to `transparent` for Free and `opaque` for Busy. Do not change event visibility. Resolve the label ID from Life's event labels by the color above. Use `eventLabelId` with `eventLabelVersion=1` when setting a label. Preserve other metadata and use a conditional patch on the matching event. When possible, merge `yearboardCategory` (lowercase, including `tasks`) and `yearboardAvailability` (`open` or `blocked`) into private extended properties. If your tool lacks label access, prioritize saving the correct availability and tell me what you could not set.
+
+On new events, set the private extended property `yearboardOrigin` to `muse` if supported so Incoming can identify Muse. Preserve the original source when editing existing events.

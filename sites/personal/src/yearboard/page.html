@@ -35,6 +35,15 @@
   <div class="sidebar-close"><span>Months</span><button type="button" class="close-dialog" id="closeSidebar" aria-label="Close sidebar">×</button></div>
 <!-- owner -->
   <section aria-label="Find events"><div class="search-box"><input type="search" id="searchInput" aria-label="Find an event" placeholder="Find an event…"><div id="searchResults" class="search-list" hidden></div></div></section>
+<section id="incoming" hidden aria-label="Recently added events">
+  <button type="button" id="incomingToggle" aria-expanded="true" aria-controls="incomingBody">Incoming <span id="incomingCount"></span></button>
+  <div id="incomingBody">
+    <div class="incoming-caption">Added in the last 30 days</div>
+    <div id="incomingRows"></div>
+    <button type="button" id="incomingMore" hidden></button>
+  </div>
+  <div id="sortHealth" role="status"></div>
+</section>
 <!-- end -->
   <nav aria-label="Jump to month"><h2 class="sidebar-title">Months</h2><div class="month-list" id="monthList"></div></nav>
 <div class="sidebar-bottom"><div class="event-summary" id="eventSummary"></div>

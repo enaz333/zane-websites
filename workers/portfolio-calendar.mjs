@@ -14,11 +14,18 @@ import {
 import { submit, decide, reviewList, maintain } from './portfolio-calendar-requests.mjs';
 
 export { maintain };
+const sortLog = 'yearboard/v1/last-sort';
 export async function sortCalendar(env) {
   if (!env.YEARBOARD_GOOGLE || !env.PORTFOLIO_DATA) return;
   const config = await settings(env.PORTFOLIO_DATA);
   if (!config.since || !(await env.PORTFOLIO_DATA.head('yearboard/v1/google'))) return;
-  await (await providerFor(env, config)).processIncoming();
+  let success = false;
+  try {
+    await (await providerFor(env, config)).processIncoming();
+    success = true;
+  } finally {
+    await env.PORTFOLIO_DATA.put(sortLog, JSON.stringify({ at: Date.now(), success }));
+  }
 }
 const verify = createAccessVerifier(fetch, () => {}, ORIGIN);
 const ownerPath = '/studio/yearboard';
@@ -122,9 +129,18 @@ export function calendarHandler(authenticate = verify, provider = providerFor) {
           try {
             const config = await settings(env.PORTFOLIO_DATA);
             const p = await provider(env, config);
+            const [events, recent, lastSort] = await Promise.all([
+              p.list(bounds),
+              p.recent().catch(() => null),
+              env.PORTFOLIO_DATA.get(sortLog)
+                .then((o) => o?.json())
+                .catch(() => null),
+            ]);
             return json({
               config,
-              events: await p.list(bounds),
+              recent,
+              lastSort,
+              events,
               requests,
               notifications: !!env.YEARBOARD_MAIL_KEY,
             });
@@ -152,7 +168,7 @@ export function calendarHandler(authenticate = verify, provider = providerFor) {
           mail(env, ctx);
           return json({ ok: true });
         }
-        if (['create', 'edit', 'delete'].includes(action)) {
+        if (['create', 'edit', 'delete', 'quick'].includes(action)) {
           await (await provider(env)).mutate(action, data);
           return json({ ok: true });
         }

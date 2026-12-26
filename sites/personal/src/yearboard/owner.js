@@ -55,6 +55,10 @@ function openDay(k) {
   const es = visibleEventsFor(k);
   $('emptyDay').hidden = es.length > 0;
   for (const e of es) {
+    const heading = document.createElement('h3');
+    heading.className = 'event-hours';
+    heading.textContent = e.allDay ? 'All day' : timeOnDate(e, k) || 'All day';
+    list.append(heading);
     const b = document.createElement('div');
     b.className = 'day-list-item' + (e.status === 'blocked' ? ' blocked' : '');
     b.style.setProperty('--category', CATEGORIES[e.category].color);
@@ -71,7 +75,7 @@ function openDay(k) {
       CATEGORIES[e.category].label +
       ' · ' +
       (e.status === 'blocked' ? 'Blocked' : 'Open') +
-      (!e.allDay || e.start !== e.end ? ' · ' + eventRange(e) : '');
+      (e.start !== e.end ? ' · ' + eventRange(e) : '');
     body.append(title, meta);
     if (e.notes) {
       const note = document.createElement('span');

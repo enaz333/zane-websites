@@ -233,3 +233,27 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}bu
  .calendar-grid[data-level] .event-preview .preview-title{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
  .calendar-grid[data-level] .day-events{width:100%}
 }
+
+.event-hours{margin:12px 0 0;font-size:clamp(21px,4vw,26px);font-weight:700;line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.event-hours:first-child{margin-top:0}
+.week-divider{grid-column:1/-1;align-self:center;border-top:2px dotted #c33d38;pointer-events:none}
+.preview-time::after{content:" · "}
+@media(max-width:700px){
+ .calendar-grid,.weekdays{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .calendar-grid{position:relative}
+ .weekdays>span.rail-header,.calendar-grid[data-level] .month-rail-cell:not(.month-begin){display:none}
+ .calendar-grid[data-level] .month-rail-cell.month-begin{position:absolute;right:1px;width:auto;padding:0}
+ .calendar-grid[data-level] .rail-month-label{border-radius:3px;padding:2px;background:#fffffff0}
+ .month-rail-cell .rail-short{font-size:8px;line-height:1.1;max-width:18px;text-align:center}
+ .day[data-col="6"] .month-label{display:none}
+ .calendar-grid.expanded[data-level] .day-events{gap:9px}
+ .calendar-grid.expanded[data-level] .event-preview{display:block;font-size:11px;line-height:1.25;padding-top:4px;border-top:3px solid var(--category)}
+ .calendar-grid.expanded[data-level] .event-preview .preview-title{display:-webkit-box;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:7}
+ .calendar-grid.expanded .preview-time{display:block;font-size:10px;font-weight:600;margin-bottom:4px}
+ .calendar-grid.expanded .preview-time::after{content:none}
+ .calendar-grid.expanded[data-level] .event-preview .category-dot{display:none}
+}
+@media(max-width:700px){
+ .calendar-grid.expanded[data-level] .event-count{font-size:0}
+ .calendar-grid.expanded .event-count::after{content:attr(data-extra);font-size:9px}
+}

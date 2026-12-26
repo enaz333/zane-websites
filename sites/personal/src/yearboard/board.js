@@ -124,6 +124,7 @@
     toastTimer = 0;
   let cellMap = new Map(),
     eventIndex = new Map(),
+    currentRow = -1,
     rowCount = 53,
     rowSize = { h: 100, g: 8 },
     scrollFrame = false,
@@ -268,7 +269,14 @@
       dot.setAttribute('aria-hidden', 'true');
       const title = document.createElement('span');
       title.className = 'preview-title';
-      title.textContent = (timeOnDate(e, key) ? timeOnDate(e, key) + ' · ' : '') + e.title;
+      const time = timeOnDate(e, key);
+      if (time) {
+        const stamp = document.createElement('span');
+        stamp.className = 'preview-time';
+        stamp.textContent = time;
+        title.append(stamp);
+      }
+      title.append(e.title);
       const body = document.createElement('span');
       body.className = 'preview-body';
       body.textContent = e.notes;
@@ -278,6 +286,7 @@
     }
     const count = button.querySelector('.event-count');
     count.textContent = es.length > 1 ? '+' + (es.length - 1) : '';
+    count.dataset.extra = es.length > 2 ? '+' + (es.length - 2) : '';
   }
   function makeDay(d, col) {
     const k = keyOf(d),
@@ -347,7 +356,9 @@
   }
   function updateMonthRail() {
     const cells = [...grid.querySelectorAll('.month-begin')],
-      top = weekdays.getBoundingClientRect().bottom,
+      headerBottom = weekdays.getBoundingClientRect().bottom,
+      line = mobile() && grid.querySelector('.week-divider')?.getBoundingClientRect(),
+      top = line && Math.abs(line.top - headerBottom) < 9 ? line.bottom + 7 : headerBottom,
       bottom = grid.getBoundingClientRect().bottom;
     const positions = cells.map((c) => c.getBoundingClientRect().top);
     cells.forEach((c, i) => {
@@ -370,8 +381,18 @@
     $('nextYearBtn').textContent = 'Continue to ' + (year + 1);
     const frag = document.createDocumentFragment();
     cellMap.clear();
+    currentRow = -1;
     const days = zoom > 0 && year < 2100 ? (utc(year + 1, 5, 1) - start) / 86400000 : n;
     for (let r = 0; r < Math.ceil((days + offset) / 7); r++) {
+      const monday = keyOf(utc(year, 0, r * 7 - offset + 1));
+      if (today >= monday && today < addDays(monday, 7)) {
+        currentRow = r;
+        const divider = document.createElement('div');
+        divider.className = 'week-divider';
+        divider.setAttribute('role', 'separator');
+        divider.setAttribute('aria-label', 'Current week');
+        frag.append(divider);
+      }
       const dates = [];
       for (let col = 0; col < 7; col++) {
         const i = r * 7 + col;
@@ -385,11 +406,14 @@
           dates.push(d);
           const button = makeDay(d, col);
           button.dataset.row = r;
+          button.dataset.col = col;
           frag.append(button);
         }
       }
       frag.append(railCell(dates));
     }
+    grid.style.gridTemplateRows =
+      currentRow < 0 ? '' : (currentRow ? 'repeat(' + currentRow + ', var(--cell-h)) ' : '') + '10px';
     grid.replaceChildren(frag);
     monthButtons();
     renderSearch();
@@ -455,13 +479,21 @@
       requestAnimationFrame(() => applyZoom({ anchor: true }));
     }
   }
+  // The separator occupies a short extra grid row before this week.
+  function rowOffset(row) {
+    return row * (rowSize.h + rowSize.g) + (currentRow >= 0 && row > currentRow ? 10 + rowSize.g : 0);
+  }
+  function viewportRow() {
+    const y = scroll.scrollTop + weekdays.offsetHeight - grid.offsetTop;
+    const step = rowSize.h + rowSize.g;
+    const extra = currentRow < 0 ? 0 : Math.min(10 + rowSize.g, Math.max(0, y - currentRow * step));
+    return Math.max(0, (y - extra) / step);
+  }
   function applyZoom({ anchor = true } = {}) {
     const z = zoom / 100,
-      oldStep = Math.max(1, rowSize.h + rowSize.g),
-      previousTop = grid.offsetTop,
       stickyHeight = weekdays.offsetHeight;
     const atTop = scroll.scrollTop < 2;
-    const anchorRow = Math.max(0, (scroll.scrollTop + stickyHeight - previousTop) / oldStep);
+    const anchorRow = Math.round(viewportRow() * 100) / 100;
     const gap = mobile() ? Math.round(1 + 2 * z) : Math.round(1 + 7 * Math.pow(z, 1.1));
     root.style.setProperty('--gap', gap + 'px');
     root.style.setProperty('--radius', Math.round(2 + 3 * z) + 'px');
@@ -470,7 +502,7 @@
       parseFloat(getComputedStyle(grid).gridTemplateColumns.split(' ').at(-1)) ||
       parseFloat(getComputedStyle(root).getPropertyValue('--month-rail')) ||
       80;
-    const square = Math.max(20, (columns - rail - 7 * gap) / 7);
+    const square = Math.max(20, (columns - (mobile() ? 6 * gap : rail + 7 * gap)) / 7);
     const bottomPadding = parseFloat(getComputedStyle(inner).paddingBottom) || 0;
     const fit = Math.max(
       11.5,
@@ -488,9 +520,14 @@
       ),
     );
     const naturalHeight = z === 0 ? fit : fit + (Math.max(fit, square) - fit) * Math.pow(z, 1.26);
-    const h = mobile() && z >= 0.6 ? Math.max(naturalHeight, Math.min(square, 40)) : naturalHeight;
+    const target = Math.max(square, (scroll.clientHeight - stickyHeight - 10 - 2 * gap) / 2);
+    const h = mobile() ? naturalHeight + (target - square) * Math.pow(z, 6) : naturalHeight;
+    grid.classList.toggle('expanded', mobile() && h >= 126);
     rowSize = { h, g: gap };
     root.style.setProperty('--cell-h', h + 'px');
+    const railCells = [...grid.querySelectorAll('.month-begin')];
+    const tops = mobile() ? railCells.map((c) => c.previousElementSibling.offsetTop) : [];
+    railCells.forEach((c, i) => (c.style.top = tops.length ? tops[i] + 'px' : ''));
     let level = 'overview';
     if (z >= 0.86) level = 'sticky';
     else if (h >= 42 || z >= 0.58) level = 'notes';
@@ -516,7 +553,7 @@
           ) + 'px';
     if (anchor) {
       if (atTop) scroll.scrollTop = 0;
-      else scroll.scrollTop = Math.max(0, grid.offsetTop - weekdays.offsetHeight + anchorRow * (h + gap));
+      else scroll.scrollTop = Math.max(0, grid.offsetTop - weekdays.offsetHeight + rowOffset(anchorRow));
     }
     requestAnimationFrame(updateMonthRail);
   }
@@ -539,12 +576,7 @@
     refresh();
   }
   function defaultEventDate() {
-    const row = Math.max(
-      0,
-      Math.floor(
-        (scroll.scrollTop + weekdays.offsetHeight - grid.offsetTop) / (rowSize.h + rowSize.g) + 0.15,
-      ),
-    );
+    const row = Math.max(0, Math.floor(viewportRow() + 0.15));
     const current = cellMap.get(today);
     if (current && Number(current.dataset.row) === row) return today;
     const first = [...cellMap.entries()].find(([k, b]) => Number(b.dataset.row) === row);
@@ -555,7 +587,7 @@
     if (Number(k.slice(0, 4)) !== year) setYear(Number(k.slice(0, 4)));
     const b = cellMap.get(k);
     if (!b) return;
-    const top = grid.offsetTop + Number(b.dataset.row) * (rowSize.h + rowSize.g) - weekdays.offsetHeight;
+    const top = grid.offsetTop + rowOffset(Number(b.dataset.row)) - weekdays.offsetHeight;
     scroll.scrollTo({
       top: Math.max(0, top),
       behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
@@ -577,12 +609,7 @@
     scrollFrame = true;
     requestAnimationFrame(() => {
       scrollFrame = false;
-      const row = Math.max(
-        0,
-        Math.floor(
-          (scroll.scrollTop + weekdays.offsetHeight - grid.offsetTop) / (rowSize.h + rowSize.g) + 0.15,
-        ),
-      );
+      const row = Math.max(0, Math.floor(viewportRow() + 0.15));
       const offset = (utc(year, 0, 1).getUTCDay() + 6) % 7;
       const d = utc(year, 0, Math.max(1, row * 7 - offset + 1));
       const m = d.getUTCFullYear() === year ? d.getUTCMonth() : -1;
@@ -723,7 +750,7 @@
     clearTimeout(poll);
     if (localToday() !== today) {
       today = localToday();
-      refreshEvents();
+      renderYear({ resetScroll: false });
     }
     try {
       const state = await loadView();

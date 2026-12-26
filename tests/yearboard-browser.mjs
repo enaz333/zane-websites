@@ -50,7 +50,23 @@ try {
           json: { busy: [{ start: today + 'T13:00:00Z', end: today + 'T14:30:00Z' }] },
         });
       if (url.pathname === '/studio/yearboard/events')
-        return route.fulfill({ json: { events: [event], requests: [] } });
+        return route.fulfill({
+          json: {
+            events: [
+              event,
+              {
+                ...event,
+                id: 'timed',
+                title: 'Team lunch',
+                allDay: false,
+                startTime: '12:00',
+                endTime: '14:00',
+                readOnly: true,
+              },
+            ],
+            requests: [],
+          },
+        });
       return route.abort();
     });
     for (const width of [1440, 820, 390, 320]) {
@@ -71,19 +87,35 @@ try {
       const rect = async (sel) => page.locator(sel).boundingBox();
       const hd = await rect('#weekdays'),
         day = await rect('.today');
-      assert.ok(Math.abs(day.y - hd.y - hd.height) < 2, JSON.stringify([hd, day]));
+      const divider = await rect('.week-divider');
+      assert.ok(
+        divider.y >= hd.y + hd.height && divider.y + divider.height < day.y && day.y - hd.y - hd.height < 22,
+      );
       if (process.env.YEARBOARD_PREVIEW)
         await page.screenshot({ path: '/private/tmp/yearboard-' + view + '-' + width + '.png' });
+      await page.locator('[data-zoom="100"]').click();
+      const zoomed = await rect('.today');
+      assert.ok(Math.abs(zoomed.y - hd.y - hd.height) < 24);
+      if (process.env.YEARBOARD_PREVIEW && width === 390)
+        await page.screenshot({ path: '/private/tmp/detail-' + view + '.png' });
       await page.locator('[data-zoom="0"]').click();
       assert.equal(await page.locator('.month-begin').count(), 12);
       await page.locator('[data-zoom="100"]').click();
       const cell = await rect('.today');
-      assert.ok(Math.abs(cell.width - cell.height) < 2);
+      if (width <= 700) {
+        const viewport = await rect('#boardScroll');
+        assert.ok(Math.abs(2 * cell.height - (viewport.height - hd.height)) < 20);
+        assert.equal(await page.locator('.rail-header').isVisible(), false);
+        await check('#boardScroll');
+      } else assert.ok(Math.abs(cell.width - cell.height) < 2);
+      if (process.env.YEARBOARD_PREVIEW)
+        await page.screenshot({ path: '/private/tmp/zoom-' + view + '-' + width + '.png' });
       await page.locator('#todayBtn').click();
       await page.locator('.today').click();
       await check('#dialog');
       if (view === 'owner') {
-        assert.equal(await page.locator('#dayList strong').textContent(), event.title);
+        assert.deepEqual(await page.locator('.event-hours').allTextContents(), ['All day', '12pm–2pm']);
+        assert.equal(await page.locator('#dayList strong').first().textContent(), event.title);
         await page.locator('.list-edit').click();
         await check('#dialog');
         await page.locator('#eventTitle').fill('Edited');

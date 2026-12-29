@@ -27,7 +27,7 @@ try {
       startTime: null,
       endTime: null,
     };
-    let submitted;
+    let ownerPath, submitted;
     const feed = ['Lunch with Mom', 'Flight to Austin', 'Pick up groceries', 'Project review'].map(
       (title, i) => ({
         ...event,
@@ -62,7 +62,7 @@ try {
         return route.fulfill({
           json: { busy: [{ start: today + 'T13:00:00Z', end: today + 'T14:30:00Z' }] },
         });
-      if (url.pathname === '/studio/yearboard/events')
+      if (url.pathname === ownerPath + '/events')
         return route.fulfill({
           json: {
             events: [
@@ -84,10 +84,11 @@ try {
       return route.abort();
     });
     for (const width of [1440, 820, 390, 320]) {
+      ownerPath = width === 820 ? '/studio/yearboard' : '/calendar/owner';
       feed[0].category = 'social';
       feed[0].status = 'open';
       await page.setViewportSize({ width, height: width === 320 ? 610 : 860 });
-      await page.goto('https://calendar.test/' + (view === 'owner' ? 'studio/yearboard' : 'calendar'));
+      await page.goto('https://calendar.test' + (view === 'owner' ? ownerPath : '/calendar'));
       await page.locator('#newEventBtn:enabled').waitFor();
       await page.waitForFunction(() => document.querySelector('#boardScroll').scrollTop > 0);
       const check = async (target) =>

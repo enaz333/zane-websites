@@ -28,7 +28,8 @@ export async function sortCalendar(env) {
   }
 }
 const verify = createAccessVerifier(fetch, () => {}, ORIGIN);
-const ownerPath = '/studio/yearboard';
+const studioPath = '/studio/yearboard';
+const calendarPath = '/calendar/owner';
 const flowCookie = '__Host-yearboard-consent',
   hintCookie = '__Host-yearboard';
 const cookie = (name, value, seconds) =>
@@ -66,7 +67,7 @@ async function page(env, owner) {
         "default-src 'none'; script-src 'nonce-" +
         nonce +
         "'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
-      ...(owner ? { 'Set-Cookie': cookie(hintCookie, '1', 2592000) } : {}),
+      ...(owner ? { 'Set-Cookie': cookie(hintCookie, '1', 365 * 86400) } : {}),
     },
   });
 }
@@ -98,20 +99,25 @@ export function calendarHandler(authenticate = verify, provider = providerFor) {
     const url = new URL(request.url),
       path = url.pathname,
       get = request.method === 'GET';
+    // Only switch entry points after the dedicated Access app has been provisioned.
+    // Never validate a calendar session as a Studio publishing session or vice versa.
+    const separate = env.YEARBOARD_ACCESS_AUD !== undefined;
+    const ownerPath = separate ? calendarPath : studioPath;
     const privatePath = path === ownerPath || path.startsWith(ownerPath + '/');
     const authEnv = {
       ACCESS_TEAM_ORIGIN: env.PORTFOLIO_ACCESS_TEAM_ORIGIN,
-      ACCESS_AUD: env.PORTFOLIO_ACCESS_AUD,
+      ACCESS_AUD: separate ? env.YEARBOARD_ACCESS_AUD : env.PORTFOLIO_ACCESS_AUD,
       STUDIO_OWNER_EMAIL: env.PORTFOLIO_OWNER_EMAIL,
       STUDIO_ORIGIN: ORIGIN,
     };
     const binding = value(request, flowCookie);
     try {
       requireValue(url.origin === ORIGIN, 'Not found.', 404);
+      if (separate && get && (path === studioPath || path === studioPath + '/')) return redirect(ownerPath);
       if (privatePath) {
         // Access enforces active session policy at the edge. Re-check signature and owner on every request.
         const owner = env.PORTFOLIO_STUDIO_ENABLED === 'true' && (await authenticate(request, authEnv));
-        requireValue(owner, 'Sign in to Studio again.', 403);
+        requireValue(owner, 'Sign in to the calendar again.', 403);
         const action = path.slice(ownerPath.length + 1);
         if (!action && get) return await page(env, true);
         if (action === 'finish' && get) {

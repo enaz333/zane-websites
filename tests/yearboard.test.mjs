@@ -249,6 +249,31 @@ test('access and CSRF checks run before all owner operations, including login co
     403,
   );
 });
+test('dedicated login keeps calendar and publishing separate and requires login after logout', async () => {
+  const { env } = fixture();
+  env.PORTFOLIO_ACCESS_AUD = 'studio';
+  const handle = calendarHandler(async (req, auth) =>
+    req.headers.get('Cf-Access-Jwt-Assertion') === auth.ACCESS_AUD ? 'owner' : null,
+  );
+  const owner = { 'Cf-Access-Jwt-Assertion': 'calendar' };
+  const hint = { Cookie: '__Host-yearboard=1' };
+  assert.equal((await handle(request('/calendar/owner', null, owner), env)).status, 404);
+  env.YEARBOARD_ACCESS_AUD = 'calendar';
+  for (const path of ['/calendar/login', '/calendar', '/studio/yearboard'])
+    assert.equal((await handle(request(path, null, hint), env)).headers.get('Location'), '/calendar/owner');
+  assert.equal((await handle(request('/calendar?guest=1', null, hint), env)).status, 200);
+  for (const path of ['/calendar/owner', '/calendar/owner/events', '/calendar/owner/create']) {
+    for (const headers of [hint, { 'Cf-Access-Jwt-Assertion': 'studio' }])
+      assert.equal((await handle(request(path, path.endsWith('create') ? {} : null, headers), env)).status, 403);
+  }
+  assert.equal((await handle(request('/studio/yearboard/events', null, owner), env)).status, 404);
+  assert.equal((await personal.fetch(request('/calendar/owner', null, hint), env)).status, 403);
+  const page = await handle(request('/calendar/owner', null, owner), env);
+  assert.match(await page.text(), /eventForm/);
+  assert.match(page.headers.get('Set-Cookie'), /Max-Age=31536000; Path=\/; Secure; HttpOnly; SameSite=Lax/);
+  const logout = await handle(request('/calendar/owner/logout', {}, owner), env);
+  assert.match(logout.headers.get('Set-Cookie'), /Max-Age=0;/);
+});
 test('guest assets and network have no private details, no persistent browser event cache', async () => {
   const { handle, env, provider } = fixture();
   const guest = await handle(request('/calendar'), env);

@@ -271,7 +271,7 @@ $('availabilityChoices')
   );
 
 const emptyLabel = ' — add event',
-  endpoint = '/studio/yearboard/';
+  endpoint = location.pathname.startsWith('/calendar/owner') ? '/calendar/owner/' : '/studio/yearboard/';
 let editingEvent,
   requests = [],
   notifications = false;
